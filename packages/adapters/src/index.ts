@@ -198,10 +198,14 @@ export * from "./providers/voice/openai/openai-voice.js";
 export * from "./providers/voice/openai-compatible/openai-compatible-voice.js";
 export * from "./providers/voice/scripted/scripted-voice.js";
 export * from "./providers/voice/xai/xai-voice.js";
+export * from "./providers/web/brave/brave-web.js";
 export * from "./providers/web/fake/fake-web.js";
+export * from "./providers/web/fallback/fallback-web.js";
+export * from "./providers/web/firecrawl/firecrawl-web.js";
 export * from "./providers/web/keenable/keenable-web.js";
 export * from "./providers/web/keyless-http/keyless-http-web.js";
 export * from "./providers/web/parallel/parallel-web.js";
+export * from "./providers/web/serpapi/serpapi-web.js";
 export * from "./routines/release-watch.js";
 export { releaseRoutineBackoffs } from "./routines/routine-backoff.js";
 export {

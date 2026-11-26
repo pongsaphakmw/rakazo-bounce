@@ -27,6 +27,19 @@ servers. Anonymous access is rate limited per IP address; set `KEENABLE_API_KEY`
 worker to send a key and lift those limits. Errors, per-bot disabled tools and the way back to
 the default work as described for Parallel.
 
+Additional search and extraction providers can also be configured on the API and worker:
+
+- **Brave Search** (`WEB_PROVIDER=brave`): uses `BRAVE_API_KEY` against Brave's web search API
+  (override with `BRAVE_SEARCH_BASE_URL` if needed) and local SSRF-guarded Readability for `web_fetch`.
+- **Firecrawl** (`WEB_PROVIDER=firecrawl`): uses `FIRECRAWL_API_KEY` (and optional `FIRECRAWL_BASE_URL`,
+  default `https://api.firecrawl.dev`) for both search and markdown page scraping.
+- **SerpAPI** (`WEB_PROVIDER=serpapi`): uses `SERPAPI_API_KEY` (and optional `SERPAPI_ENGINE`, default
+  `google`) for search and local SSRF-guarded Readability for `web_fetch`.
+- **Fallback chain**: list providers in priority order separated by commas (for example
+  `WEB_PROVIDER=brave,firecrawl,serpapi,keyless-http`), or set `WEB_FALLBACK_KEYLESS=true` to append
+  `keyless-http` automatically if the configured provider errors or returns no search results. SSRF
+  and invalid-URL refusals are never retried across fallbacks.
+
 ## Self-hosted memory
 
 Supermemory, Honcho and Hindsight can run on your own network. In **Settings → Memory**, open **Advanced**, choose **Self-hosted**
