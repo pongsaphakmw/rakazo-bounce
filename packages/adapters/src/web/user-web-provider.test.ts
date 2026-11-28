@@ -1,0 +1,128 @@
+import type { WebProvider } from "@rakazo/adapter-kit";
+import { describe, expect, it, vi } from "vitest";
+import { parseSearchSecret, resolveUserWebProvider, serializeSearchSecret } from "./user-web-provider.js";
+
+function fakeWebProvider(id: string): WebProvider {
+  return {
+    describe: () => ({
+      id,
+      contractVersion: "1",
+      adapterVersion: "0.1.0",
+      capabilities: {
+        search: true,
+        fetch: true,
+        keyless: id === "keyless-http",
+        native: false,
+        readability: true,
+      },
+    }),
+    search: vi.fn(async () => []),
+    fetch: vi.fn(async (req) => ({ url: req.url, title: "", content: "" })),
+  };
+}
+
+describe("resolveUserWebProvider", () => {
+  it("falls back to the deployment provider when the user has no saved choices", async () => {
+    const fallback = fakeWebProvider("deployment-default");
+    const prisma = {
+      userSearchProviderChoice: { findMany: vi.fn(async () => []) },
+      userSearchCredential: { findMany: vi.fn(async () => []) },
+      secret: { findMany: vi.fn(async () => []) },
+    };
+    const result = await resolveUserWebProvider(
+      { prisma: prisma as never, secretStore: { load: vi.fn() } },
+      "user-1",
+      fallback,
+    );
+    expect(result.provider).toBe(fallback);
+    expect(result.redact).toEqual([]);
+  });
+
+  it("resolves a user's ordered fallback chain and redacts decrypted keys", async () => {
+    const fallback = fakeWebProvider("deployment-default");
+    const prisma = {
+      userSearchProviderChoice: {
+        findMany: vi.fn(async () => [
+          { userId: "user-1", position: 0, provider: "brave" },
+          { userId: "user-1", position: 1, provider: "firecrawl" },
+          { userId: "user-1", position: 2, provider: "keyless-http" },
+        ]),
+      },
+      userSearchCredential: {
+        findMany: vi.fn(async () => [
+          { id: "c1", userId: "user-1", provider: "brave", secretId: "s1", baseUrl: null, engine: null },
+          {
+            id: "c2",
+            userId: "user-1",
+            provider: "firecrawl",
+            secretId: "s2",
+            baseUrl: "https://fc.example.test",
+            engine: null,
+          },
+        ]),
+      },
+      secret: {
+        findMany: vi.fn(async () => [
+          { id: "s1", ciphertext: "cipher-1" },
+          { id: "s2", ciphertext: "cipher-2" },
+        ]),
+      },
+    };
+    const secretStore = {
+      load: vi.fn(async (_cipher: string, id?: string) =>
+        id === "s1"
+          ? serializeSearchSecret({ apiKey: "brave-secret-key" })
+          : serializeSearchSecret({ apiKey: "firecrawl-secret-key" }),
+      ),
+    };
+
+    const result = await resolveUserWebProvider(
+      { prisma: prisma as never, secretStore },
+      "user-1",
+      fallback,
+    );
+
+    expect(result.provider.describe().id).toBe("fallback(brave,firecrawl,keyless-http)");
+    expect(result.redact).toEqual(["brave-secret-key", "firecrawl-secret-key"]);
+  });
+
+  it("skips choices whose credential fails to decrypt and uses remaining ones", async () => {
+    const fallback = fakeWebProvider("deployment-default");
+    const prisma = {
+      userSearchProviderChoice: {
+        findMany: vi.fn(async () => [
+          { userId: "user-1", position: 0, provider: "brave" },
+          { userId: "user-1", position: 1, provider: "serpapi" },
+        ]),
+      },
+      userSearchCredential: {
+        findMany: vi.fn(async () => [
+          { id: "c1", userId: "user-1", provider: "brave", secretId: "s1", baseUrl: null, engine: null },
+          { id: "c2", userId: "user-1", provider: "serpapi", secretId: "s2", baseUrl: null, engine: "bing" },
+        ]),
+      },
+      secret: {
+        findMany: vi.fn(async () => [
+          { id: "s1", ciphertext: "cipher-1" },
+          { id: "s2", ciphertext: "cipher-2" },
+        ]),
+      },
+    };
+    const secretStore = {
+      load: vi.fn(async (_cipher: string, id?: string) => {
+        if (id === "s1") throw new Error("decryption failed");
+        return serializeSearchSecret({ apiKey: "serpapi-secret-key" });
+      }),
+    };
+
+    const result = await resolveUserWebProvider(
+      { prisma: prisma as never, secretStore },
+      "user-1",
+      fallback,
+    );
+
+    expect(result.provider.describe().id).toBe("serpapi");
+    expect(result.redact).toEqual(["serpapi-secret-key"]);
+    expect(parseSearchSecret(serializeSearchSecret({ apiKey: "abc" }))).toEqual({ apiKey: "abc" });
+  });
+});

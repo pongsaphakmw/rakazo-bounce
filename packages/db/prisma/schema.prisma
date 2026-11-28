@@ -87,6 +87,8 @@ model User {
   invitations                 Invitation[]
   modelCredentials            UserModelCredential[]
   voiceCredentials            UserVoiceCredential[]
+  searchCredentials           UserSearchCredential[]
+  searchProviderChoices       UserSearchProviderChoice[]
   paymentWallet               PaymentWallet?
   spendingLimit               SpendingLimit?
   payments                    Payment[]
@@ -971,6 +973,34 @@ model UserVoiceCredential {
   @@unique([id, userId])
   @@index([userId, provider, updatedAt])
   @@map("user_voice_credentials")
+}
+
+model UserSearchCredential {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider  String
+  secretId  String
+  baseUrl   String?
+  engine    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, provider])
+  @@index([userId, provider, updatedAt])
+  @@map("user_search_credentials")
+}
+
+/// The member's account-wide web search providers; position 0 runs first, the rest take over in order.
+model UserSearchProviderChoice {
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  position Int
+  provider String
+
+  @@id([userId, position])
+  @@unique([userId, provider])
+  @@map("user_search_provider_choices")
 }
 
 model SpaceModelPreference {

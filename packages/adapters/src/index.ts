@@ -336,6 +336,7 @@ export { VoiceProviderRefusedError, VoiceProviderUnavailableError } from "./voic
 export * from "./voice/voice-model-connection.js";
 export * from "./voice/voice-providers.js";
 export * from "./web/favicon.js";
+export * from "./web/user-web-provider.js";
 export * from "./web/web-limits.js";
 export * from "./web/web-provider-factory.js";
 export * from "./web/web-ssrf.js";

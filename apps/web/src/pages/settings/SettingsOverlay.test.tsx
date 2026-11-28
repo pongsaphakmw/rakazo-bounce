@@ -106,6 +106,9 @@ vi.mock("../model-settings/ModelSettingsOverlay", () => ({
   ModelSettingsOverlay: recordScope("models"),
 }));
 vi.mock("./VoiceSettingsOverlay", () => ({ VoiceSettingsOverlay: recordScope("voice") }));
+vi.mock("./SearchProviderSettingsPanel", () => ({
+  SearchProviderSettingsPanel: () => <div data-testid="search-provider-settings" />,
+}));
 vi.mock("../../components/settings/ApprovalRulesSettings", () => ({
   ApprovalRulesSettings: recordScope("confirmations"),
 }));
@@ -458,6 +461,21 @@ it("keeps the organization options in the page header, on the main Organization 
     );
     expect(page()).toBe("members");
     expect(options()).toBeNull();
+  } finally {
+    await cleanup();
+  }
+});
+
+it("shows Search Provider under the Tools category and renders its panel", async () => {
+  const { container, cleanup } = await render({ section: "search-provider" });
+  try {
+    expect(container.querySelector('[data-testid="settings-nav-group-tools"]')?.textContent).toBe(
+      "Tools",
+    );
+    expect(
+      container.querySelector('[data-testid="settings-nav-search-provider"]')?.textContent,
+    ).toBe("Search Provider");
+    expect(container.querySelector('[data-testid="search-provider-settings"]')).not.toBeNull();
   } finally {
     await cleanup();
   }

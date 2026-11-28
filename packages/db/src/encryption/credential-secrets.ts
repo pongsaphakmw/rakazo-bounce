@@ -5,17 +5,19 @@ import { withTransactionRetry } from "../database/transaction-retry.js";
 type CredentialSecretClient = Pick<
   PrismaClient,
   "secret" | "userModelCredential" | "userVoiceCredential"
->;
+> & {
+  userSearchCredential?: Pick<PrismaClient["userSearchCredential"], "count">;
+};
 
 export async function deleteUnreferencedCredentialSecret(
   prisma: CredentialSecretClient,
   input: {
-    credentialKind: "model" | "voice";
+    credentialKind: "model" | "voice" | "search";
     credentialId: string;
     secretId: string;
   },
 ): Promise<void> {
-  const [modelReferences, voiceReferences] = await Promise.all([
+  const [modelReferences, voiceReferences, searchReferences] = await Promise.all([
     prisma.userModelCredential.count({
       where: {
         secretId: input.secretId,
@@ -28,8 +30,16 @@ export async function deleteUnreferencedCredentialSecret(
         ...(input.credentialKind === "voice" ? { id: { not: input.credentialId } } : {}),
       },
     }),
+    prisma.userSearchCredential
+      ? prisma.userSearchCredential.count({
+          where: {
+            secretId: input.secretId,
+            ...(input.credentialKind === "search" ? { id: { not: input.credentialId } } : {}),
+          },
+        })
+      : Promise.resolve(0),
   ]);
-  if (modelReferences + voiceReferences === 0) {
+  if (modelReferences + voiceReferences + searchReferences === 0) {
     await prisma.secret.deleteMany({ where: { id: input.secretId } });
   }
 }

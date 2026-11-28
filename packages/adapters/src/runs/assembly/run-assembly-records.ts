@@ -46,6 +46,7 @@ import {
   loadRunLoginRedactions,
 } from "../../secrets/bot-secrets.js";
 import { listAgentSkillRecords } from "../../tools/skill-tools.js";
+import { resolveUserWebProvider } from "../../web/user-web-provider.js";
 import type { RunExecutorServices, RunHold } from "../lifecycle/run-attempt.js";
 import { PausedTurnModelUnlistedError } from "../lifecycle/run-lifecycle.js";
 import {
@@ -155,7 +156,7 @@ export async function loadRunRecords(
   hold: RunHold,
   parts: { saved: SavedTurn },
 ) {
-  const { contextStrategy } = services;
+  const { contextStrategy, web } = services;
   const { deps, run, secrets: runSecrets } = hold;
   const { pinnedComputerModels } = parts.saved;
   const origin = await loadRunOrigin(deps.prisma, run);
@@ -200,6 +201,7 @@ export async function loadRunRecords(
     purchaseRedactions,
     runLoginRedactions,
     runCodeRedactions,
+    userWeb,
   ] = await Promise.all([
     deps.prisma.bot
       .findUniqueOrThrow({
@@ -276,6 +278,7 @@ export async function loadRunRecords(
     deps.paymentWallet ? loadPurchaseRedactions(deps, run) : [],
     loadRunLoginRedactions(deps.prisma, deps.secretStore, run, run.id),
     loadRunCodeRedactions(deps.prisma, deps.secretStore, run, run.id),
+    resolveUserWebProvider({ prisma: deps.prisma, secretStore: deps.secretStore }, run.userId, web),
   ]);
   // Team chat reaches people besides the owner, so their runs get a group channel's limits.
   const conversationThread = origin?.thread ?? thread;
@@ -318,6 +321,7 @@ export async function loadRunRecords(
     ...runLoginRedactions,
     ...runCodeRedactions,
   );
+  runSecrets.push(...userWeb.redact);
   const agentEnvironmentInstruction = formatAgentEnvironmentInstruction(
     initialBotCommandEnvironment,
   );
@@ -362,6 +366,7 @@ export async function loadRunRecords(
     agentEnvironmentInstruction,
     modelChoice,
     overrideCredential,
+    webProvider: userWeb.provider,
   };
 }
 

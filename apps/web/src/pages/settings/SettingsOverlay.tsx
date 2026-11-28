@@ -49,6 +49,7 @@ import { OrganizationOptionsMenu, OrganizationSettingsPanel } from "./Organizati
 import { PaymentWalletSettingsPanel } from "./PaymentWalletSettingsPanel";
 import { SpaceSettingsPanel } from "./SpaceSettingsPanel";
 import { SpacesSettingsPanel } from "./SpacesSettingsPanel";
+import { SearchProviderSettingsPanel } from "./SearchProviderSettingsPanel";
 import { useSettingsNavItems } from "./settings-nav";
 import { UsageSettingsPanel } from "./UsageSettingsPanel";
 import { VoiceSettingsOverlay } from "./VoiceSettingsOverlay";
@@ -136,6 +137,7 @@ export function SettingsOverlay({
   const usageRef = useRef<HTMLDivElement>(null);
   const [memoryBusy, setMemoryBusy] = useState(false);
   const [voiceBusy, setVoiceBusy] = useState(false);
+  const [searchBusy, setSearchBusy] = useState(false);
   const [organizationPage, setOrganizationPage] = useState<OrganizationPage>("main");
   // A new object holds the hint for another four seconds; null lets it go.
   const [recoveryHold, setRecoveryHold] = useState<object | null>(null);
@@ -168,7 +170,7 @@ export function SettingsOverlay({
     (requestedSection === "labs" && labsAvailable.length === 0)
       ? "general"
       : requestedSection;
-  const panelBusy = memoryBusy || voiceBusy;
+  const panelBusy = memoryBusy || voiceBusy || searchBusy;
   // Only a space's own page binds to it; every other section, memory included, acts on the
   // space the app is showing.
   const spaceId = section === "space" ? (space?.id ?? null) : undefined;
@@ -255,7 +257,9 @@ export function SettingsOverlay({
         ? t`Close memory settings`
         : section === "voice"
           ? t`Close voice settings`
-          : t`Close user settings`;
+          : section === "search-provider"
+            ? t`Close search provider settings`
+            : t`Close user settings`;
 
   async function refreshVoiceStatus() {
     await onVoiceStatusMaybeChanged?.();
@@ -313,27 +317,37 @@ export function SettingsOverlay({
               aria-label={t`Settings`}
               className="flex min-w-0 flex-1 flex-row gap-1 overflow-x-auto py-3 md:w-[200px] md:shrink-0 md:flex-none md:flex-col md:overflow-y-auto md:border-e md:border-border md:bg-sidebar md:px-3 md:py-4"
             >
-              {navItems.map((item) => {
+              {navItems.map((item, index) => {
                 const Icon = item.icon;
                 // A space's page is reached from Spaces, so Spaces stays marked.
                 const active = item.id === (section === "space" ? "spaces" : section);
+                const showGroup = item.group && item.group !== navItems[index - 1]?.group;
                 return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    data-testid={`settings-nav-${item.id}`}
-                    aria-current={active ? "page" : undefined}
-                    disabled={panelBusy}
-                    onClick={() => onSectionChange(item.id)}
-                    className={`flex shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-body transition-colors disabled:pointer-events-none disabled:opacity-50 ${
-                      active
-                        ? "bg-accent text-accent-foreground"
-                        : "text-muted-foreground hover:bg-accent hover:text-foreground"
-                    }`}
-                  >
-                    <Icon className="size-4 shrink-0" strokeWidth={1.75} />
-                    <span className="whitespace-nowrap">{item.label}</span>
-                  </button>
+                  <div key={item.id} className="contents">
+                    {showGroup ? (
+                      <div
+                        data-testid={`settings-nav-group-${item.group!.toLowerCase()}`}
+                        className="mt-4 mb-1 hidden px-2.5 text-label font-medium text-muted-foreground first:mt-0 md:block"
+                      >
+                        {item.group}
+                      </div>
+                    ) : null}
+                    <button
+                      type="button"
+                      data-testid={`settings-nav-${item.id}`}
+                      aria-current={active ? "page" : undefined}
+                      disabled={panelBusy}
+                      onClick={() => onSectionChange(item.id)}
+                      className={`flex shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-body transition-colors disabled:pointer-events-none disabled:opacity-50 ${
+                        active
+                          ? "bg-accent text-accent-foreground"
+                          : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                      }`}
+                    >
+                      <Icon className="size-4 shrink-0" strokeWidth={1.75} />
+                      <span className="whitespace-nowrap">{item.label}</span>
+                    </button>
+                  </div>
                 );
               })}
             </nav>
@@ -513,6 +527,9 @@ export function SettingsOverlay({
                       onClose={requestClose}
                       onBusyChange={setVoiceBusy}
                     />
+                  ) : null}
+                  {section === "search-provider" ? (
+                    <SearchProviderSettingsPanel onBusyChange={setSearchBusy} />
                   ) : null}
                 </div>
               </div>
