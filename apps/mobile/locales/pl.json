@@ -1,11 +1,11 @@
 {
   "ios": {
-    "NSCameraUsageDescription": "Rakazo korzysta z aparatu, aby umożliwić dołączanie zdjęć do wiadomości do bota.",
-    "NSPhotoLibraryUsageDescription": "Rakazo korzysta z biblioteki zdjęć, aby umożliwić dołączanie obrazów do wiadomości do bota.",
-    "NSPhotoLibraryAddUsageDescription": "Rakazo zapisuje zdjęcia i filmy pobrane z Artefaktów w bibliotece zdjęć.",
-    "NSLocalNetworkUsageDescription": "Rakazo łączy się z własnym serwerem Rakazo w Twojej sieci lokalnej.",
-    "NSMicrophoneUsageDescription": "Rakazo korzysta z mikrofonu podczas rozmów głosowych z botami.",
-    "NSSpeechRecognitionUsageDescription": "Rakazo zamienia Twoją mowę na wiadomości podczas rozmów głosowych.",
-    "NSFaceIDUsageDescription": "Zezwól Rakazo na korzystanie z Face ID."
+    "NSCameraUsageDescription": "Bounce Bot korzysta z aparatu, aby umożliwić dołączanie zdjęć do wiadomości do bota.",
+    "NSPhotoLibraryUsageDescription": "Bounce Bot korzysta z biblioteki zdjęć, aby umożliwić dołączanie obrazów do wiadomości do bota.",
+    "NSPhotoLibraryAddUsageDescription": "Bounce Bot zapisuje zdjęcia i filmy pobrane z Artefaktów w bibliotece zdjęć.",
+    "NSLocalNetworkUsageDescription": "Bounce Bot łączy się z własnym serwerem Bounce Bot w Twojej sieci lokalnej.",
+    "NSMicrophoneUsageDescription": "Bounce Bot korzysta z mikrofonu podczas rozmów głosowych z botami.",
+    "NSSpeechRecognitionUsageDescription": "Bounce Bot zamienia Twoją mowę na wiadomości podczas rozmów głosowych.",
+    "NSFaceIDUsageDescription": "Zezwól Bounce Bot na korzystanie z Face ID."
   }
 }

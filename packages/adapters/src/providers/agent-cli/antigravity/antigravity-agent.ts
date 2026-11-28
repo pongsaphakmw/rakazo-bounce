@@ -63,8 +63,8 @@ export const antigravityAgent: AcpAgentDescriptor = {
   command: "agy",
   acceptsImages: true,
   notInstalled:
-    "The Antigravity CLI is not installed on this server. Install it for the user that runs the Rakazo worker.",
-  signIn: "Run `agy acp --login` in a terminal as the user that runs the Rakazo worker.",
+    "The Antigravity CLI is not installed on this server. Install it for the user that runs the Bounce Bot worker.",
+  signIn: "Run `agy acp --login` in a terminal as the user that runs the Bounce Bot worker.",
   async launch({ env }) {
     const home = botHome();
     await linkSignIn(home, join(homedir(), ".gemini"));
