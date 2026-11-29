@@ -466,15 +466,12 @@ it("keeps the organization options in the page header, on the main Organization 
   }
 });
 
-it("shows Search Provider under the Tools category and renders its panel", async () => {
-  const { container, cleanup } = await render({ section: "search-provider" });
+it("opens the search provider settings from the Tools page", async () => {
+  const { container, cleanup } = await render({ section: "tools" });
   try {
-    expect(container.querySelector('[data-testid="settings-nav-group-tools"]')?.textContent).toBe(
+    expect(container.querySelector('[data-testid="settings-nav-tools"]')?.textContent).toBe(
       "Tools",
     );
-    expect(
-      container.querySelector('[data-testid="settings-nav-search-provider"]')?.textContent,
-    ).toBe("Search Provider");
     expect(container.querySelector('[data-testid="search-provider-settings"]')).not.toBeNull();
   } finally {
     await cleanup();

@@ -47,9 +47,9 @@ import { MessagingSettingsPanel } from "./MessagingSettingsPanel";
 import type { OrganizationPage } from "./OrganizationSettingsPanel";
 import { OrganizationOptionsMenu, OrganizationSettingsPanel } from "./OrganizationSettingsPanel";
 import { PaymentWalletSettingsPanel } from "./PaymentWalletSettingsPanel";
+import { SearchProviderSettingsPanel } from "./SearchProviderSettingsPanel";
 import { SpaceSettingsPanel } from "./SpaceSettingsPanel";
 import { SpacesSettingsPanel } from "./SpacesSettingsPanel";
-import { SearchProviderSettingsPanel } from "./SearchProviderSettingsPanel";
 import { useSettingsNavItems } from "./settings-nav";
 import { UsageSettingsPanel } from "./UsageSettingsPanel";
 import { VoiceSettingsOverlay } from "./VoiceSettingsOverlay";
@@ -257,8 +257,8 @@ export function SettingsOverlay({
         ? t`Close memory settings`
         : section === "voice"
           ? t`Close voice settings`
-          : section === "search-provider"
-            ? t`Close search provider settings`
+          : section === "tools"
+            ? t`Close tools settings`
             : t`Close user settings`;
 
   async function refreshVoiceStatus() {
@@ -317,37 +317,27 @@ export function SettingsOverlay({
               aria-label={t`Settings`}
               className="flex min-w-0 flex-1 flex-row gap-1 overflow-x-auto py-3 md:w-[200px] md:shrink-0 md:flex-none md:flex-col md:overflow-y-auto md:border-e md:border-border md:bg-sidebar md:px-3 md:py-4"
             >
-              {navItems.map((item, index) => {
+              {navItems.map((item) => {
                 const Icon = item.icon;
                 // A space's page is reached from Spaces, so Spaces stays marked.
                 const active = item.id === (section === "space" ? "spaces" : section);
-                const showGroup = item.group && item.group !== navItems[index - 1]?.group;
                 return (
-                  <div key={item.id} className="contents">
-                    {showGroup ? (
-                      <div
-                        data-testid={`settings-nav-group-${item.group!.toLowerCase()}`}
-                        className="mt-4 mb-1 hidden px-2.5 text-label font-medium text-muted-foreground first:mt-0 md:block"
-                      >
-                        {item.group}
-                      </div>
-                    ) : null}
-                    <button
-                      type="button"
-                      data-testid={`settings-nav-${item.id}`}
-                      aria-current={active ? "page" : undefined}
-                      disabled={panelBusy}
-                      onClick={() => onSectionChange(item.id)}
-                      className={`flex shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-body transition-colors disabled:pointer-events-none disabled:opacity-50 ${
-                        active
-                          ? "bg-accent text-accent-foreground"
-                          : "text-muted-foreground hover:bg-accent hover:text-foreground"
-                      }`}
-                    >
-                      <Icon className="size-4 shrink-0" strokeWidth={1.75} />
-                      <span className="whitespace-nowrap">{item.label}</span>
-                    </button>
-                  </div>
+                  <button
+                    key={item.id}
+                    type="button"
+                    data-testid={`settings-nav-${item.id}`}
+                    aria-current={active ? "page" : undefined}
+                    disabled={panelBusy}
+                    onClick={() => onSectionChange(item.id)}
+                    className={`flex shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-body transition-colors disabled:pointer-events-none disabled:opacity-50 ${
+                      active
+                        ? "bg-accent text-accent-foreground"
+                        : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                    }`}
+                  >
+                    <Icon className="size-4 shrink-0" strokeWidth={1.75} />
+                    <span className="whitespace-nowrap">{item.label}</span>
+                  </button>
                 );
               })}
             </nav>
@@ -528,7 +518,7 @@ export function SettingsOverlay({
                       onBusyChange={setVoiceBusy}
                     />
                   ) : null}
-                  {section === "search-provider" ? (
+                  {section === "tools" ? (
                     <SearchProviderSettingsPanel onBusyChange={setSearchBusy} />
                   ) : null}
                 </div>

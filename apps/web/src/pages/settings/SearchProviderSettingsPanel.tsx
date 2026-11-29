@@ -5,10 +5,7 @@ import type {
   SearchProviderConnection,
   SearchProviderSettingsView,
 } from "@rakazo/contracts";
-import {
-  CONNECTABLE_SEARCH_PROVIDER_IDS,
-  MAX_SEARCH_PROVIDER_FALLBACKS,
-} from "@rakazo/contracts";
+import { CONNECTABLE_SEARCH_PROVIDER_IDS, MAX_SEARCH_PROVIDER_FALLBACKS } from "@rakazo/contracts";
 import {
   Button,
   Command,
@@ -214,7 +211,10 @@ export function SearchProviderSettingsPanel({
   if (!data) {
     return (
       <div className="grid place-items-center py-10">
-        <Spinner className="size-5 text-muted-foreground" aria-label={t`Loading search settings…`} />
+        <Spinner
+          className="size-5 text-muted-foreground"
+          aria-label={t`Loading search settings…`}
+        />
       </div>
     );
   }
@@ -233,7 +233,7 @@ export function SearchProviderSettingsPanel({
     remainingForFallback.length > 0;
   const ordered = rows.length > 1;
   const editingMeta = editingProvider
-    ? PROVIDERS.find((entry) => entry.id === editingProvider) ?? null
+    ? (PROVIDERS.find((entry) => entry.id === editingProvider) ?? null)
     : null;
   const editingExisting = editingProvider ? connectionsByProvider.get(editingProvider) : undefined;
 
@@ -285,11 +285,7 @@ export function SearchProviderSettingsPanel({
       >
         <div className="mb-3 flex items-center justify-between gap-3">
           <h4 className="min-w-0 truncate text-body-lg font-medium text-foreground">
-            {isConnected ? (
-              editingMeta.name
-            ) : (
-              <Trans>Connect {editingMeta.name}</Trans>
-            )}
+            {isConnected ? editingMeta.name : <Trans>Connect {editingMeta.name}</Trans>}
           </h4>
           <Button
             type="button"
@@ -331,7 +327,9 @@ export function SearchProviderSettingsPanel({
           className="mt-4 text-body-sm text-muted-foreground"
           summary={<Trans>Advanced</Trans>}
           defaultOpen={Boolean(
-            editingMeta.advancedField === "baseUrl" ? editingExisting?.baseUrl : editingExisting?.engine,
+            editingMeta.advancedField === "baseUrl"
+              ? editingExisting?.baseUrl
+              : editingExisting?.engine,
           )}
         >
           <div className="mt-3">
@@ -413,7 +411,10 @@ export function SearchProviderSettingsPanel({
   };
 
   return (
-    <div data-testid="search-provider-settings" className="space-y-8">
+    <section data-testid="search-provider-settings" className="space-y-6">
+      <SectionHeading variant="heading">
+        <Trans>Search Provider</Trans>
+      </SectionHeading>
       {save.error ? (
         <p role="alert" className="text-body-sm text-destructive">
           {errorText(save.error, t`Could not update search provider settings`)}
@@ -422,7 +423,7 @@ export function SearchProviderSettingsPanel({
 
       <section data-testid="search-provider-role">
         <div className="mb-2.5 flex min-h-7 items-center justify-between gap-3">
-          <SectionHeading variant="heading">
+          <SectionHeading as="h4">
             <Trans>Main search provider</Trans>
           </SectionHeading>
         </div>
@@ -593,7 +594,7 @@ export function SearchProviderSettingsPanel({
       </section>
 
       <section data-testid="search-providers-list">
-        <SectionHeading className="mb-2.5">
+        <SectionHeading as="h4" className="mb-2.5">
           <Trans>Providers</Trans>
         </SectionHeading>
         <ul className="divide-y divide-border rounded-xl border border-border">
@@ -640,13 +641,11 @@ export function SearchProviderSettingsPanel({
       <ConfirmDialog
         open={confirmDisconnect !== null}
         onCancel={() => setConfirmDisconnect(null)}
-        title={
-          <Trans>
-            Disconnect {confirmDisconnect ? choiceLabel(confirmDisconnect) : ""}?
-          </Trans>
-        }
+        title={<Trans>Disconnect {confirmDisconnect ? choiceLabel(confirmDisconnect) : ""}?</Trans>}
         description={
-          <Trans>This removes the saved API key and takes this provider out of your fallback chain.</Trans>
+          <Trans>
+            This removes the saved API key and takes this provider out of your fallback chain.
+          </Trans>
         }
         confirmDisabled={busy}
         onConfirm={() => {
@@ -657,6 +656,6 @@ export function SearchProviderSettingsPanel({
         }}
         confirmLabel={<Trans>Disconnect</Trans>}
       />
-    </div>
+    </section>
   );
 }

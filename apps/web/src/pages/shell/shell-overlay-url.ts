@@ -6,7 +6,7 @@ const SETTINGS_SECTIONS = [
   "models",
   "memory",
   "voice",
-  "search-provider",
+  "tools",
   "confirmations",
   "vault",
   "messaging",

@@ -11,18 +11,17 @@ import {
   Layers,
   MessageCircle,
   Monitor,
-  Search,
   Settings,
   ShieldCheck,
   Volume2,
   Wallet,
+  Wrench,
 } from "lucide-react";
 import type { ComponentType } from "react";
 import type { SettingsSection } from "../shell/shell-overlay-url";
 
 export type SettingsNavItem = {
   id: SettingsSection;
-  group?: string;
   label: string;
   icon: ComponentType<{ className?: string; strokeWidth?: number }>;
   /** One line under the page title, only where the name alone does not say what the page is for. */
@@ -79,11 +78,10 @@ export function useSettingsNavItems(available: {
       description: t`Calls, dictation, and replies read aloud.`,
     },
     {
-      id: "search-provider",
-      group: t`Tools`,
-      label: t`Search Provider`,
-      icon: Search,
-      description: t`Which web search providers your bots use.`,
+      id: "tools",
+      label: t`Tools`,
+      icon: Wrench,
+      description: t`Services your bots' tools use.`,
     },
     ...(available.messaging
       ? [
