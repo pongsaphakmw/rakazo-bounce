@@ -13,6 +13,7 @@ import { addMcpServerFromTool, removeMcpServerFromTool } from "../../mcp/mcp-ser
 import { serviceCallFromTool, serviceSearchFromTool } from "../../payments/paid-service-tools.js";
 import { collectLogIds } from "../../providers/integration/composio/composio-connector.js";
 import { storeMcpAppHtml } from "../../storage/thread-artifacts.js";
+import { describeUserWebSearch } from "../../web/user-web-provider.js";
 import { webFetchFromTool, webSearchFromTool } from "../../web/web-tools.js";
 import type { RunContext } from "../assembly/run-context.js";
 import { publishMessage } from "../assembly/run-messages.js";
@@ -175,6 +176,9 @@ export const integrationTools: ToolHandlers = {
     return call.finish(
       await webFetchFromTool(ctx.providers.web, context, args, ctx.computer.modelSeesImages),
     );
+  },
+  async web_search_settings(ctx, call) {
+    return call.finish(await describeUserWebSearch(ctx.deps.prisma, ctx.run.userId));
   },
   async service_search(ctx, call) {
     const provider = ctx.providers.paidServices;

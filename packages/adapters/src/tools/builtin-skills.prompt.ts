@@ -68,6 +68,8 @@ const SKILLS: Array<{ name: string; description: string; body: string }> = [
 
 ${RAKAZO_DOCS.map(([topics, url]) => `- ${topics}: ${url}`).join("\n")}
 
+Web search providers have no docs page. The user picks them in Settings, under Tools, Search Provider. To say which ones web_search uses, call web_search_settings when you have it; otherwise point to that screen.
+
 Bounce Bot is open source; its code is at github.com/elie222/rakazo.`,
   },
 ];

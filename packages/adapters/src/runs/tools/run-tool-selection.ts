@@ -56,6 +56,7 @@ export const READ_ONLY_AGENT_TOOLS = new Set([
   "skill_read",
   "web_search",
   "web_fetch",
+  "web_search_settings",
   "service_search",
   "browser_snapshot",
   "list_secrets",
@@ -236,7 +237,8 @@ export function selectBuiltinToolsForRun(options: {
       (!FLEET_TOOL_NAMES_SET.has(tool.name) ||
         (Boolean(options.fleetManagement) &&
           (ownerStartedRun || approvalCardExpires(options.trigger)))) &&
-      (ownerStartedRun || (tool.name !== "update_preferences" && tool.name !== "feedback")) &&
+      (ownerStartedRun ||
+        !["update_preferences", "feedback", "web_search_settings"].includes(tool.name)) &&
       (options.paymentWalletEnabled || !PURCHASE_TOOL_NAMES.has(tool.name)) &&
       (options.mediaImagesEnabled || tool.name !== "generate_image") &&
       (options.mediaVideoEnabled || tool.name !== "generate_video") &&

@@ -1,24 +1,18 @@
 import type { WebProvider } from "@rakazo/adapter-kit";
-import { BraveWebProvider, type BraveWebOptions } from "../providers/web/brave/brave-web.js";
+import type { BraveWebOptions } from "../providers/web/brave/brave-web.js";
+import { BraveWebProvider } from "../providers/web/brave/brave-web.js";
 import { FakeWebProvider } from "../providers/web/fake/fake-web.js";
 import { FallbackWebProvider } from "../providers/web/fallback/fallback-web.js";
-import {
-  FirecrawlWebProvider,
-  type FirecrawlWebOptions,
-} from "../providers/web/firecrawl/firecrawl-web.js";
-import { KeenableWebProvider, type KeenableWebOptions } from "../providers/web/keenable/keenable-web.js";
-import {
-  KeylessHttpWebProvider,
-  type KeylessHttpWebOptions,
-} from "../providers/web/keyless-http/keyless-http-web.js";
-import {
-  ParallelWebProvider,
-  type ParallelWebOptions,
-} from "../providers/web/parallel/parallel-web.js";
-import {
-  SerpApiWebProvider,
-  type SerpApiWebOptions,
-} from "../providers/web/serpapi/serpapi-web.js";
+import type { FirecrawlWebOptions } from "../providers/web/firecrawl/firecrawl-web.js";
+import { FirecrawlWebProvider } from "../providers/web/firecrawl/firecrawl-web.js";
+import type { KeenableWebOptions } from "../providers/web/keenable/keenable-web.js";
+import { KeenableWebProvider } from "../providers/web/keenable/keenable-web.js";
+import type { KeylessHttpWebOptions } from "../providers/web/keyless-http/keyless-http-web.js";
+import { KeylessHttpWebProvider } from "../providers/web/keyless-http/keyless-http-web.js";
+import type { ParallelWebOptions } from "../providers/web/parallel/parallel-web.js";
+import { ParallelWebProvider } from "../providers/web/parallel/parallel-web.js";
+import type { SerpApiWebOptions } from "../providers/web/serpapi/serpapi-web.js";
+import { SerpApiWebProvider } from "../providers/web/serpapi/serpapi-web.js";
 
 export type WebProviderFactoryOptions = KeylessHttpWebOptions &
   Partial<
@@ -94,6 +88,22 @@ function createSingleWebProvider(kind: string, options?: WebProviderFactoryOptio
     default:
       throw new Error(`Unknown web provider "${kind}"`);
   }
+}
+
+const WEB_PROVIDER_LABELS: Readonly<Record<string, string>> = {
+  brave: "Brave Search",
+  firecrawl: "Firecrawl",
+  serpapi: "SerpAPI",
+  parallel: "Parallel",
+  keenable: "Keenable",
+  fake: "Fake search",
+  "keyless-http": "Keyless HTTP (Built-in)",
+};
+
+/** The name people know a web search backend by, for text the model may repeat to them. */
+export function webProviderLabel(kind: string): string {
+  const normalized = normalizeProviderKind(kind);
+  return WEB_PROVIDER_LABELS[normalized] ?? normalized;
 }
 
 /** Compose the explicitly selected backend or fallback chain, retaining the keyless HTTP default. */

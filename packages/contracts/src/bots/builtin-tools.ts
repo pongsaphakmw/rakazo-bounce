@@ -56,6 +56,7 @@ export const BUILTIN_TOOL_NAMES = [
   "delete_shared_memory",
   "web_search",
   "web_fetch",
+  "web_search_settings",
   "service_search",
   "service_call",
   "cloud_agent_launch",

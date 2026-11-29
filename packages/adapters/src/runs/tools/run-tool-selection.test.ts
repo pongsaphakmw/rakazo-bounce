@@ -148,4 +148,18 @@ describe("selectBuiltinToolsForRun", () => {
     expect(shellFor(false, true)).toContain("call browser_snapshot,");
     expect(shellFor(false, false)).not.toContain("open a display");
   });
+
+  it("offers the account's search settings only on runs its owner started", () => {
+    const offered = (trigger: string) =>
+      selectBuiltinToolsForRun({
+        graphicalToolsAllowed: false,
+        groupId: null,
+        trigger,
+        semanticMemoryEnabled: false,
+        messagingChannelRun: trigger === "messaging",
+      }).some((tool) => tool.name === "web_search_settings");
+    expect(offered("user")).toBe(true);
+    for (const trigger of ["messaging", "webhook", "bot_message"])
+      expect(offered(trigger), trigger).toBe(false);
+  });
 });

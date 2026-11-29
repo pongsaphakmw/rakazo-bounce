@@ -332,6 +332,7 @@ const OWN_STATE_RESULT_TOOLS = new Set([
   "skill_update",
   "task_catalog",
   "update_preferences",
+  "web_search_settings",
   "write_file",
 ]);
 

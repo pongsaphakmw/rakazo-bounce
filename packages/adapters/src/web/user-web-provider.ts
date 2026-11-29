@@ -1,11 +1,13 @@
 import type { SecretStore, WebProvider } from "@rakazo/adapter-kit";
 import type { PrismaClient } from "@rakazo/db";
+import { getUserSearchProviderChoices, listUserSearchCredentials } from "@rakazo/db";
 import { getLogger } from "@rakazo/logging";
 import { BraveWebProvider } from "../providers/web/brave/brave-web.js";
 import { FallbackWebProvider } from "../providers/web/fallback/fallback-web.js";
 import { FirecrawlWebProvider } from "../providers/web/firecrawl/firecrawl-web.js";
 import { KeylessHttpWebProvider } from "../providers/web/keyless-http/keyless-http-web.js";
 import { SerpApiWebProvider } from "../providers/web/serpapi/serpapi-web.js";
+import { resolveWebProviderKind, webProviderLabel } from "./web-provider-factory.js";
 
 export function serializeSearchSecret(secret: { apiKey: string }): string {
   return JSON.stringify({ apiKey: secret.apiKey });
@@ -133,4 +135,26 @@ export async function resolveUserWebProvider(
   if (providers.length === 0) return { provider: fallbackProvider, redact };
   if (providers.length === 1) return { provider: providers[0]!, redact };
   return { provider: new FallbackWebProvider(providers), redact };
+}
+
+/** A user's saved search settings by provider name, without keys, endpoints or engines. */
+export async function describeUserWebSearch(
+  prisma: Pick<PrismaClient, "userSearchProviderChoice" | "userSearchCredential">,
+  userId: string,
+  env: NodeJS.ProcessEnv = process.env,
+) {
+  const [choices, credentials] = await Promise.all([
+    getUserSearchProviderChoices(prisma, userId),
+    listUserSearchCredentials(prisma, userId),
+  ]);
+  const connected = new Set(credentials.map((entry) => entry.provider));
+  const chosen = [...(choices.primary ? [choices.primary] : []), ...choices.fallbacks];
+  const usable = chosen.filter((kind) => kind === "keyless-http" || connected.has(kind));
+  return {
+    source: usable.length > 0 ? "account settings" : "server default",
+    order: (usable.length > 0 ? usable : resolveWebProviderKind(env).split(",")).map(
+      webProviderLabel,
+    ),
+    connected: [...connected].map(webProviderLabel),
+  };
 }

@@ -45,6 +45,13 @@ export const serviceTools: ConnectorTool[] = [
     readOnly: true,
   },
   {
+    name: "web_search_settings",
+    description:
+      "Read the user's saved web search settings: the providers web_search tries, in order, whether that order is theirs or the server default, and which provider keys they connected. web_search does not report which provider answered. They change these in Settings, under Tools.",
+    inputSchema: { type: "object", properties: {} },
+    readOnly: true,
+  },
+  {
     name: "service_search",
     description:
       "Find a paid data service by the job it does: map places, search results, work emails, people and company profiles, social posts, SEO and backlink data. Returns service ids, prices in USD per call, and params. Then call one with service_call.",

@@ -1,6 +1,11 @@
 import type { WebProvider } from "@rakazo/adapter-kit";
 import { describe, expect, it, vi } from "vitest";
-import { parseSearchSecret, resolveUserWebProvider, serializeSearchSecret } from "./user-web-provider.js";
+import {
+  describeUserWebSearch,
+  parseSearchSecret,
+  resolveUserWebProvider,
+  serializeSearchSecret,
+} from "./user-web-provider.js";
 
 function fakeWebProvider(id: string): WebProvider {
   return {
@@ -50,7 +55,14 @@ describe("resolveUserWebProvider", () => {
       },
       userSearchCredential: {
         findMany: vi.fn(async () => [
-          { id: "c1", userId: "user-1", provider: "brave", secretId: "s1", baseUrl: null, engine: null },
+          {
+            id: "c1",
+            userId: "user-1",
+            provider: "brave",
+            secretId: "s1",
+            baseUrl: null,
+            engine: null,
+          },
           {
             id: "c2",
             userId: "user-1",
@@ -97,8 +109,22 @@ describe("resolveUserWebProvider", () => {
       },
       userSearchCredential: {
         findMany: vi.fn(async () => [
-          { id: "c1", userId: "user-1", provider: "brave", secretId: "s1", baseUrl: null, engine: null },
-          { id: "c2", userId: "user-1", provider: "serpapi", secretId: "s2", baseUrl: null, engine: "bing" },
+          {
+            id: "c1",
+            userId: "user-1",
+            provider: "brave",
+            secretId: "s1",
+            baseUrl: null,
+            engine: null,
+          },
+          {
+            id: "c2",
+            userId: "user-1",
+            provider: "serpapi",
+            secretId: "s2",
+            baseUrl: null,
+            engine: "bing",
+          },
         ]),
       },
       secret: {
@@ -124,5 +150,36 @@ describe("resolveUserWebProvider", () => {
     expect(result.provider.describe().id).toBe("serpapi");
     expect(result.redact).toEqual(["serpapi-secret-key"]);
     expect(parseSearchSecret(serializeSearchSecret({ apiKey: "abc" }))).toEqual({ apiKey: "abc" });
+  });
+});
+
+describe("describeUserWebSearch", () => {
+  const prismaWith = (choices: string[], connected: string[]) =>
+    ({
+      userSearchProviderChoice: {
+        findMany: vi.fn(async () => choices.map((provider, position) => ({ provider, position }))),
+      },
+      userSearchCredential: {
+        findMany: vi.fn(async () => connected.map((provider) => ({ provider }))),
+      },
+    }) as never;
+
+  it("lists only the user's choices that a run can use", async () => {
+    await expect(
+      describeUserWebSearch(prismaWith(["serpapi", "brave", "keyless-http"], ["brave"]), "user-1"),
+    ).resolves.toEqual({
+      source: "account settings",
+      order: ["Brave Search", "Keyless HTTP (Built-in)"],
+      connected: ["Brave Search"],
+    });
+  });
+
+  it("names the server default chain when the user chose nothing usable", async () => {
+    const env = { WEB_PROVIDER: "firecrawl,brave", WEB_FALLBACK_KEYLESS: "true" };
+    await expect(describeUserWebSearch(prismaWith([], ["brave"]), "user-1", env)).resolves.toEqual({
+      source: "server default",
+      order: ["Firecrawl", "Brave Search", "Keyless HTTP (Built-in)"],
+      connected: ["Brave Search"],
+    });
   });
 });
