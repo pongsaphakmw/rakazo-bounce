@@ -444,29 +444,30 @@ it("saves a server that must keep tool results whole", async () => {
   }
 });
 
+const remote = {
+  id: "srv_1",
+  slug: "docs",
+  name: "docs",
+  description: "",
+  transport: "streamable_http",
+  endpoint: "https://mcp.example.test/mcp",
+  command: null,
+  hasArgs: false,
+  envKeys: [],
+  fileKeys: [],
+  headerKeys: [],
+  oauthStatus: "none",
+  oauthClientId: null,
+  hasSecret: false,
+  health: { status: "unknown" },
+  enabled: true,
+} as unknown as McpServer;
+const needsClient = {
+  ...remote,
+  health: { status: "error", code: MCP_OAUTH_CLIENT_REQUIRED },
+} as unknown as McpServer;
+
 it("points a server that cannot register a client at the client ID fields", async () => {
-  const remote = {
-    id: "srv_1",
-    slug: "docs",
-    name: "docs",
-    description: "",
-    transport: "streamable_http",
-    endpoint: "https://mcp.example.test/mcp",
-    command: null,
-    hasArgs: false,
-    envKeys: [],
-    fileKeys: [],
-    headerKeys: [],
-    oauthStatus: "none",
-    oauthClientId: null,
-    hasSecret: false,
-    health: { status: "unknown" },
-    enabled: true,
-  } as unknown as McpServer;
-  const needsClient = {
-    ...remote,
-    health: { status: "error", code: MCP_OAUTH_CLIENT_REQUIRED },
-  } as unknown as McpServer;
   mocks.list.mockReset().mockResolvedValueOnce([remote]).mockResolvedValue([needsClient]);
   vi.mocked(connectMcpOauth).mockRejectedValueOnce(
     Object.assign(new Error("Incompatible auth server"), { code: MCP_OAUTH_CLIENT_REQUIRED }),
@@ -501,6 +502,30 @@ it("points a server that cannot register a client at the client ID fields", asyn
     expect(advancedOpen()).toBe(true);
   } finally {
     await act(async () => root.unmount());
+  }
+});
+
+it("opens the server it was sent to with the health read on this visit", async () => {
+  mocks.list.mockReset().mockResolvedValue([remote]);
+  const host = document.createElement("div");
+  const first = createRoot(host);
+  await act(async () => first.render(overlay()));
+  await vi.waitFor(() => expect(host.textContent).toContain("docs"));
+  await act(async () => first.unmount());
+
+  // The cached server predates the sign-in that found it needs a client ID.
+  const finish = deferred<McpServer[]>();
+  mocks.list.mockImplementationOnce(() => finish.promise);
+  const second = createRoot(host);
+  try {
+    await act(async () => second.render(overlay("srv_1")));
+    await act(async () => finish.resolve([needsClient]));
+    await vi.waitFor(() =>
+      expect(host.querySelector('[data-slot="disclosure"]')?.hasAttribute("data-open")).toBe(true),
+    );
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe("Needs an OAuth client ID");
+  } finally {
+    await act(async () => second.unmount());
   }
 });
 

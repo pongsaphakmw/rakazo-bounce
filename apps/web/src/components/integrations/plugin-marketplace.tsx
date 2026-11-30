@@ -7,15 +7,21 @@ import type {
   PluginPart,
   PluginPreview,
 } from "@rakazo/contracts";
-import { mcpServerConnection, mcpServerNeedsSignIn, PluginPreviewSchema } from "@rakazo/contracts";
+import {
+  MCP_OAUTH_CLIENT_REQUIRED,
+  mcpServerConnection,
+  mcpServerNeedsSignIn,
+  PluginPreviewSchema,
+} from "@rakazo/contracts";
 import { installedPluginParts, pluginSite } from "@rakazo/core";
 import { Button, Spinner } from "@rakazo/ui-web";
 import { ArrowUpRight, Check, ChevronLeft, FileText, Plug } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import type { McpOauthResult } from "../../lib/integrations/mcp-connect";
 import { connectMcpOauth } from "../../lib/integrations/mcp-connect";
 import { rpc } from "../../lib/query/rpc";
 import type { ErrorDetails } from "../../lib/query/user-error";
-import { errorDetails } from "../../lib/query/user-error";
+import { errorCode, errorDetails } from "../../lib/query/user-error";
 import { ErrorNotice } from "../ErrorNotice";
 import { AvailabilityControl, reachesOtherSpaces, useOwnSpaces } from "./space-availability";
 import { useCatalogIconVisibility } from "./use-catalog-icon-visibility";
@@ -156,6 +162,7 @@ export function PluginDetail({
   skillsOnly = false,
   onBack,
   onChanged,
+  onEditServer,
 }: {
   selection: PluginSelection;
   installs: CapabilityInstall[];
@@ -167,6 +174,8 @@ export function PluginDetail({
   skillsOnly?: boolean;
   onBack: () => void;
   onChanged: () => Promise<unknown>;
+  /** Opens the server's form, where an OAuth client the provider cannot register is entered. */
+  onEditServer?: (serverId: string) => void;
 }) {
   const { t } = useLingui();
   const [preview, setPreview] = useState<PluginPreview | null>(null);
@@ -265,7 +274,15 @@ export function PluginDetail({
     run(
       server.id,
       async () => {
-        const result = await connectMcpOauth(server.id);
+        let result: McpOauthResult;
+        try {
+          result = await connectMcpOauth(server.id);
+        } catch (err) {
+          // The provider cannot register a client, so the user enters one in the server's form.
+          if (!onEditServer || errorCode(err) !== MCP_OAUTH_CLIENT_REQUIRED) throw err;
+          if (live.current) onEditServer(server.id);
+          return;
+        }
         if (!live.current) return;
         if (result === "authorization_not_requested")
           setNoAuth((current) => new Set([...current, server.id]));

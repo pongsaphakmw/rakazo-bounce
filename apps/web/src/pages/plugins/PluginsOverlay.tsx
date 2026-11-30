@@ -63,6 +63,7 @@ export function PluginsOverlay({
   onConnectedAppsChange,
   onClose,
   onOpenMcp,
+  onEditMcpServer,
   onOpenTemplates,
   onOpenMessaging,
   activeBotId,
@@ -70,6 +71,7 @@ export function PluginsOverlay({
   onConnectedAppsChange?: (apps: ReturnType<typeof connectedAppMarks>) => void;
   onClose: () => void;
   onOpenMcp?: () => void;
+  onEditMcpServer?: (serverId: string) => void;
   onOpenTemplates?: () => void;
   onOpenMessaging?: () => void;
   activeBotId?: string;
@@ -587,6 +589,7 @@ export function PluginsOverlay({
               managed={managedLink(plugin)}
               onBack={() => setPlugin(null)}
               onChanged={refresh}
+              onEditServer={onEditMcpServer}
             />
           ) : detailItem ? (
             <ConnectorDetail

@@ -121,6 +121,7 @@ let container: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
 const onChanged = vi.fn();
 const onBack = vi.fn();
+const onEditServer = vi.fn();
 function button(name: string) {
   const found = [...container.querySelectorAll("button")].find(
     (node) => node.textContent?.trim() === name,
@@ -149,6 +150,7 @@ async function render(
         activeBotId="bot-1"
         onBack={onBack}
         onChanged={onChanged}
+        onEditServer={onEditServer}
       />,
     ),
   );
@@ -227,6 +229,16 @@ describe("plugin detail", () => {
     api.connect.mockRejectedValue(new Error("Could not sign in"));
     await click("Sign in");
     expect(container.querySelector('[role="alert"] a')).toBeNull();
+  });
+
+  it("opens the server's form when its provider needs an OAuth client entered", async () => {
+    api.connect.mockRejectedValue(
+      Object.assign(new Error("Needs an OAuth client ID"), { code: "MCP_OAUTH_CLIENT_REQUIRED" }),
+    );
+    await render({ install, servers: [server] });
+    await click("Sign in");
+    expect(onEditServer).toHaveBeenCalledWith(server.id);
+    expect(container.querySelector('[role="alert"]')).toBeNull();
   });
 
   it("removes the connector only after confirmation and keeps the skills", async () => {

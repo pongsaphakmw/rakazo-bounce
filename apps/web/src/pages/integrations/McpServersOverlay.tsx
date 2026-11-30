@@ -128,13 +128,16 @@ export function McpServersOverlay({
   }
 
   const openedEditServer = useRef(false);
+  const readThisVisit = serversQuery.isFetchedAfterMount;
   useEffect(() => {
-    if (!editServerId || openedEditServer.current) return;
+    // A cached server can predate the sign-in that found it needs a client ID, so wait for this visit's read.
+    if (!editServerId || openedEditServer.current || !readThisVisit) return;
     const server = servers.find((item) => item.id === editServerId);
     if (!server) return;
     openedEditServer.current = true;
     startEditing(server);
-  }, [editServerId, servers]);
+    if (needsOAuthClient(server)) setError(errorDetails(t`Needs an OAuth client ID`));
+  }, [editServerId, servers, readThisVisit]);
 
   useEffect(() => {
     // BroadcastChannel instead of window.opener messaging: provider login

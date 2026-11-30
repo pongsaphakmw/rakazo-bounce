@@ -1,10 +1,16 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import type { McpServer, PluginPart } from "@rakazo/contracts";
-import { mcpServerConnection, mcpServerNeedsSignIn, PluginPreviewSchema } from "@rakazo/contracts";
+import {
+  MCP_OAUTH_CLIENT_REQUIRED,
+  mcpServerConnection,
+  mcpServerNeedsSignIn,
+  PluginPreviewSchema,
+} from "@rakazo/contracts";
 import {
   catalogItemKey,
   connectCatalogItem,
+  errorCode,
   installedPluginParts,
   isCatalogItemConnected,
 } from "@rakazo/core";
@@ -34,6 +40,7 @@ import {
 import { errorText } from "../../lib/api/user-error";
 import { mobileTokens } from "../../lib/appearance/appearance";
 import { loadLastBotId } from "../../lib/inbox/last-bot";
+import type { McpSignIn } from "../../lib/integrations/mcp-oauth";
 import { signInToMcpServer } from "../../lib/integrations/mcp-oauth";
 import type { PluginParams } from "../../lib/integrations/plugin-marketplace";
 import { sourceHref } from "../../lib/integrations/plugin-marketplace";
@@ -207,7 +214,16 @@ function PluginScreen() {
     run(
       server.id,
       async (send) => {
-        if ((await signInToMcpServer(send, server.id)) === "authorization_not_requested")
+        let result: McpSignIn;
+        try {
+          result = await signInToMcpServer(send, server.id);
+        } catch (err) {
+          // The provider cannot register a client, so the user enters one in the server's form.
+          if (errorCode(err) !== MCP_OAUTH_CLIENT_REQUIRED) throw err;
+          router.push({ pathname: "/mcp-server", params: { id: server.id } });
+          return;
+        }
+        if (result === "authorization_not_requested")
           setNoAuth((current) => new Set([...current, server.id]));
       },
       t`Could not sign in`,

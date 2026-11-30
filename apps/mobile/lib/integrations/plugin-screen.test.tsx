@@ -11,6 +11,7 @@ import { queryClient } from "../query/query";
 const SOURCE = "https://plugins.example.test/notes";
 const state = vi.hoisted(() => ({
   rpc: vi.fn(),
+  push: vi.fn(),
   params: {} as Record<string, string>,
   botId: "",
   focused: true,
@@ -40,7 +41,7 @@ vi.mock("../native/native", () => ({
 vi.mock("../native/native-controls", () => ({ iosAtLeast: () => false }));
 vi.mock("expo-router", () => ({
   Redirect: () => null,
-  useRouter: () => ({ navigate: vi.fn() }),
+  useRouter: () => ({ navigate: vi.fn(), push: state.push }),
   useLocalSearchParams: () => state.params,
   useNavigation: () => ({
     setOptions: (options: { headerRight?: typeof state.header }) => {
@@ -144,6 +145,7 @@ beforeEach(() => {
     "capabilities/pluginPreview": async () => preview,
   };
   state.rpc.mockReset().mockImplementation((proc: string) => answers[proc]?.());
+  state.push.mockReset();
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -239,6 +241,19 @@ it("keeps a connector enabled for the bot when the reload after it fails", async
   await refocus();
   expect(container.textContent).toContain("In this bot");
   expect(container.textContent).not.toContain("Could not load plugin");
+});
+
+it("opens the server's form when its provider needs an OAuth client entered", async () => {
+  answers["capabilities/list"] = async () => [install];
+  answers["mcp/servers/list"] = async () => [
+    { ...server, oauthStatus: "none", health: { status: "unknown" } },
+  ];
+  answers["mcp/oauth/begin"] = () =>
+    Promise.reject(Object.assign(new Error(), { code: "MCP_OAUTH_CLIENT_REQUIRED" }));
+  await render();
+  await press("Sign in");
+  expect(state.push).toHaveBeenCalledWith({ pathname: "/mcp-server", params: { id: "server-1" } });
+  expect(container.textContent).not.toContain("Could not sign in");
 });
 
 it("shows the preview again after a failed read and Retry", async () => {

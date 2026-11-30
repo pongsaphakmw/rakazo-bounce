@@ -71,6 +71,7 @@ export function AppOverlays({
           activeBotId={activeBotId}
           onClose={() => setOverlay(null)}
           onOpenMcp={() => setOverlay({ kind: "mcp" })}
+          onEditMcpServer={(serverId) => setOverlay({ kind: "mcp", serverId })}
           onOpenTemplates={openTemplates}
           onOpenMessaging={
             messagingEnabled
