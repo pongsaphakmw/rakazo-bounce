@@ -354,6 +354,26 @@ describe("loadEnv", () => {
       false,
     );
   });
+
+  it("parses deployment default MCP OAuth clients and rejects malformed JSON", () => {
+    expect(loadEnv(base).mcpOAuthDefaultClients.size).toBe(0);
+    const loaded = loadEnv({
+      ...base,
+      MCP_OAUTH_DEFAULT_CLIENTS: JSON.stringify({
+        "https://auth.example.test": {
+          clientId: "api-client",
+          clientSecret: "api-secret",
+        },
+      }),
+    });
+    expect(loaded.mcpOAuthDefaultClients.get("https://auth.example.test")).toEqual({
+      client_id: "api-client",
+      client_secret: "api-secret",
+    });
+    expect(() => loadEnv({ ...base, MCP_OAUTH_DEFAULT_CLIENTS: "{" })).toThrow(
+      "MCP_OAUTH_DEFAULT_CLIENTS",
+    );
+  });
 });
 
 describe("OIDC environment", () => {

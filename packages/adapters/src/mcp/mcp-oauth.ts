@@ -40,6 +40,12 @@ import type { SecretCleanup, SecretCleanupDeps } from "../secrets/secret-cleanup
 import { attemptSecretCleanup, cleanUpUnsavedSecret } from "../secrets/secret-cleanup.js";
 import { persistPreparedSecret } from "../secrets/secret-persistence.js";
 import { holdSecretNotifications } from "../secrets/secret-store-factory.js";
+import type { McpOAuthDefaultClient, McpOAuthDefaultClients } from "./mcp-oauth-default-clients.js";
+import {
+  defaultClientInformation,
+  lookupMcpOAuthDefaultClient,
+  mcpOAuthDefaultClientSecrets,
+} from "./mcp-oauth-default-clients.js";
 import type { FailedOAuthRequest } from "./mcp-server-health.js";
 import {
   MCP_DYNAMIC_REGISTRATION_UNSUPPORTED,
@@ -495,6 +501,8 @@ type ProviderOptions = {
   refresh?: (heldRefreshToken: string) => Promise<TokenGrant>;
   /** The instance opt-in that lets OAuth URLs use plain HTTP on a private network. */
   allowPrivateEndpoint?: boolean;
+  /** Deployment-level pre-registered OAuth clients keyed by authorization server issuer. */
+  defaultClients?: McpOAuthDefaultClients;
 };
 
 /** Refresh before expiry to cover clock skew and request time. */
@@ -653,9 +661,10 @@ export class StoredMcpOAuthProvider implements OAuthClientProvider {
     // Only a registration this client is about to make has to match the server; a
     // pre-registered client was given its method out of band, and this document is
     // then read for its scope alone.
-    const authMethod = this.material.oauthClient
-      ? undefined
-      : registrationAuthMethod(this.material.oauth?.discoveryState);
+    const authMethod =
+      this.material.oauthClient || this.defaultClient()
+        ? undefined
+        : registrationAuthMethod(this.material.oauth?.discoveryState);
     return {
       redirect_uris: [redirectUri],
       client_name: "Bounce Bot",
@@ -667,9 +676,18 @@ export class StoredMcpOAuthProvider implements OAuthClientProvider {
     } as OAuthClientMetadata;
   }
 
+  /** The deployment default client for the discovered issuer, when no per-server client exists. */
+  private defaultClient(): McpOAuthDefaultClient | undefined {
+    if (this.material.oauthClient || this.material.oauth?.clientInformation) return undefined;
+    return lookupMcpOAuthDefaultClient(
+      this.options.defaultClients,
+      this.material.oauth?.discoveryState?.authorizationServerUrl,
+    );
+  }
+
   /** The scope configured with the pre-registered client, if any. */
   get configuredScope(): string | undefined {
-    return this.material.oauthClient?.scope;
+    return this.material.oauthClient?.scope ?? this.defaultClient()?.scope;
   }
 
   state(): string {
@@ -677,7 +695,12 @@ export class StoredMcpOAuthProvider implements OAuthClientProvider {
   }
   clientInformation(): OAuthClientInformationMixed | undefined {
     const client = this.material.oauthClient;
-    if (!client) return this.material.oauth?.clientInformation;
+    if (!client) {
+      if (this.material.oauth?.clientInformation) return this.material.oauth.clientInformation;
+      const fallback = this.defaultClient();
+      const server = this.material.oauth?.discoveryState?.authorizationServerUrl;
+      return fallback && server ? defaultClientInformation(fallback, server) : undefined;
+    }
     // The SDK saves discovery before asking for the client, so this is the server
     // about to receive it. The first one is kept and written with the next persist.
     const server = this.material.oauth?.discoveryState?.authorizationServerUrl;
@@ -697,6 +720,14 @@ export class StoredMcpOAuthProvider implements OAuthClientProvider {
     this.material.oauthClient = { ...client, authorization_server: bound };
   }
   async saveClientInformation(value: OAuthClientInformationMixed): Promise<void> {
+    // Deployment defaults are read from server config; never persist them into per-user rows.
+    if (
+      !this.material.oauthClient &&
+      !this.material.oauth?.clientInformation &&
+      this.defaultClient()?.client_id === value.client_id
+    ) {
+      return;
+    }
     this.oauth().clientInformation = value;
     await this.persist();
   }
@@ -808,7 +839,8 @@ export class StoredMcpOAuthProvider implements OAuthClientProvider {
         cause: error,
       });
     }
-    const extra = this.material.oauthClient?.authorization_params;
+    const extra =
+      this.material.oauthClient?.authorization_params ?? this.defaultClient()?.authorization_params;
     if (extra) {
       for (const [key, value] of Object.entries(parseMcpOAuthAuthorizationParams(extra)))
         if (!authorizationUrl.searchParams.has(key)) authorizationUrl.searchParams.set(key, value);
@@ -924,6 +956,7 @@ function oauthFetch(
   network: RemoteTransportDependencies,
   material: OAuthMaterial = {},
   allowPrivateEndpoint = false,
+  extraSecrets: string[] = [],
 ): {
   fetch: typeof fetch;
   close: () => Promise<void>;
@@ -1000,7 +1033,7 @@ function oauthFetch(
     failedRequest: () => lastFailedRequest,
     publicError: (error, message) => {
       if (error instanceof McpOAuthStoreError) return error;
-      const secrets = oauthMaterialSecrets(material);
+      const secrets = [...oauthMaterialSecrets(material), ...extraSecrets];
       if (error instanceof Error && networkErrors.has(error)) {
         const reason = sanitizeConnectorError(error, secrets);
         return isUnreachableHost(error)
@@ -1190,14 +1223,20 @@ async function requestRefresh(
   refreshToken: string,
   fetchFn: typeof fetch,
   allowPrivateEndpoint: boolean,
+  defaultClients?: McpOAuthDefaultClients,
 ): Promise<OAuthTokens> {
   const discovery = material.oauth?.discoveryState;
+  const server = discovery?.authorizationServerUrl;
+  const fallback =
+    !material.oauthClient && !material.oauth?.clientInformation
+      ? lookupMcpOAuthDefaultClient(defaultClients, server)
+      : undefined;
   const clientInformation = material.oauthClient
-    ? boundClient(material.oauthClient, discovery?.authorizationServerUrl)
-    : material.oauth?.clientInformation;
-  if (!discovery?.authorizationServerUrl || !clientInformation)
-    throw new Error("MCP OAuth state cannot refresh");
-  return refreshAuthorization(discovery.authorizationServerUrl, {
+    ? boundClient(material.oauthClient, server)
+    : (material.oauth?.clientInformation ??
+      (fallback && server ? defaultClientInformation(fallback, server) : undefined));
+  if (!server || !clientInformation) throw new Error("MCP OAuth state cannot refresh");
+  return refreshAuthorization(server, {
     metadata: discovery.authorizationServerMetadata,
     clientInformation,
     refreshToken,
@@ -1282,6 +1321,7 @@ export class McpOAuthBroker {
     private readonly allowPrivateEndpoint = false,
     /** The queue that retries removing a store entry a failed refresh left behind. */
     private readonly cleanupJobs?: SecretCleanupDeps["jobs"],
+    private readonly defaultClients: McpOAuthDefaultClients = new Map(),
   ) {}
 
   async statusFor(server: ServerRef, context: ActorRef): Promise<McpOAuthSummary["status"]> {
@@ -1371,6 +1411,7 @@ export class McpOAuthBroker {
       this.network,
       server.endpoint ? loaded.material : withoutRequestCredentials(loaded.material),
       this.allowPrivateEndpoint,
+      mcpOAuthDefaultClientSecrets(this.defaultClients),
     );
     let retryOnLoopback = false;
     try {
@@ -1392,9 +1433,16 @@ export class McpOAuthBroker {
       }
     } catch (error) {
       if (error instanceof McpOAuthServerMismatchError) throw error;
+      const hasPreRegisteredClient = Boolean(
+        loaded.material.oauthClient ||
+          lookupMcpOAuthDefaultClient(
+            this.defaultClients,
+            provider.discoveryState()?.authorizationServerUrl,
+          ),
+      );
       if (
         needsMcpOAuthClient(error) ||
-        (!loaded.material.oauthClient &&
+        (!hasPreRegisteredClient &&
           !networkFetch.refusedRedirect() &&
           refusedRegistration(networkFetch.failedRequest(), provider.discoveryState()))
       )
@@ -1405,7 +1453,7 @@ export class McpOAuthBroker {
         !authorizationUrl &&
         input.capturesLoopback === true &&
         input.redirectUri !== MCP_LOOPBACK_REDIRECT_URI &&
-        !loaded.material.oauthClient &&
+        !hasPreRegisteredClient &&
         networkFetch.refusedRedirect();
       if (!authorizationUrl && !retryOnLoopback)
         throw networkFetch.publicError(error, "Could not start MCP OAuth");
@@ -1568,6 +1616,7 @@ export class McpOAuthBroker {
       // the server's static headers.
       { oauth: { clientInformation: pending.provider.clientInformation() } },
       this.allowPrivateEndpoint,
+      mcpOAuthDefaultClientSecrets(this.defaultClients),
     );
     try {
       if (pending.stdio)
@@ -1729,6 +1778,7 @@ export class McpOAuthBroker {
             }
           : {}),
         allowPrivateEndpoint: this.allowPrivateEndpoint,
+        defaultClients: this.defaultClients,
         ...options,
       },
     );
@@ -1750,7 +1800,13 @@ export class McpOAuthBroker {
     onPersisted?: ProviderOptions["onPersisted"],
   ): Promise<TokenGrant> {
     // Resolve the network before taking a connection for the lock.
-    const network = oauthFetch(target, this.network, {}, this.allowPrivateEndpoint);
+    const network = oauthFetch(
+      target,
+      this.network,
+      {},
+      this.allowPrivateEndpoint,
+      mcpOAuthDefaultClientSecrets(this.defaultClients),
+    );
     let stored: { id: string; ciphertext: string } | undefined;
     let rotated: { material: OAuthMaterial; grant: TokenGrant; spent: string | null } | undefined;
     try {
@@ -1779,6 +1835,7 @@ export class McpOAuthBroker {
                     current,
                     network.fetch,
                     this.allowPrivateEndpoint,
+                    this.defaultClients,
                   ),
                 };
                 grant.obtainedAt = Date.now();

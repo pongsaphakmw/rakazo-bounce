@@ -17,6 +17,7 @@ import {
   oauthMaterialSecrets,
   StoredMcpOAuthProvider,
 } from "./mcp-oauth.js";
+import { mcpOAuthDefaultClientsFromEnv } from "./mcp-oauth-default-clients.js";
 import { needsMcpOAuthClient, recordMcpServerHealth } from "./mcp-server-health.js";
 import { MAX_AUTHORIZATION_URL_LENGTH, McpSession } from "./mcp-transport.js";
 
@@ -4351,5 +4352,346 @@ describe("MCP sign-in on a loopback redirect", () => {
     });
     await expect(server.begin(true)).rejects.toBeInstanceOf(McpOAuthRefusedError);
     expect(server.registrations).toEqual(["refused", "refused"]);
+  });
+});
+
+describe("MCP OAuth deployment default clients", () => {
+  const defaultClients = mcpOAuthDefaultClientsFromEnv({
+    MCP_OAUTH_DEFAULT_CLIENTS: JSON.stringify({
+      "https://auth.example.test": {
+        clientId: "deploy-client-id",
+        clientSecret: "deploy-client-secret",
+        scope: "openid email",
+        authorizationParams: "access_type=offline&prompt=consent",
+      },
+    }),
+  });
+
+  function setupServer(material: OAuthMaterial = {}) {
+    let currentMaterial: OAuthMaterial = structuredClone(material);
+    let currentSecretId: string | null = "secret-0";
+    let currentCiphertext: string | null = "encrypted-0";
+    const storedByCipher = new Map<string, string>([
+      ["encrypted-0", JSON.stringify(currentMaterial)],
+    ]);
+    const rows = new Map<string, { id: string; ciphertext: string }>([
+      ["secret-0", { id: "secret-0", ciphertext: "encrypted-0" }],
+    ]);
+    const tables = {
+      mcpServer: {
+        findFirst: vi.fn(async () => ({
+          id: "server-1",
+          endpoint: "https://mcp.example.test/mcp",
+          secretId: currentSecretId,
+          spaceId: "workspace-1",
+          allSpaces: false,
+        })),
+        update: vi.fn(
+          async ({
+            data,
+          }: {
+            data: { secretId?: string | null; revision?: { increment: number } };
+          }) => {
+            if (data.secretId !== undefined) {
+              currentSecretId = data.secretId;
+              currentCiphertext = data.secretId
+                ? (rows.get(data.secretId)?.ciphertext ?? null)
+                : null;
+            }
+            return { revision: 2 };
+          },
+        ),
+      },
+      mcpServerSpace: { count: vi.fn().mockResolvedValue(0) },
+      secret: {
+        findFirst: vi.fn(
+          async ({ where }: { where: { id: string } }) => rows.get(where.id) ?? null,
+        ),
+        create: vi.fn(async ({ data }: { data: { id: string; ciphertext: string } }) => {
+          rows.set(data.id, { id: data.id, ciphertext: data.ciphertext });
+          const raw = storedByCipher.get(data.ciphertext);
+          if (raw) currentMaterial = JSON.parse(raw) as OAuthMaterial;
+          return data;
+        }),
+        deleteMany: vi.fn(async ({ where }: { where: { id: string } }) => {
+          const deleted = rows.delete(where.id);
+          return { count: deleted ? 1 : 0 };
+        }),
+        count: vi.fn(
+          async ({ where }: { where: { ciphertext: string } }) =>
+            [...rows.values()].filter((row) => row.ciphertext === where.ciphertext).length,
+        ),
+      },
+      botSecret: { count: vi.fn().mockResolvedValue(0) },
+      integrationProviderConfig: { count: vi.fn().mockResolvedValue(0) },
+    };
+    const tx = {
+      ...tables,
+      $executeRaw: vi.fn().mockResolvedValue(1),
+      $queryRaw: vi.fn().mockResolvedValue([]),
+    };
+    const sessions = oauthSessionStore();
+    const prisma = {
+      ...tables,
+      mcpOAuthSession: sessions,
+      $transaction: vi.fn(async (callback: (client: typeof tx) => unknown) => callback(tx)),
+    };
+    let writes = 0;
+    const secrets = {
+      load: vi.fn(async (cipher: string) => storedByCipher.get(cipher) ?? "{}"),
+      put: vi.fn(async (plaintext: string) => {
+        writes += 1;
+        const id = `secret-${writes}`;
+        const cipher = `encrypted-${writes}`;
+        storedByCipher.set(cipher, plaintext);
+        return { id, ciphertext: cipher };
+      }),
+      delete: vi.fn(async (cipher: string) => {
+        storedByCipher.delete(cipher);
+      }),
+    };
+    const broker = new McpOAuthBroker(
+      prisma as never,
+      secrets as never,
+      TEST_NETWORK,
+      false,
+      undefined,
+      defaultClients,
+    );
+    return {
+      broker,
+      prisma,
+      secrets,
+      readStored: () => {
+        if (!currentCiphertext) return {};
+        return JSON.parse(storedByCipher.get(currentCiphertext) ?? "{}") as OAuthMaterial;
+      },
+    };
+  }
+
+  function stubNonRegisteringAuthServer(
+    onToken?: (
+      request: Request,
+      body: URLSearchParams,
+    ) => Promise<Response | undefined> | Response | undefined,
+  ) {
+    const requested: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+        const request = input instanceof Request ? input : new Request(input, init);
+        const url = logicalHref(input, init);
+        requested.push(`${request.method} ${url}`);
+        if (url === "https://mcp.example.test/mcp" && request.method === "POST") {
+          return new Response(null, {
+            status: 401,
+            headers: {
+              "WWW-Authenticate":
+                'Bearer resource_metadata="https://mcp.example.test/.well-known/oauth-protected-resource/mcp"',
+            },
+          });
+        }
+        if (url === "https://mcp.example.test/.well-known/oauth-protected-resource/mcp") {
+          return Response.json({
+            resource: "https://mcp.example.test/mcp",
+            authorization_servers: ["https://auth.example.test/"],
+          });
+        }
+        if (url === "https://auth.example.test/.well-known/oauth-authorization-server") {
+          return Response.json({
+            issuer: "https://auth.example.test",
+            authorization_endpoint: "https://auth.example.test/authorize",
+            token_endpoint: "https://auth.example.test/token",
+            response_types_supported: ["code"],
+            code_challenge_methods_supported: ["S256"],
+            token_endpoint_auth_methods_supported: ["client_secret_post", "client_secret_basic"],
+          });
+        }
+        if (url === "https://auth.example.test/token" && request.method === "POST") {
+          const body = new URLSearchParams(await request.text());
+          const custom = await onToken?.(request, body);
+          if (custom) return custom;
+          return Response.json({
+            access_token: "issued-access",
+            refresh_token: "issued-refresh",
+            token_type: "Bearer",
+            expires_in: 3600,
+          });
+        }
+        throw new Error(`Unexpected request: ${request.method} ${url}`);
+      }),
+    );
+    return requested;
+  }
+
+  it("completes sign-in with the deployment default client without storing its secret in user rows", async () => {
+    let tokenAuthHeader: string | null = null;
+    let tokenBody = new URLSearchParams();
+    const requested = stubNonRegisteringAuthServer(async (request, body) => {
+      tokenAuthHeader = request.headers.get("authorization");
+      tokenBody = body;
+    });
+    const { broker, readStored } = setupServer();
+
+    const started = await broker.begin({
+      serverId: "server-1",
+      spaceId: "workspace-1",
+      userId: "user-1",
+      redirectUri: "https://app.example.test/mcp/oauth/callback",
+    });
+
+    expect(started.status).toBe("authorization_required");
+    if (started.status !== "authorization_required") throw new Error("expected authorization URL");
+    const authUrl = new URL(started.authorizationUrl);
+    expect(authUrl.searchParams.get("client_id")).toBe("deploy-client-id");
+    expect(authUrl.searchParams.get("scope")).toBe("openid email");
+    expect(authUrl.searchParams.get("access_type")).toBe("offline");
+    expect(authUrl.searchParams.get("prompt")).toBe("consent");
+    expect(requested.some((entry) => entry.includes("/register"))).toBe(false);
+
+    await broker.complete({
+      sessionId: started.sessionId,
+      state: started.sessionId,
+      code: "auth-code-1",
+      spaceId: "workspace-1",
+      userId: "user-1",
+    });
+
+    const expectedBasic = `Basic ${Buffer.from("deploy-client-id:deploy-client-secret").toString("base64")}`;
+    expect(
+      tokenAuthHeader === expectedBasic ||
+        tokenBody.get("client_secret") === "deploy-client-secret",
+    ).toBe(true);
+    expect(tokenBody.get("code")).toBe("auth-code-1");
+
+    // User's stored Secret must hold tokens & discovery, never the deployment client secret.
+    const stored = readStored();
+    expect(stored.oauthClient).toBeUndefined();
+    expect(stored.oauth?.clientInformation).toBeUndefined();
+    expect(stored.oauth?.tokens?.access_token).toBe("issued-access");
+  });
+
+  it("refreshes using the deployment default client and transitions to reconnect on invalid_grant", async () => {
+    let phase: "refresh" | "revoked" = "refresh";
+    stubNonRegisteringAuthServer(async (_request, body) => {
+      if (phase === "revoked") return Response.json({ error: "invalid_grant" }, { status: 400 });
+      expect(body.get("grant_type")).toBe("refresh_token");
+      return Response.json({
+        access_token: "renewed-access",
+        refresh_token: "renewed-refresh",
+        token_type: "Bearer",
+        expires_in: 3600,
+      });
+    });
+    const { broker } = setupServer({
+      oauth: {
+        redirectUri: "https://app.example.test/mcp/oauth/callback",
+        discoveryState: {
+          authorizationServerUrl: "https://auth.example.test/",
+          authorizationServerMetadata: {
+            issuer: "https://auth.example.test",
+            authorization_endpoint: "https://auth.example.test/authorize",
+            token_endpoint: "https://auth.example.test/token",
+            response_types_supported: ["code"],
+          },
+        },
+        obtainedAt: Date.now() - 7200_000,
+        tokens: {
+          access_token: "expired-access",
+          refresh_token: "refresh-1",
+          token_type: "Bearer",
+          expires_in: 3600,
+        },
+      },
+    });
+    const serverRef = {
+      id: "server-1",
+      endpoint: "https://mcp.example.test/mcp",
+      secretId: "secret-0",
+    };
+    const actor = { spaceId: "workspace-1", userId: "user-1" };
+    const provider = await broker.providerFor(serverRef, actor);
+    expect((await provider?.tokens())?.access_token).toBe("renewed-access");
+
+    phase = "revoked";
+    // Simulate expired token on the renewed grant to trigger a revoked refresh (e.g. after 7 days).
+    const { broker: revokedBroker, prisma: revokedPrisma } = setupServer({
+      oauth: {
+        redirectUri: "https://app.example.test/mcp/oauth/callback",
+        discoveryState: {
+          authorizationServerUrl: "https://auth.example.test/",
+          authorizationServerMetadata: {
+            issuer: "https://auth.example.test",
+            authorization_endpoint: "https://auth.example.test/authorize",
+            token_endpoint: "https://auth.example.test/token",
+            response_types_supported: ["code"],
+          },
+        },
+        obtainedAt: Date.now() - 7200_000,
+        tokens: {
+          access_token: "expired-access",
+          refresh_token: "refresh-revoked",
+          token_type: "Bearer",
+          expires_in: 3600,
+        },
+      },
+    });
+    const revokedProvider = await revokedBroker.providerFor(serverRef, actor);
+    expect(await revokedProvider?.tokens()).toBeUndefined();
+    const updatedServer = await revokedPrisma.mcpServer.findFirst();
+    expect(await revokedBroker.statusFor(updatedServer, actor)).toBe("reconnect");
+  });
+
+  it("lets a per-server oauthClient override the deployment default client", async () => {
+    stubNonRegisteringAuthServer();
+    const { broker } = setupServer({
+      oauthClient: { client_id: "custom-server-client", client_secret: "custom-secret" },
+    });
+
+    const started = await broker.begin({
+      serverId: "server-1",
+      spaceId: "workspace-1",
+      userId: "user-1",
+      redirectUri: "https://app.example.test/mcp/oauth/callback",
+    });
+
+    expect(started.status).toBe("authorization_required");
+    if (started.status !== "authorization_required") throw new Error("expected authorization URL");
+    expect(new URL(started.authorizationUrl).searchParams.get("client_id")).toBe(
+      "custom-server-client",
+    );
+  });
+
+  it("redacts deployment default client secrets from OAuth failure messages", async () => {
+    stubNonRegisteringAuthServer(async () =>
+      Response.json(
+        {
+          error: "server_error",
+          error_description: "Rejected deploy-client-secret at token endpoint",
+        },
+        { status: 400 },
+      ),
+    );
+    const { broker } = setupServer();
+    const started = await broker.begin({
+      serverId: "server-1",
+      spaceId: "workspace-1",
+      userId: "user-1",
+      redirectUri: "https://app.example.test/mcp/oauth/callback",
+    });
+    if (started.status !== "authorization_required") throw new Error("expected authorization URL");
+
+    const error = await broker
+      .complete({
+        sessionId: started.sessionId,
+        state: started.sessionId,
+        code: "auth-code-1",
+        spaceId: "workspace-1",
+        userId: "user-1",
+      })
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(McpOAuthRefusedError);
+    expect((error as Error).message).not.toContain("deploy-client-secret");
   });
 });

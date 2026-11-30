@@ -109,11 +109,28 @@
 
 /* Pausing preserves phase; no timers, animation frames or React updates drive motion. */
 .rakazo-logo-avatar[data-paused="true"][data-motion] .logo-avatar-body,
+.rakazo-logo-avatar[data-paused="true"][data-motion] .logo-avatar-orb,
 .rakazo-logo-avatar[data-paused="true"][data-motion] .logo-avatar-scan,
 .rakazo-logo-avatar[data-paused="true"][data-motion] .logo-avatar-eye,
 .rakazo-logo-avatar[data-paused="true"][data-motion] .logo-avatar-eye-lid,
 .rakazo-logo-avatar[data-paused="true"][data-motion] .logo-avatar-action {
   animation-play-state: paused;
+}
+
+.rakazo-logo-avatar[data-motion="true"]
+  .logo-avatar-layer:where([data-activity="working"], [data-activity="writing"], [data-activity="thinking"])
+  .logo-avatar-orb {
+  animation: logo-avatar-orb-bounce 2.2s ease-in-out infinite;
+}
+
+@keyframes logo-avatar-orb-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.4px);
+  }
 }
 
 @keyframes logo-avatar-blink-three {
@@ -490,6 +507,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .rakazo-logo-avatar[data-motion][data-activity] .logo-avatar-body,
+  .rakazo-logo-avatar[data-motion][data-activity] .logo-avatar-orb,
   .rakazo-logo-avatar[data-motion][data-activity] .logo-avatar-eye,
   .rakazo-logo-avatar[data-motion][data-activity] .logo-avatar-scan,
   .rakazo-logo-avatar[data-motion][data-activity] .logo-avatar-action,

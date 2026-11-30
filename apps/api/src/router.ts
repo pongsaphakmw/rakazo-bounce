@@ -20,6 +20,7 @@ import type {
   IntegrationProviderSettings,
   McpConnector,
   McpOAuthBroker,
+  McpOAuthDefaultClients,
   MeetingCalendarService,
   MeetingService,
   MemoryProviderResolver,
@@ -180,6 +181,7 @@ export interface RouterDeps {
     gitSha?: string;
     integrationsCatalogUrl?: string;
     mcpAllowPrivateEndpoint?: boolean;
+    mcpOAuthDefaultClients?: McpOAuthDefaultClients;
     desktopHostChoiceEnabled?: boolean;
     computerSettingsEnabled?: boolean;
     mcpStdioEnabled?: boolean;
@@ -250,6 +252,7 @@ export function routerEnv(env: AppEnv): RouterDeps["env"] {
     gitSha: env.gitSha,
     integrationsCatalogUrl: env.integrationsCatalogUrl,
     mcpAllowPrivateEndpoint: env.mcpAllowPrivateEndpoint,
+    mcpOAuthDefaultClients: env.mcpOAuthDefaultClients,
     desktopHostChoiceEnabled: Boolean(env.desktopStackToken),
     computerSettingsEnabled: env.computerSettingsEnabled,
     mcpStdioEnabled: env.mcpStdioEnabled,

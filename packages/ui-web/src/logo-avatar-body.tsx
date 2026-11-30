@@ -1,13 +1,13 @@
 import {
   LOGO_BODY_PATH,
-  LOGO_LEFT_HAND_PATH,
-  LOGO_RIGHT_HAND_PATH,
+  LOGO_DIMPLE,
+  LOGO_ORB,
   LOGO_AVATAR_LIGHTING as lighting,
   logoAvatarPaint,
 } from "@rakazo/core";
 import { memo } from "react";
 
-/** Fully vector body. The photographic grain is intentionally simplified. */
+/** Fully vector Kinetic Bouncy Bot body. */
 export const LogoAvatarBody = memo(function LogoAvatarBody({
   id,
   color,
@@ -25,15 +25,19 @@ export const LogoAvatarBody = memo(function LogoAvatarBody({
           <path d={LOGO_BODY_PATH} />
         </clipPath>
         <radialGradient id={`body-fill-${id}`} {...lighting.body}>
-          <stop stopColor={paint.base} />
-          <stop offset=".48" stopColor={paint.base} />
+          <stop stopColor={paint.light} />
+          <stop offset=".45" stopColor={paint.base} />
           <stop offset="1" stopColor={paint.edge} />
         </radialGradient>
+        <radialGradient id={`orb-fill-${id}`} {...lighting.orb}>
+          <stop stopColor={paint.rim} stopOpacity=".95" />
+          <stop offset=".42" stopColor={paint.base} />
+          <stop offset="1" stopColor={paint.shadow} />
+        </radialGradient>
         <radialGradient id={`body-shade-${id}`} {...lighting.flank}>
-          <stop stopColor={paint.flank} stopOpacity=".94" />
-          <stop offset=".4" stopColor={paint.flank} stopOpacity=".94" />
-          <stop offset=".65" stopColor={paint.flank} stopOpacity=".76" />
-          <stop offset=".85" stopColor={paint.flank} stopOpacity=".22" />
+          <stop stopColor={paint.flank} stopOpacity=".72" />
+          <stop offset=".48" stopColor={paint.flank} stopOpacity=".48" />
+          <stop offset=".85" stopColor={paint.flank} stopOpacity=".12" />
           <stop offset="1" stopColor={paint.flank} stopOpacity="0" />
         </radialGradient>
         <radialGradient
@@ -45,49 +49,14 @@ export const LogoAvatarBody = memo(function LogoAvatarBody({
           gradientTransform={lighting.crown.gradientTransform}
         >
           <stop stopColor="white" stopOpacity={lighting.crown.peak} />
-          <stop offset=".4" stopColor="white" stopOpacity={lighting.crown.shoulder} />
+          <stop offset=".45" stopColor="white" stopOpacity={lighting.crown.shoulder} />
           <stop offset="1" stopColor="white" stopOpacity="0" />
         </radialGradient>
-        <radialGradient id={`hand-left-${id}`} {...lighting.leftHand}>
-          <stop stopColor={paint.base} />
-          <stop offset=".28" stopColor={paint.base} />
-          <stop offset="1" stopColor={paint.shadow} />
-        </radialGradient>
-        <radialGradient id={`hand-right-${id}`} {...lighting.rightHand}>
-          <stop stopColor={paint.base} />
-          <stop offset=".28" stopColor={paint.base} />
-          <stop offset="1" stopColor={paint.shadow} />
-        </radialGradient>
-        <radialGradient
-          id={`hand-left-light-${id}`}
-          {...lighting.leftHand}
-          r={lighting.handLight.radius}
-        >
-          <stop stopColor="white" stopOpacity={lighting.handLight.leftPeak} />
-          <stop offset="1" stopColor="white" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient
-          id={`hand-right-light-${id}`}
-          {...lighting.rightHand}
-          r={lighting.handLight.radius}
-        >
-          <stop stopColor="white" stopOpacity={lighting.handLight.rightPeak} />
-          <stop offset="1" stopColor="white" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id={`hand-left-shadow-${id}`} {...lighting.leftContact}>
-          <stop stopColor={paint.contact} stopOpacity=".72" />
-          <stop offset=".45" stopColor={paint.contact} stopOpacity=".64" />
-          <stop offset=".65" stopColor={paint.contact} stopOpacity=".3" />
-          <stop offset=".9" stopColor={paint.contact} stopOpacity=".04" />
-          <stop offset="1" stopColor={paint.contact} stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id={`hand-right-shadow-${id}`} {...lighting.rightContact}>
-          <stop stopColor={paint.contact} stopOpacity=".72" />
-          <stop offset=".45" stopColor={paint.contact} stopOpacity=".64" />
-          <stop offset=".65" stopColor={paint.contact} stopOpacity=".3" />
-          <stop offset=".9" stopColor={paint.contact} stopOpacity=".04" />
-          <stop offset="1" stopColor={paint.contact} stopOpacity="0" />
-        </radialGradient>
+        <linearGradient id={`dimple-${id}`} {...lighting.dimple}>
+          <stop offset="0" stopColor={paint.deep} />
+          <stop offset=".65" stopColor={paint.base} />
+          <stop offset="1" stopColor={paint.rim} stopOpacity=".65" />
+        </linearGradient>
         <linearGradient
           id={`rim-direction-${id}`}
           gradientUnits="userSpaceOnUse"
@@ -133,11 +102,11 @@ export const LogoAvatarBody = memo(function LogoAvatarBody({
           x="0"
           y="0"
           width="100"
-          height="110"
+          height="100"
         >
-          <rect width="100" height="110" fill={`url(#rim-direction-${id})`} />
-          <rect width="100" height="110" fill={`url(#rim-upper-cut-${id})`} />
-          <rect width="100" height="110" fill={`url(#rim-left-trim-${id})`} />
+          <rect width="100" height="100" fill={`url(#rim-direction-${id})`} />
+          <rect width="100" height="100" fill={`url(#rim-upper-cut-${id})`} />
+          <rect width="100" height="100" fill={`url(#rim-left-trim-${id})`} />
         </mask>
         <mask
           id={`rim-lower-mask-${id}`}
@@ -146,9 +115,9 @@ export const LogoAvatarBody = memo(function LogoAvatarBody({
           x="0"
           y="0"
           width="100"
-          height="110"
+          height="100"
         >
-          <rect width="100" height="110" fill={`url(#rim-lower-fade-${id})`} />
+          <rect width="100" height="100" fill={`url(#rim-lower-fade-${id})`} />
         </mask>
         <radialGradient id={`rim-left-trim-${id}`} {...lighting.rimLeftTrim}>
           <stop stopColor="black" stopOpacity=".6" />
@@ -184,10 +153,25 @@ export const LogoAvatarBody = memo(function LogoAvatarBody({
           </radialGradient>
         ))}
       </defs>
+      <circle
+        className="logo-avatar-orb"
+        cx={LOGO_ORB.cx}
+        cy={LOGO_ORB.cy}
+        r={LOGO_ORB.r}
+        fill={`url(#orb-fill-${id})`}
+      />
       <path d={LOGO_BODY_PATH} fill={`url(#body-fill-${id})`} />
       <path d={LOGO_BODY_PATH} fill={`url(#body-shade-${id})`} />
       <path d={LOGO_BODY_PATH} fill={`url(#body-light-${id})`} />
       <g clipPath={`url(#body-clip-${id})`}>
+        <ellipse
+          cx={LOGO_DIMPLE.cx}
+          cy={LOGO_DIMPLE.cy}
+          rx={LOGO_DIMPLE.rx}
+          ry={LOGO_DIMPLE.ry}
+          fill={`url(#dimple-${id})`}
+          opacity="0.72"
+        />
         <path
           d={LOGO_BODY_PATH}
           fill={`url(#rim-upper-${id})`}
@@ -197,12 +181,6 @@ export const LogoAvatarBody = memo(function LogoAvatarBody({
           <path d={LOGO_BODY_PATH} fill={`url(#rim-left-${id})`} />
           <path d={LOGO_BODY_PATH} fill={`url(#rim-right-${id})`} />
         </g>
-        <path d={LOGO_BODY_PATH} fill={`url(#hand-left-shadow-${id})`} />
-        <path d={LOGO_BODY_PATH} fill={`url(#hand-right-shadow-${id})`} />
-        <path d={LOGO_LEFT_HAND_PATH} fill={`url(#hand-left-${id})`} />
-        <path d={LOGO_RIGHT_HAND_PATH} fill={`url(#hand-right-${id})`} />
-        <path d={LOGO_LEFT_HAND_PATH} fill={`url(#hand-left-light-${id})`} />
-        <path d={LOGO_RIGHT_HAND_PATH} fill={`url(#hand-right-light-${id})`} />
       </g>
     </g>
   );

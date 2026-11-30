@@ -85,6 +85,13 @@ credentials and survives **Disconnect**; switching to a different client drops t
 On first use the client is bound to the authorization server the MCP server pointed to, and Rakazo
 refuses to send it anywhere else afterwards. Replacing the client clears the binding.
 
+To configure a pre-registered OAuth client once for everyone in the deployment, set
+`MCP_OAUTH_DEFAULT_CLIENTS` on both the API and worker to a JSON object keyed by each authorization
+server's issuer URL (for example, `{"https://accounts.google.com":{"clientId":"...","clientSecret":"...","authorizationParams":"access_type=offline&prompt=consent"}}`).
+Any remote MCP server whose authorization server matches an issuer in that map uses the configured
+client automatically unless that server specifies its own client under **Advanced**. Optional
+`scope` and `authorizationParams` fields work the same way as per-server settings.
+
 Other providers register clients themselves but only for redirect addresses they know, plus the
 loopback addresses desktop apps use, and refuse `<your web origin>/mcp/oauth/callback` with
 `invalid_redirect_uri`. Connect those from the desktop app: it signs in on a loopback address

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import type { WorkspaceExportLimits } from "@rakazo/adapter-kit";
 import type {
   ApnsVoipConfig,
+  McpOAuthDefaultClients,
   MessagingEnvironmentValues,
   SandboxProviderOptions,
 } from "@rakazo/adapters";
@@ -12,6 +13,7 @@ import {
   deploymentLabsFromEnv,
   inboundOrigin,
   liveModelCatalogEnabled,
+  mcpOAuthDefaultClientsFromEnv,
   mcpStdioOptionsFromEnv,
   messagingEnvFromProcess,
   openAiCompatAllowPublicHosts,
@@ -168,6 +170,7 @@ export interface AppEnv extends MessagingEnvironmentValues {
   /** Optional model override for ambient engagement judging. */
   teamChatJudgeProvider: string | undefined;
   teamChatJudgeModel: string | undefined;
+  mcpOAuthDefaultClients: McpOAuthDefaultClients;
   defaultProvider: string;
   defaultModel: string;
   wakeupDriver: string;
@@ -384,6 +387,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
       .filter(Boolean),
     mcpStdio: mcpStdioOptionsFromEnv(source),
     mcpAllowPrivateEndpoint: source.MCP_ALLOW_PRIVATE_ENDPOINT === "true",
+    mcpOAuthDefaultClients: mcpOAuthDefaultClientsFromEnv(source),
     port: Number(source.API_PORT ?? 3100),
     gitSha: optional(source.GIT_SHA) ?? optional(source.RAKAZO_GIT_SHA),
     minimumClientBuilds: parseMinimumClientBuilds(source.RAKAZO_MIN_CLIENT_BUILD),

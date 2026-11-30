@@ -73,8 +73,27 @@ describe("runRuntimeEnvFromProcess", () => {
     },
     { NODE_ENV: "test", INBOUND_EMAIL_DOMAIN: "  ", PIPEDREAM_ENVIRONMENT: "staging" },
   ])("reads the values the worker read before (%#)", (source) => {
-    const { maxAttachmentsPerMessage: _, ...env } = runRuntimeEnvFromProcess(source);
+    const {
+      maxAttachmentsPerMessage: _,
+      mcpOAuthDefaultClients: _mcpOAuthDefaultClients,
+      ...env
+    } = runRuntimeEnvFromProcess(source);
     expect(env).toEqual(previousWorkerValues(source));
+  });
+
+  it("reads MCP_OAUTH_DEFAULT_CLIENTS for the worker and rejects invalid JSON", () => {
+    const env = runRuntimeEnvFromProcess({
+      NODE_ENV: "test",
+      MCP_OAUTH_DEFAULT_CLIENTS: JSON.stringify({
+        "https://auth.example.test": { clientId: "worker-client" },
+      }),
+    });
+    expect(env.mcpOAuthDefaultClients.get("https://auth.example.test")?.client_id).toBe(
+      "worker-client",
+    );
+    expect(() =>
+      runRuntimeEnvFromProcess({ NODE_ENV: "test", MCP_OAUTH_DEFAULT_CLIENTS: "not-json" }),
+    ).toThrow("MCP_OAUTH_DEFAULT_CLIENTS");
   });
 
   it("reads the configured attachment count for the worker", () => {

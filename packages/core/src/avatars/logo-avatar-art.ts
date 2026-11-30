@@ -4,16 +4,22 @@ import { contrastRatio } from "./bot-avatar-colors.js";
 
 export const LOGO_AVATAR_VIEWBOX = "0 0 100 100";
 
-/** The body (and the eyes on it) sits this far down its plate. */
-export const LOGO_AVATAR_BODY_Y = 9;
+/** The body (and the eyes/orb on it) sits this far down its plate. */
+export const LOGO_AVATAR_BODY_Y = 2;
 
-/** Oval eyes, in the body's own coordinates. */
+/** Hovering kinetic orb above the crown dimple, in the body's coordinates. */
+export const LOGO_ORB = { cx: 50, cy: 13.5, r: 6.4 } as const;
+
+/** Concave crown dimple beneath the hovering orb. */
+export const LOGO_DIMPLE = { cx: 50, cy: 29.2, rx: 10.5, ry: 2.6 } as const;
+
+/** Vertical pill eyes, in the body's own coordinates. */
 export const LOGO_AVATAR_EYES: AvatarEyes = {
-  width: 10.4,
-  height: 16,
+  width: 6.8,
+  height: 14.5,
   leftCx: 40.5,
   rightCx: 59.5,
-  cy: 40,
+  cy: 50.5,
 };
 
 /** Dark eyes while they read on the body, otherwise whichever page color contrasts more. */
@@ -27,11 +33,11 @@ export function logoAvatarEyeInk(
     : page.background;
 }
 
-/** Smooth cubic fit to the canonical silhouette; no raster image is embedded. */
+/** Smooth C2-continuous cubic fit to the Kinetic Bouncy Bot capsule-dome; no raster image is embedded. */
 export const LOGO_BODY_PATH =
-  "M-1.759 76.330C0.959 69.782 7.117 63.647 10.602 56.566C14.086 49.486 14.898 41.460 17.063 33.747C19.227 26.034 22.744 18.634 28.465 13.175C34.186 7.716 42.110 4.197 50.032 4.183C57.954 4.169 65.874 7.660 71.581 13.121C77.288 18.582 80.783 26.014 82.945 33.732C85.107 41.449 85.935 49.451 89.402 56.543C92.869 63.634 98.975 69.814 101.767 76.305L108 108H-8Z";
-export const LOGO_LEFT_HAND_PATH = "M-2 74C7 68 22 75 26 83C31 93 26 102 19 107H-2Z";
-export const LOGO_RIGHT_HAND_PATH = "M102 73C92 68 78 75 74 83C69 93 74 102 81 107H102Z";
+  "M50.0000 24.6667C58.5000 24.6667 67.0000 24.8333 72.0833 29.5833C77.1667 34.3333 78.8333 43.6667 78.6667 53.0833C78.5000 62.5000 76.5000 72.0000 71.4167 77.2500C66.3333 82.5000 58.1667 83.5000 50.0000 83.5000C41.8333 83.5000 33.6667 82.5000 28.5833 77.2500C23.5000 72.0000 21.5000 62.5000 21.3333 53.0833C21.1667 43.6667 22.8333 34.3333 27.9167 29.5833C33.0000 24.8333 41.5000 24.6667 50.0000 24.6667Z";
+export const LOGO_LEFT_HAND_PATH = "";
+export const LOGO_RIGHT_HAND_PATH = "";
 
 /** Shared vector paint palette for web SVG and react-native-svg. */
 export function logoAvatarPaint(hex: string, originalOrange = false) {
@@ -50,8 +56,8 @@ export function logoAvatarPaint(hex: string, originalOrange = false) {
     base: shade(1),
     light: shade(1.12),
     mid: shade(1),
-    shadow: shade(0.8),
-    edge: shade(0.96),
+    shadow: shade(0.76),
+    edge: shade(0.92),
     deep: shade(0.55),
     flank: originalOrange ? "#c14d08" : shade(0.58),
     contact: originalOrange ? "#961b00" : shade(0.42),
@@ -69,66 +75,57 @@ export function logoAvatarPaint(hex: string, originalOrange = false) {
 
 /** Shared, directional surface lighting for web and native SVG bodies. */
 export const LOGO_AVATAR_LIGHTING = {
-  body: { cx: "57%", cy: "30%", r: "76%" },
+  body: { cx: "62%", cy: "28%", r: "78%" },
+  orb: { cx: "64%", cy: "32%", r: "68%" },
   flank: {
     gradientUnits: "userSpaceOnUse",
     cx: 0,
     cy: 0,
     r: 1,
-    gradientTransform: "matrix(45 0 0 44 0 32)",
+    gradientTransform: "matrix(36 0 0 38 22 68)",
   },
   crown: {
     gradientUnits: "userSpaceOnUse",
     cx: 0,
     cy: 0,
     r: 1,
-    gradientTransform: "matrix(34 0 0 33 57 23.5)",
-    peak: 0.28,
-    shoulder: 0.12,
+    gradientTransform: "matrix(26 0 0 24 62 34)",
+    peak: 0.3,
+    shoulder: 0.14,
   },
-  leftHand: { cx: "60%", cy: "35%", r: "76%" },
-  rightHand: { cx: "40%", cy: "35%", r: "76%" },
-  leftContact: {
+  dimple: {
     gradientUnits: "userSpaceOnUse",
-    cx: 0,
-    cy: 0,
-    r: 1,
-    gradientTransform: "matrix(7.5 0 0 17 24.5 91)",
-  },
-  rightContact: {
-    gradientUnits: "userSpaceOnUse",
-    cx: 0,
-    cy: 0,
-    r: 1,
-    gradientTransform: "matrix(7.5 0 0 17 75.5 91)",
+    x1: "50",
+    y1: "26.5",
+    x2: "50",
+    y2: "32",
   },
   rimUpper: {
     gradientUnits: "userSpaceOnUse",
     cx: 0,
     cy: 0,
     r: 1.1,
-    gradientTransform: "matrix(35.3494 0 0 45.3948 50.0193 49.4219)",
+    gradientTransform: "matrix(26.5 0 0 27.5 50 54)",
   },
   rimLeftTrim: {
     gradientUnits: "userSpaceOnUse",
     cx: 0,
     cy: 0,
     r: 1,
-    gradientTransform: "matrix(8.4 0 0 10.5 36 19)",
+    gradientTransform: "matrix(8 0 0 9 34 32)",
   },
   rimLeft: {
     gradientUnits: "userSpaceOnUse",
     cx: 0,
     cy: 0,
     r: 1.1,
-    gradientTransform: "matrix(66.2501 0 0 63.0879 -50 30.676)",
+    gradientTransform: "matrix(44 0 0 42 -14 48)",
   },
   rimRight: {
     gradientUnits: "userSpaceOnUse",
     cx: 0,
     cy: 0,
     r: 1.1,
-    gradientTransform: "matrix(66.2472 0 0 63.3467 150 30.5562)",
+    gradientTransform: "matrix(44 0 0 42 114 48)",
   },
-  handLight: { leftPeak: 0.15, rightPeak: 0.24, radius: "62%" },
 } as const;

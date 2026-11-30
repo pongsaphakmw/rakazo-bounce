@@ -5,8 +5,8 @@ import {
   LOGO_AVATAR_EYES,
   LOGO_AVATAR_VIEWBOX,
   LOGO_BODY_PATH,
-  LOGO_LEFT_HAND_PATH,
-  LOGO_RIGHT_HAND_PATH,
+  LOGO_DIMPLE,
+  LOGO_ORB,
   LOGO_AVATAR_LIGHTING as lighting,
   logoAvatarEyeInk,
   logoAvatarFrame,
@@ -44,6 +44,9 @@ const AnimatedG = Animated.createAnimatedComponent(G);
 const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
+
+const ellipsePath = (cx: number, cy: number, rx: number, ry: number) =>
+  `M${cx - rx} ${cy}A${rx} ${ry} 0 1 0 ${cx + rx} ${cy}A${rx} ${ry} 0 1 0 ${cx - rx} ${cy}Z`;
 
 /** Native SVG renderer: paths/gradients only, driven by shared deterministic motion. */
 export function LogoAvatar({
@@ -131,15 +134,19 @@ export function LogoAvatar({
           <Path d={LOGO_BODY_PATH} />
         </ClipPath>
         <RadialGradient id={`fill-${id}`} {...lighting.body}>
-          <Stop stopColor={paint.base} />
-          <Stop offset=".48" stopColor={paint.base} />
+          <Stop stopColor={paint.light} />
+          <Stop offset=".45" stopColor={paint.base} />
           <Stop offset="1" stopColor={paint.edge} />
         </RadialGradient>
+        <RadialGradient id={`orb-${id}`} {...lighting.orb}>
+          <Stop stopColor={paint.rim} stopOpacity=".95" />
+          <Stop offset=".42" stopColor={paint.base} />
+          <Stop offset="1" stopColor={paint.shadow} />
+        </RadialGradient>
         <RadialGradient id={`shade-${id}`} {...lighting.flank}>
-          <Stop stopColor={paint.flank} stopOpacity=".94" />
-          <Stop offset=".4" stopColor={paint.flank} stopOpacity=".94" />
-          <Stop offset=".65" stopColor={paint.flank} stopOpacity=".76" />
-          <Stop offset=".85" stopColor={paint.flank} stopOpacity=".22" />
+          <Stop stopColor={paint.flank} stopOpacity=".72" />
+          <Stop offset=".48" stopColor={paint.flank} stopOpacity=".48" />
+          <Stop offset=".85" stopColor={paint.flank} stopOpacity=".12" />
           <Stop offset="1" stopColor={paint.flank} stopOpacity="0" />
         </RadialGradient>
         <RadialGradient
@@ -151,49 +158,14 @@ export function LogoAvatar({
           gradientTransform={lighting.crown.gradientTransform}
         >
           <Stop stopColor="white" stopOpacity={lighting.crown.peak} />
-          <Stop offset=".4" stopColor="white" stopOpacity={lighting.crown.shoulder} />
+          <Stop offset=".45" stopColor="white" stopOpacity={lighting.crown.shoulder} />
           <Stop offset="1" stopColor="white" stopOpacity="0" />
         </RadialGradient>
-        <RadialGradient id={`left-${id}`} {...lighting.leftHand}>
-          <Stop stopColor={paint.base} />
-          <Stop offset=".28" stopColor={paint.base} />
-          <Stop offset="1" stopColor={paint.shadow} />
-        </RadialGradient>
-        <RadialGradient id={`right-${id}`} {...lighting.rightHand}>
-          <Stop stopColor={paint.base} />
-          <Stop offset=".28" stopColor={paint.base} />
-          <Stop offset="1" stopColor={paint.shadow} />
-        </RadialGradient>
-        <RadialGradient
-          id={`left-light-${id}`}
-          {...lighting.leftHand}
-          r={lighting.handLight.radius}
-        >
-          <Stop stopColor="white" stopOpacity={lighting.handLight.leftPeak} />
-          <Stop offset="1" stopColor="white" stopOpacity="0" />
-        </RadialGradient>
-        <RadialGradient
-          id={`right-light-${id}`}
-          {...lighting.rightHand}
-          r={lighting.handLight.radius}
-        >
-          <Stop stopColor="white" stopOpacity={lighting.handLight.rightPeak} />
-          <Stop offset="1" stopColor="white" stopOpacity="0" />
-        </RadialGradient>
-        <RadialGradient id={`left-contact-${id}`} {...lighting.leftContact}>
-          <Stop stopColor={paint.contact} stopOpacity=".72" />
-          <Stop offset=".45" stopColor={paint.contact} stopOpacity=".64" />
-          <Stop offset=".65" stopColor={paint.contact} stopOpacity=".3" />
-          <Stop offset=".9" stopColor={paint.contact} stopOpacity=".04" />
-          <Stop offset="1" stopColor={paint.contact} stopOpacity="0" />
-        </RadialGradient>
-        <RadialGradient id={`right-contact-${id}`} {...lighting.rightContact}>
-          <Stop stopColor={paint.contact} stopOpacity=".72" />
-          <Stop offset=".45" stopColor={paint.contact} stopOpacity=".64" />
-          <Stop offset=".65" stopColor={paint.contact} stopOpacity=".3" />
-          <Stop offset=".9" stopColor={paint.contact} stopOpacity=".04" />
-          <Stop offset="1" stopColor={paint.contact} stopOpacity="0" />
-        </RadialGradient>
+        <LinearGradient id={`dimple-${id}`} {...lighting.dimple}>
+          <Stop offset="0" stopColor={paint.deep} />
+          <Stop offset=".65" stopColor={paint.base} />
+          <Stop offset="1" stopColor={paint.rim} stopOpacity=".65" />
+        </LinearGradient>
         <LinearGradient
           id={`rim-direction-${id}`}
           gradientUnits="userSpaceOnUse"
@@ -303,10 +275,19 @@ export function LogoAvatar({
         <Rect width={100} height={100} rx={23} fill={tokens.sidebar} />
         <AnimatedG animatedProps={body}>
           <G transform={`translate(0 ${LOGO_AVATAR_BODY_Y})`}>
+            <Path
+              d={ellipsePath(LOGO_ORB.cx, LOGO_ORB.cy, LOGO_ORB.r, LOGO_ORB.r)}
+              fill={`url(#orb-${id})`}
+            />
             <Path d={LOGO_BODY_PATH} fill={`url(#fill-${id})`} />
             <Path d={LOGO_BODY_PATH} fill={`url(#shade-${id})`} />
             <Path d={LOGO_BODY_PATH} fill={`url(#light-${id})`} />
             <G clipPath={`url(#body-${id})`}>
+              <Path
+                d={ellipsePath(LOGO_DIMPLE.cx, LOGO_DIMPLE.cy, LOGO_DIMPLE.rx, LOGO_DIMPLE.ry)}
+                fill={`url(#dimple-${id})`}
+                opacity={0.72}
+              />
               <Path
                 d={LOGO_BODY_PATH}
                 fill={`url(#rim-upper-${id})`}
@@ -316,13 +297,6 @@ export function LogoAvatar({
                 <Path d={LOGO_BODY_PATH} fill={`url(#rim-left-${id})`} />
                 <Path d={LOGO_BODY_PATH} fill={`url(#rim-right-${id})`} />
               </G>
-
-              <Path d={LOGO_BODY_PATH} fill={`url(#left-contact-${id})`} />
-              <Path d={LOGO_BODY_PATH} fill={`url(#right-contact-${id})`} />
-              <Path d={LOGO_LEFT_HAND_PATH} fill={`url(#left-${id})`} />
-              <Path d={LOGO_RIGHT_HAND_PATH} fill={`url(#right-${id})`} />
-              <Path d={LOGO_LEFT_HAND_PATH} fill={`url(#left-light-${id})`} />
-              <Path d={LOGO_RIGHT_HAND_PATH} fill={`url(#right-light-${id})`} />
             </G>
           </G>
           <AnimatedEllipse animatedProps={leftEye} rx={eyes.width / 2} fill={eyeInk} />
