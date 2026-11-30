@@ -225,18 +225,19 @@ export async function fetchGitHubRepo(
     throw new Error("Only public github.com plugin sources are supported right now");
   const repo = url.pathname;
   const deadline = deadlineSignal(30_000, signal);
-  const commit = JSON.parse(
+  // The list form omits the changed files, so a large latest commit cannot exceed the limit.
+  const [commit] = JSON.parse(
     await read(
-      `https://api.github.com/repos${repo}/commits/${encodeURIComponent(ref.ref ?? "HEAD")}`,
+      `https://api.github.com/repos${repo}/commits?sha=${encodeURIComponent(ref.ref ?? "HEAD")}&per_page=1`,
       512_000,
       deadline,
     ),
-  ) as { sha?: string; commit?: { tree?: { sha?: string } } };
-  const sha = commit.sha;
+  ) as Array<{ sha?: string; commit?: { tree?: { sha?: string } } }>;
+  const sha = commit?.sha;
   if (!sha || !FULL_SHA.test(sha)) throw new Error("Could not resolve plugin commit SHA");
   if (ref.ref && FULL_SHA.test(ref.ref) && ref.ref !== sha)
     throw new Error("Plugin commit SHA did not match the requested pin");
-  const treeSha = commit.commit?.tree?.sha;
+  const treeSha = commit?.commit?.tree?.sha;
   if (!treeSha || !FULL_SHA.test(treeSha)) throw new Error("Could not resolve plugin tree");
   const tree = JSON.parse(
     await read(
