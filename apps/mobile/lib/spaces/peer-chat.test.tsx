@@ -48,7 +48,8 @@ vi.mock("../../components/native/native-action-button", () => ({
 }));
 vi.mock("../../components/native/native-symbol", () => ({ NativeSymbol: () => null }));
 vi.mock("../../components/media/inline-image-attachment", () => ({
-  InlineImageAttachment: () => null,
+  InlineImageAttachment: ({ name, artifactId }: { name: string; artifactId: string }) =>
+    createElement("figure", { "data-artifact": artifactId }, name),
 }));
 vi.mock("../artifacts/artifact-open", () => ({ openMobileArtifact: vi.fn() }));
 vi.mock("../api/api", () => ({
@@ -260,6 +261,31 @@ it("keeps rich replies visible using native pages and the chart text fallback", 
     ["Old page", "true"],
     ["New page", "false"],
   ]);
+});
+
+it("draws a chart that was stored as a picture as an image", async () => {
+  const screen = await open([
+    {
+      id: "wake",
+      role: "bot",
+      runId: "run",
+      createdAt: "1",
+      blocks: [
+        { kind: "bot_message_received", fromBotId: "peer", fromBotName: "Peer", text: "Report" },
+      ],
+    },
+    {
+      id: "chart",
+      role: "bot",
+      runId: "run",
+      createdAt: "2",
+      blocks: [{ kind: "chart", name: "Daily chart", spec: {}, data: [], artifactId: "art-1" }],
+    },
+  ]);
+  const picture = screen.querySelector("figure");
+  expect(picture?.textContent).toBe("Daily chart");
+  expect(picture?.getAttribute("data-artifact")).toBe("art-1");
+  expect(screen.textContent).not.toContain("[chart:");
 });
 
 it("cancels the page request once the history read is given up", async () => {

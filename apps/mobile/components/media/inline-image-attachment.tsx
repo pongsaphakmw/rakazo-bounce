@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import type { ReactNode } from "react";
 import type { PressableProps } from "react-native";
 import {
   ActivityIndicator,
@@ -29,6 +30,7 @@ export function InlineImageAttachment({
   onOpen,
   pressableProps,
   labelColor,
+  fallback,
 }: {
   threadTarget: MobileArtifactTarget;
   artifactId: string;
@@ -37,12 +39,16 @@ export function InlineImageAttachment({
   onOpen: () => void;
   pressableProps?: Omit<PressableProps, "onPress" | "children" | "style">;
   labelColor: string;
+  /** Drawn instead of the placeholder when the picture cannot be loaded; null draws nothing. */
+  fallback?: ReactNode;
 }) {
   const { t } = useLingui();
   const tokens = mobileTokens();
   const { width: windowWidth } = useWindowDimensions();
   const maxWidth = Math.min(Math.round(windowWidth * 0.68), 400);
   const { preview: state } = useImagePreview(threadTarget, artifactId, mimeType);
+
+  if (state.status === "error" && fallback !== undefined) return fallback;
 
   const canOpen = state.status !== "loading";
   const openLabel = canOpen ? t`Open image ${name}` : undefined;

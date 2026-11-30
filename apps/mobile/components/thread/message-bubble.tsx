@@ -678,6 +678,13 @@ const MessageBubbleContent = memo(function MessageBubbleContent({
                     mimeType={group.attachment.mimeType ?? "image/png"}
                     labelColor={outgoing ? tokens.chatUserForeground : tokens.foreground}
                     pressableProps={actionProps}
+                    fallback={
+                      message.blocks[group.index]?.kind === "chart" ? (
+                        <Text style={{ color: tokens.mutedForeground, ...typeScale.caption }}>
+                          {`[chart: ${group.attachment.name}]`}
+                        </Text>
+                      ) : undefined
+                    }
                     onOpen={() =>
                       onPreviewImage({
                         artifactId: group.attachment.artifactId!,

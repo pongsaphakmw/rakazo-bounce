@@ -47,3 +47,26 @@ it("stacks every run of inline pictures and keeps a lone picture single", () => 
     ["f.png", "g.png"],
   ]);
 });
+
+it("draws a chart stored as a picture as its own PNG attachment and skips one without", () => {
+  expect(
+    attachmentGroups([
+      { kind: "chart", name: "Sales", spec: {}, data: [], artifactId: "id-sales" },
+      { kind: "chart", name: "Draft", spec: {}, data: [] },
+      image("a.png"),
+      { kind: "chart", name: "Costs", spec: {}, data: [], artifactId: "id-costs" },
+    ]),
+  ).toEqual([
+    {
+      kind: "single",
+      attachment: { kind: "image", artifactId: "id-sales", name: "Sales", mimeType: "image/png" },
+      index: 0,
+    },
+    { kind: "single", attachment: image("a.png"), index: 2 },
+    {
+      kind: "single",
+      attachment: { kind: "image", artifactId: "id-costs", name: "Costs", mimeType: "image/png" },
+      index: 3,
+    },
+  ]);
+});

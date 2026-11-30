@@ -206,7 +206,8 @@ export const fileTools: ToolHandlers = {
     const { deps, run } = ctx;
     const { args, executionId } = call;
     const workspace = runWorkspace(ctx, call);
-    return renderPlotFromTool(deps, run, args, executionId, workspace, call.finish);
+    const chatRun = { ...run, groupId: await artifactGroupId(ctx) };
+    return renderPlotFromTool(deps, chatRun, args, executionId, workspace, call.finish);
   },
   async attach_file(ctx, call) {
     const { deps, run, bot } = ctx;

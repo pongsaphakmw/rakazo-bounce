@@ -39,6 +39,9 @@ const ChartBlock = z
         z.any keeps the inferred type JSON-assignable for persistence. */
     spec: ChartSpec,
     data: z.array(z.any()).max(MAX_CHART_DATA_ROWS),
+    /** The chart as a PNG attachment of the chat, for clients and channels that cannot draw the
+        spec. Absent on charts stored before it and when storing the picture failed. */
+    artifactId: Id.optional(),
   })
   .superRefine((block, ctx) => {
     if (block.data.length + embeddedChartRowCount(block.spec) <= MAX_CHART_DATA_ROWS) return;

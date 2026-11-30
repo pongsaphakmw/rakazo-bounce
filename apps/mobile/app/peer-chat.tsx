@@ -5,6 +5,7 @@ import { displayName, loadPeerHistory, newestPageCards, peerConversations } from
 import { typeScale } from "@rakazo/ui-tokens";
 import type { DataTag, QueryKey } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import type { ReactNode } from "react";
 import { useRef } from "react";
 import type { ScrollViewInstance } from "react-native";
 import {
@@ -24,7 +25,7 @@ import { errorText } from "../lib/api/user-error";
 import { mobileTokens } from "../lib/appearance/appearance";
 import { openMobileArtifact } from "../lib/artifacts/artifact-open";
 import { useSideInsets } from "../lib/layout/side-insets";
-import { isInlineImageBlock } from "../lib/messages/inline-image";
+import { chartPicture, isInlineImageBlock } from "../lib/messages/inline-image";
 import { native, useResolvedAppearance, useThemedStyles } from "../lib/native/native";
 import { NewestPageCards, PageCard } from "../lib/pages/page-card";
 import { useChatOnScreen } from "../lib/pages/page-card-detail";
@@ -105,6 +106,32 @@ export default function PeerChat() {
     })),
   );
   const peerName = displayName(chat?.peerBotName ?? params.peerBotName, t`Bot`);
+  const inlineImage = (
+    image: { artifactId: string; name: string; mimeType: string },
+    key: number,
+    fallback?: ReactNode,
+  ) => (
+    <InlineImageAttachment
+      key={key}
+      threadTarget={{ botId }}
+      artifactId={image.artifactId}
+      name={image.name}
+      mimeType={image.mimeType}
+      labelColor={tokens.foreground}
+      fallback={fallback}
+      onOpen={() =>
+        router.push({
+          pathname: "/image",
+          params: {
+            botId,
+            artifactId: image.artifactId,
+            name: image.name,
+            mimeType: image.mimeType,
+          },
+        })
+      }
+    />
+  );
   return (
     <View style={[styles.screen, sideInsets]}>
       <Stack.Screen
@@ -163,7 +190,10 @@ export default function PeerChat() {
         ) : (
           chat.messages.map((item, index) => {
             const sent = item.direction === "sent";
-            const hasInlineImages = item.blocks?.some(isInlineImageBlock);
+            const hasInlineImages = item.blocks?.some(
+              (block) =>
+                isInlineImageBlock(block) || (block.kind === "chart" && chartPicture(block)),
+            );
             const bubbleStyle = [styles.bubble, sent && styles.sentBubble];
             return (
               <View
@@ -198,31 +228,15 @@ export default function PeerChat() {
                         <PageCard block={block} messageId={item.messageId} />
                       </NewestPageCards.Provider>
                     );
-                  if (block.kind === "chart")
-                    return <Text key={index} style={styles.muted}>{`[chart: ${block.name}]`}</Text>;
-                  if (block.kind !== "file" && block.kind !== "image") return null;
-                  if (isInlineImageBlock(block))
-                    return (
-                      <InlineImageAttachment
-                        key={index}
-                        threadTarget={{ botId }}
-                        artifactId={block.artifactId}
-                        name={block.name}
-                        mimeType={block.mimeType}
-                        labelColor={tokens.foreground}
-                        onOpen={() =>
-                          router.push({
-                            pathname: "/image",
-                            params: {
-                              botId,
-                              artifactId: block.artifactId,
-                              name: block.name,
-                              mimeType: block.mimeType,
-                            },
-                          })
-                        }
-                      />
+                  if (block.kind === "chart") {
+                    const picture = chartPicture(block);
+                    const summary = (
+                      <Text key={index} style={styles.muted}>{`[chart: ${block.name}]`}</Text>
                     );
+                    return picture ? inlineImage(picture, index, summary) : summary;
+                  }
+                  if (block.kind !== "file" && block.kind !== "image") return null;
+                  if (isInlineImageBlock(block)) return inlineImage(block, index);
                   return (
                     <View key={index} style={hasInlineImages ? bubbleStyle : undefined}>
                       <NativeActionButton

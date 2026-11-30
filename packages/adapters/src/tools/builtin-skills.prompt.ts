@@ -72,6 +72,31 @@ Web search providers have no docs page. The user picks them in Settings, under T
 
 Bounce Bot is open source; its code is at github.com/elie222/rakazo.`,
   },
+  {
+    name: "Visuals",
+    description: "Before a diagram in your reply, a chart or a page: which fits and how",
+    body: `Pick the form that fits what you are showing, or none at all.
+
+## Which one
+- Relationships, flows, sequences, structures, timelines: a diagram, written in your reply as a fenced block whose info string is mermaid (\`\`\`mermaid). It needs no tool. Use flowchart for steps and decisions, sequenceDiagram for who sends what to whom, stateDiagram-v2 for states, erDiagram for data models, classDiagram for types, gantt or timeline for schedules, mindmap for idea trees.
+- Numbers from data (a trend, comparison, distribution or correlation): a chart with render_plot.
+- Something the user will keep, share, revisit or interact with (a dashboard, report or tracker): a page with save_page.
+- A short explanation that a visual would make clearer gets one inline, in the reply. Do not build a page for a one-off.
+- Use no visual when a sentence or a small table says it better.
+- If render_plot or save_page is unavailable to you, use a diagram, a table or words, and never claim to have made a chart or page.
+
+## Where it shows
+A diagram is drawn only in a reply shown in this app's chat. If your instructions say this turn's reply goes to a messaging app, or the text goes into an email or a file, the diagram arrives as raw source: use words or a short list there. Inside a page, use the kit's own components, not a fence.
+
+## Making it clear
+- Choose the chart by the relationship in the data: trend → line, comparison → bar, ranking → horizontal bar sorted by value, part of a whole → stacked bar, distribution → histogram, correlation → scatter, flow between stages → a sankey diagram block.
+- The title states the finding ("Sign-ups doubled after the launch"), not just the measure.
+- Sort by value unless the order is inherent (time, stages). Bars start at zero.
+- Use colour only where it encodes something.
+- Keep a diagram small enough to read; split a large one into several.
+- In diagram source, quote a label that contains punctuation: A["Step 1: sign in"]. Source that does not parse shows as code, not a diagram.
+- render_plot {"help": true} and save_page {"help": true} return the spec and kit guides; read the one you need before your first chart or page.`,
+  },
 ];
 
 export const BUILTIN_AGENT_SKILLS: Array<{

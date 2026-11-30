@@ -1470,11 +1470,12 @@ function fileArtifactId(idempotencyKey: string): string | null {
   return /^msg:[^:]+:file:([^:]+)$/.exec(idempotencyKey)?.[1] ?? null;
 }
 
-/** Artifacts of the message's image and file blocks, in block order. */
+/** Artifacts of the message's image and file blocks and its charts' pictures, in block order. */
 function extractArtifactIds(blocks: unknown): string[] {
   if (!Array.isArray(blocks)) return [];
   return blocks.flatMap((block: { kind?: unknown; artifactId?: unknown } | null) =>
-    (block?.kind === "image" || block?.kind === "file") && typeof block.artifactId === "string"
+    (block?.kind === "image" || block?.kind === "file" || block?.kind === "chart") &&
+    typeof block.artifactId === "string"
       ? [block.artifactId]
       : [],
   );

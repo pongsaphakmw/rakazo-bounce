@@ -7,12 +7,25 @@ import type {
 import { SandboxFileTooLargeError } from "@rakazo/adapter-kit";
 import { redactSecrets } from "@rakazo/core";
 import sharp from "sharp";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TOOL_IMAGE_MAX_BYTES } from "../media/tool-result-image.js";
 import { IMAGE_MODEL_CANNOT_SEE } from "../media/tool-result-image.prompt.js";
+import type { ExecutorDeps } from "../runs/executor/executor-deps.js";
 import { TOOL_RESULT_TEXT_LIMIT } from "../runtime/pi/pi-runtime-limits.js";
 import type { RunWorkspace } from "./workspace-file-tools.js";
-import { readFileFromTool } from "./workspace-file-tools.js";
+import { readFileFromTool, renderPlotFromTool } from "./workspace-file-tools.js";
+
+const publishMessage = vi.fn(async (..._args: unknown[]) => null);
+const attachWorkspaceFileToThread = vi.fn(async (..._args: unknown[]) => ({
+  artifactId: "art-chart",
+}));
+
+vi.mock("../runs/assembly/run-messages.js", () => ({
+  publishMessage: (...args: unknown[]) => publishMessage(...args),
+}));
+vi.mock("../storage/thread-artifacts.js", () => ({
+  attachWorkspaceFileToThread: (...args: unknown[]) => attachWorkspaceFileToThread(...args),
+}));
 
 function fileWorkspace(content: string | Uint8Array, runSecrets: string[] = []) {
   const bytes = typeof content === "string" ? new TextEncoder().encode(content) : content;
@@ -461,5 +474,59 @@ describe("readFileFromTool images", () => {
     )) as ReadFileResult;
     expect(maxBytesSeen).toEqual([TOOL_IMAGE_MAX_BYTES]);
     expect(result.error).toContain("open_path");
+  });
+});
+
+describe("renderPlotFromTool live chart", () => {
+  const run = {
+    id: "run-1",
+    spaceId: "space-1",
+    userId: "user-1",
+    threadId: "thread-1",
+    botId: "bot-1",
+    trigger: "user_message",
+    groupId: "group-1",
+  };
+  const deps = {
+    prisma: {},
+    artifacts: {},
+    sandbox: { writeFile: async () => {} },
+  } as unknown as ExecutorDeps;
+  const render = () =>
+    renderPlotFromTool(
+      deps,
+      run,
+      {
+        spec: { marks: [{ type: "barY", options: { x: "species", y: "count" } }] },
+        data: [
+          { species: "Adelie", count: 3 },
+          { species: "Gentoo", count: 5 },
+        ],
+      },
+      "execution-1",
+      fileWorkspace("").workspace,
+      async (result) => result,
+    );
+  const publishedChart = () => (publishMessage.mock.calls[0]![3] as unknown[])[0];
+
+  beforeEach(() => {
+    publishMessage.mockClear();
+    attachWorkspaceFileToThread.mockClear();
+  });
+
+  it("publishes the chart with its picture stored as an attachment of the chat", async () => {
+    await expect(render()).resolves.toMatchObject({ ok: true, attached: true });
+    expect(attachWorkspaceFileToThread).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ botId: "bot-1", groupId: "group-1", operationId: "execution-1" }),
+    );
+    expect(publishedChart()).toMatchObject({ kind: "chart", artifactId: "art-chart" });
+  });
+
+  it("still publishes the chart when its picture cannot be stored", async () => {
+    attachWorkspaceFileToThread.mockRejectedValueOnce(new Error("disk full"));
+    await expect(render()).resolves.toMatchObject({ ok: true, attached: true });
+    expect(publishedChart()).toMatchObject({ kind: "chart" });
+    expect(publishedChart()).not.toHaveProperty("artifactId");
   });
 });

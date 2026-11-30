@@ -1,11 +1,16 @@
 import path from "node:path";
-import type { AdapterContext, ComputerRef, SandboxProvider } from "@rakazo/adapter-kit";
+import type {
+  AdapterContext,
+  ArtifactStore,
+  ComputerRef,
+  SandboxProvider,
+} from "@rakazo/adapter-kit";
 import { isSandboxProviderOutage, SandboxFileTooLargeError } from "@rakazo/adapter-kit";
 import type { ComputerMode } from "@rakazo/contracts";
 import { ATTACHMENT_MAX_BYTES } from "@rakazo/contracts";
-import { inferAttachmentMimeType, redactSecrets } from "@rakazo/core";
+import { inferAttachmentMimeType, isBackgroundRunTrigger, redactSecrets } from "@rakazo/core";
 import { PLOT_TOOL_GUIDE, searchChartCatalog } from "@rakazo/core/plot-catalog";
-import { getLogger } from "@rakazo/logging";
+import { bestEffort, getLogger } from "@rakazo/logging";
 import { JSDOM } from "jsdom";
 import {
   displayBotWorkspacePath,
@@ -261,6 +266,8 @@ export async function renderPlotFromTool(
     threadId: string;
     botId: string;
     trigger: string;
+    /** The group whose chat shows the chart, which then owns its picture. */
+    groupId?: string;
   },
   args: Record<string, unknown>,
   executionId: string,
@@ -319,23 +326,11 @@ export async function renderPlotFromTool(
     const chartFits =
       Array.isArray(chartRows) &&
       JSON.stringify({ spec: chartSpec, data: chartRows }).length <= 200_000;
-    if (args.attach !== false && chartFits) {
-      // Live inline chart: the client re-renders the validated spec
-      // and the PNG stays on disk as the exportable copy.
-      await publishMessage(deps, run, "bot", [
-        {
-          kind: "chart",
-          name: chartName,
-          spec: chartSpec,
-          data: chartRows,
-        },
-      ]);
-      attached = true;
-    } else if (args.attach !== false && deps.artifacts) {
-      const result = await attachWorkspaceFileToThread(
+    const attachPng = (artifacts: ArtifactStore) =>
+      attachWorkspaceFileToThread(
         {
           prisma: deps.prisma,
-          artifacts: deps.artifacts,
+          artifacts,
           maxUploadSizeBytes: deps.maxUploadSizeBytes,
           events: deps.events,
         },
@@ -343,12 +338,32 @@ export async function renderPlotFromTool(
           spaceId: run.spaceId,
           userId: run.userId,
           botId,
+          groupId: run.groupId,
           runId: run.id,
           filePath: outPath,
           bytes: png,
           operationId: executionId,
         },
       );
+    if (args.attach !== false && chartFits) {
+      // Live inline chart: the client re-renders the validated spec. The PNG goes with it for
+      // clients and messaging apps that cannot; a background run posts no chart to show it.
+      const picture =
+        deps.artifacts && !isBackgroundRunTrigger(run.trigger)
+          ? await bestEffort("chart picture", attachPng(deps.artifacts))
+          : undefined;
+      await publishMessage(deps, run, "bot", [
+        {
+          kind: "chart",
+          name: chartName,
+          spec: chartSpec,
+          data: chartRows,
+          ...(picture ? { artifactId: picture.artifactId } : {}),
+        },
+      ]);
+      attached = true;
+    } else if (args.attach !== false && deps.artifacts) {
+      const result = await attachPng(deps.artifacts);
       await publishMessage(deps, run, "bot", [result.block]);
       attached = true;
     }

@@ -1,6 +1,6 @@
 import type { MessageBlock } from "@rakazo/contracts";
 import { consecutiveImageRun } from "@rakazo/contracts";
-import { isInlineImageBlock } from "./inline-image";
+import { chartPicture, isInlineImageBlock } from "./inline-image";
 
 type InlineImageBlock = Extract<MessageBlock, { kind: "image" }>;
 
@@ -13,11 +13,17 @@ type AttachmentGroup =
 
 /**
  * The message's attachments in order, with each run of consecutive inline pictures gathered into
- * one group so the bubble draws them as one stack. A lone picture stays single.
+ * one group so the bubble draws them as one stack. A lone picture stays single. A chart stored as
+ * a picture is a single attachment of its own, never part of a stack, which would crop it.
  */
 export function attachmentGroups(blocks: readonly MessageBlock[]): AttachmentGroup[] {
   const groups: AttachmentGroup[] = [];
   blocks.forEach((block, index) => {
+    if (block.kind === "chart") {
+      const picture = chartPicture(block);
+      if (picture) groups.push({ kind: "single", attachment: picture, index });
+      return;
+    }
     if (block.kind !== "image" && block.kind !== "file") return;
     if (!isInlineImageBlock(block)) {
       groups.push({ kind: "single", attachment: block, index });

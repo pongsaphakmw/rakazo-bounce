@@ -7,9 +7,11 @@ import {
   DELEGATED_EMPTY_NOTICE,
   emptyDelegatedToolTurnShouldFail,
   longWorkProgressGuidance,
+  MESSAGING_APP_REPLY_GUIDANCE,
   messagesModeReplyGuidance,
   REACTION_SILENT_REPLY_GUIDANCE,
   ROUTINE_SILENT_REPLY_GUIDANCE,
+  replyGuidanceForOfferedTools,
   runAllowsSilentEmpty,
   runPromotesMidTurnNarration,
   runReplyGuidance,
@@ -623,7 +625,17 @@ describe("runReplyGuidance", () => {
     expect(runPromotesMidTurnNarration("messaging")).toBe(true);
     expect(runReplyGuidance("user")).toBe(longWorkProgressGuidance());
     expect(runReplyGuidance("user")).toContain("message_user");
-    expect(runReplyGuidance("messaging")).toBe(longWorkProgressGuidance());
+    expect(runReplyGuidance("messaging")).toBe(
+      `${longWorkProgressGuidance()} ${MESSAGING_APP_REPLY_GUIDANCE}`,
+    );
+  });
+
+  it("keeps the messaging app rule when message_user is off", () => {
+    expect(
+      replyGuidanceForOfferedTools(runReplyGuidance("messaging"), new Set(["message_user"])),
+    ).toBe(
+      `Always put the complete final answer in your normal reply. ${MESSAGING_APP_REPLY_GUIDANCE}`,
+    );
   });
 });
 

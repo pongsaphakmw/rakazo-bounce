@@ -94,6 +94,30 @@ it.each(["failed", "ready"] as const)(
   },
 );
 
+it("draws the fallback instead of the placeholder when the image cannot load", async () => {
+  vi.mocked(imageArtifactPreview).mockRejectedValue(new Error("deleted"));
+  const container = document.createElement("div");
+  const root = createRoot(container);
+  try {
+    await act(async () =>
+      root.render(
+        <InlineImageAttachment
+          threadTarget={{ botId: "bot-1" }}
+          artifactId="gone"
+          name="chart.png"
+          mimeType="image/png"
+          onOpen={() => undefined}
+          labelColor="token-foreground"
+          fallback={null}
+        />,
+      ),
+    );
+    expect(container.textContent).toBe("");
+  } finally {
+    await act(async () => root.unmount());
+  }
+});
+
 it("hides a previous preview in the first commit for a different artifact", async () => {
   const pending = deferred<Awaited<ReturnType<typeof imageArtifactPreview>>>();
   vi.mocked(imageArtifactPreview)

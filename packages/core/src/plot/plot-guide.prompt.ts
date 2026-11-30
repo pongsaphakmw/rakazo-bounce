@@ -2,8 +2,8 @@ export const PLOT_TOOL_GUIDE = `# render_plot — deep data visualization skill
 
 You can produce publication-quality charts with the render_plot tool, backed by
 Observable Plot (the grammar behind the Observable Plot gallery). You describe
-the chart as a JSON spec; the tool renders it to a PNG in your workspace and
-attaches it to the chat.
+the chart as a JSON spec; the tool shows the chart in the chat and saves a PNG
+copy in your workspace.
 
 ## How to use the tool
 
@@ -16,8 +16,8 @@ attaches it to the chat.
    example and substitute your rows and column names.
 3. Call render_plot with {"spec": {...}, "data": [...]} or
    {"spec": {...}, "data_path": "sales.csv"}.
-4. The tool attaches the PNG to the chat automatically (attach: false to skip)
-   and returns the output path, for example charts/plot-1.png.
+4. The tool shows the chart in the chat automatically (attach: false to skip)
+   and returns the path of the PNG copy, for example charts/plot-1.png.
 5. Iterate: adjust marks, scales, and facets until the chart answers the
    question. Prefer several small focused charts over one crowded chart.
 
@@ -58,7 +58,7 @@ order categories by value. Transforms wrap a mark's options:
 - Moving average: lineY + transform windowY; the window settings go in the
   transform outputs, e.g. {"name": "windowY", "outputs": {"k": 7, "reduce": "mean"}}.
 - Area / streamgraph: areaY + {"x", "y", "fill": category} (+ "offset": "wiggle"
-  in the y scale for streamgraphs).
+  in the areaY options for a streamgraph).
 - Box plot: boxY + {"x": category, "y": value}.
 - Distribution ticks / strip plot: tickX + {"x": value, "y": category}.
 - Slope / bump styles: line + point marks combined.
@@ -67,7 +67,9 @@ order categories by value. Transforms wrap a mark's options:
 - Candlestick-style ranges: ruleX with {"x", "y1", "y2"}.
 - Tree / hierarchy: tree mark with path data like ["a/b/c", …].
 - Network / flows: arrow or link marks with {"x1","y1","x2","y2"}.
-- Contours / density: density for 2D point density, contour for gridded values.
+- Contours / density: density for 2D point density from x/y rows; contour
+  only for a grid: data is a bare number array row by row, with the grid's
+  width and height in the mark options, and fill or stroke, not both.
 - Waffle chart: waffleY + {"y": value, "fill": category}.
 - Annotations: text marks for labels, ruleX/ruleY with per-mark "data" for
   reference lines, frame for panel borders.
@@ -76,7 +78,8 @@ order categories by value. Transforms wrap a mark's options:
 
 ## Design rules
 
-- Always label: set x/y {"label": …} when column names are cryptic; add a title.
+- Always label: set x/y {"label": …} when column names are cryptic; add a title
+  that states the finding.
 - "tip": true on the primary mark documents exact values in the SVG structure.
 - Use color only when it encodes something; categorical legends render
   automatically for up to 12 categories.

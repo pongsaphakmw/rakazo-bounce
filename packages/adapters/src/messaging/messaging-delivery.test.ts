@@ -3111,6 +3111,25 @@ describe("files", () => {
     expect(bodies(t)).toEqual(["file:chart.png"]);
   });
 
+  it("sends a chart as its picture after the reply's text", async () => {
+    const t = withFiles();
+    const block = { kind: "chart", name: "chart.png", spec: {}, data: [], artifactId: "art-1" };
+    addRun(t.world, {
+      replies: [{ id: "m-1", blocks: [{ kind: "text", text: "Here you go" }, block] }],
+    });
+    await t.delivery.deliverRun("run-1");
+
+    expect(requests(t)).toEqual([
+      { threadId: "telegram:123", body: "Here you go", idempotencyKey: "msg:m-1" },
+      {
+        threadId: "telegram:123",
+        body: "",
+        idempotencyKey: "msg:m-1:file:art-1",
+        attachment: { name: "chart.png", mimeType: "image/png", data: bytes("key-1") },
+      },
+    ]);
+  });
+
   it("sends only the text on platforms that cannot send files", async () => {
     const t = setup();
     t.world.artifacts.push(chart, report);

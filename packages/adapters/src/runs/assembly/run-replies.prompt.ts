@@ -69,11 +69,20 @@ export function runReplyMode(
     : "chat";
 }
 
-export function runReplyGuidance(trigger: string, replyMode: ReplyMode = "chat"): string {
+/** A run started from a messaging app replies there, where a diagram block is not drawn. */
+export const MESSAGING_APP_REPLY_GUIDANCE =
+  "This turn's reply goes to a messaging app, which shows a ```mermaid block as source text, not a diagram: describe structure in words or a short list instead.";
+
+function triggerReplyGuidance(trigger: string, replyMode: ReplyMode): string {
   if (replyMode === "messages") return messagesModeReplyGuidance();
   if (trigger === "reaction") return REACTION_SILENT_REPLY_GUIDANCE;
   if (isBackgroundRunTrigger(trigger)) return TICKET_SILENT_REPLY_GUIDANCE;
   return runAllowsSilentEmpty(trigger) ? ROUTINE_SILENT_REPLY_GUIDANCE : longWorkProgressGuidance();
+}
+
+export function runReplyGuidance(trigger: string, replyMode: ReplyMode = "chat"): string {
+  const guidance = triggerReplyGuidance(trigger, replyMode);
+  return trigger === "messaging" ? `${guidance} ${MESSAGING_APP_REPLY_GUIDANCE}` : guidance;
 }
 
 export function replyGuidanceForOfferedTools(
@@ -81,6 +90,11 @@ export function replyGuidanceForOfferedTools(
   disabled?: ReadonlySet<string>,
 ): string | undefined {
   if (!disabled?.has("message_user")) return guidance;
+  const surface = ` ${MESSAGING_APP_REPLY_GUIDANCE}`;
+  if (guidance.endsWith(surface)) {
+    const rest = replyGuidanceForOfferedTools(guidance.slice(0, -surface.length), disabled);
+    return rest ? `${rest}${surface}` : MESSAGING_APP_REPLY_GUIDANCE;
+  }
   if (guidance === longWorkProgressGuidance()) {
     return "Always put the complete final answer in your normal reply.";
   }

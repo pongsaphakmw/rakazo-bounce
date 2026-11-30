@@ -280,6 +280,130 @@ export const CHART_CATALOG: ChartCatalogEntry[] = [
       ],
     },
   },
+  {
+    name: "streamgraph",
+    when: "Composition over time around a flowing center line",
+    keywords: "streamgraph stream wiggle flowing composition over-time",
+    spec: {
+      title: "Sales stream",
+      data: SALES,
+      marks: [
+        { type: "areaY", options: { x: "quarter", y: "sales", fill: "region", offset: "wiggle" } },
+      ],
+    },
+  },
+  {
+    name: "hexbin",
+    when: "Crowded scatterplot as hexagons colored by point count",
+    keywords: "hexbin hexagon density overplotting crowded bins",
+    spec: {
+      title: "Weight vs size density",
+      data: MEASURES,
+      marks: [
+        {
+          type: "dot",
+          transform: { name: "hexbin", outputs: { fill: "count" } },
+          options: { x: "size", y: "weight" },
+        },
+      ],
+    },
+  },
+  {
+    name: "density",
+    when: "Smoothed outlines of where 2D points concentrate",
+    keywords: "density kde smooth concentration 2d clusters",
+    spec: {
+      title: "Weight vs size density",
+      data: MEASURES,
+      marks: [
+        {
+          type: "density",
+          options: { x: "size", y: "weight", stroke: "steelblue", bandwidth: 40, thresholds: 5 },
+        },
+        { type: "dot", options: { x: "size", y: "weight" } },
+      ],
+    },
+  },
+  {
+    name: "contour",
+    when: "Level lines of a grid of numbers, row by row (width and height are the grid size)",
+    keywords: "contour isolines levels surface elevation grid topography",
+    spec: {
+      title: "Peak",
+      data: [1, 2, 3, 2, 1, 2, 4, 6, 4, 2, 2, 4, 5, 4, 2, 1, 2, 3, 2, 1],
+      marks: [{ type: "contour", options: { width: 5, height: 4 } }],
+    },
+  },
+  {
+    name: "tree",
+    when: "A hierarchy drawn from slash-separated paths (the data is the list of paths)",
+    keywords: "tree hierarchy folders parent child org-chart taxonomy",
+    spec: {
+      title: "Folders",
+      data: ["home/docs/guide", "home/docs/notes", "home/pics/cat"],
+      marginLeft: 50,
+      marginRight: 60,
+      inset: 10,
+      x: { axis: null },
+      y: { axis: null },
+      marks: [{ type: "tree", options: { fill: "currentColor" } }],
+    },
+  },
+  {
+    name: "flow arrows",
+    when: "Directed links between points: one row per link from (x1,y1) to (x2,y2)",
+    keywords: "network flow arrow link edges graph route movement migration",
+    spec: {
+      title: "Moves between sites",
+      data: [
+        { x1: 1, y1: 1, x2: 4, y2: 3 },
+        { x1: 4, y1: 3, x2: 2, y2: 5 },
+        { x1: 2, y1: 5, x2: 1, y2: 1 },
+      ],
+      marks: [{ type: "arrow", options: { x1: "x1", y1: "y1", x2: "x2", y2: "y2", bend: true } }],
+    },
+  },
+  {
+    name: "candlestick",
+    when: "A low-high range per period with a thicker open-close body",
+    keywords: "candlestick range ohlc stock high-low interval min-max",
+    spec: {
+      title: "Weekly price range",
+      data: [
+        { week: "W1", low: 98, high: 110, open: 101, close: 107, trend: "up" },
+        { week: "W2", low: 99, high: 112, open: 107, close: 102, trend: "down" },
+        { week: "W3", low: 95, high: 106, open: 102, close: 104, trend: "up" },
+        { week: "W4", low: 100, high: 115, open: 104, close: 113, trend: "up" },
+      ],
+      marks: [
+        { type: "ruleX", options: { x: "week", y1: "low", y2: "high" } },
+        {
+          type: "ruleX",
+          options: { x: "week", y1: "open", y2: "close", stroke: "trend", strokeWidth: 6 },
+        },
+      ],
+    },
+  },
+  {
+    name: "map",
+    when: "Points on a world map: x is longitude and y is latitude in degrees",
+    keywords: "map geo world projection longitude latitude locations cities",
+    spec: {
+      title: "Cities",
+      projection: "equal-earth",
+      data: [
+        { lon: -77, lat: -12 },
+        { lon: 31, lat: 30 },
+        { lon: 140, lat: 36 },
+        { lon: 116, lat: -32 },
+      ],
+      marks: [
+        { type: "sphere" },
+        { type: "graticule" },
+        { type: "dot", options: { x: "lon", y: "lat", fill: "red", r: 4 } },
+      ],
+    },
+  },
 ];
 
 export function searchChartCatalog(query?: string): ChartCatalogEntry[] {

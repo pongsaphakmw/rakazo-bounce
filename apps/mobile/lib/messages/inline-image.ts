@@ -24,6 +24,15 @@ export function isInlineImageBlock(block: MessageBlock): boolean {
   return block.kind === "image" && !!block.artifactId && isInlineImageMimeType(block.mimeType);
 }
 
+/** The picture of a chart that was stored as one, as the image block it is drawn as. */
+export function chartPicture(
+  block: Extract<MessageBlock, { kind: "chart" }>,
+): Extract<MessageBlock, { kind: "image" }> | undefined {
+  return block.artifactId
+    ? { kind: "image", artifactId: block.artifactId, name: block.name, mimeType: "image/png" }
+    : undefined;
+}
+
 /**
  * Share one in-flight load per key so a list of bubbles does not fetch the same artifact
  * repeatedly. A failed load is forgotten, so the next render can retry.
