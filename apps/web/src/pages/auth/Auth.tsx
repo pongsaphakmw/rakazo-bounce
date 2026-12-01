@@ -749,7 +749,16 @@ export function AuthFrame({
             <Trans>Change server</Trans>
           </Button>
         </div>
-      ) : null}
+      ) : (
+        <nav className="flex justify-center gap-4 pb-6 text-body-sm text-muted-foreground">
+          <a href="/privacy" className="hover:text-foreground">
+            <Trans>Privacy</Trans>
+          </a>
+          <a href="/terms" className="hover:text-foreground">
+            <Trans>Terms</Trans>
+          </a>
+        </nav>
+      )}
     </div>
   );
 }
