@@ -7,6 +7,7 @@ import type { Panel } from "../right-panel-state";
 import type { SettingsSection } from "../shell-overlay-url";
 import { Composer } from "./composer";
 import { ComposerModelPicker } from "./composer-model-picker";
+import { GoalBar } from "./goal-bar";
 import type { useComposerActions } from "./use-composer-actions";
 
 type ComposerProps = ComponentProps<typeof Composer>;
@@ -78,6 +79,7 @@ export function ChatComposerArea({
       : (memberName(replyTarget.botId) ?? active?.name ?? t`Bot`)
     : undefined;
   const chatKey = inGroup ? `group:${groupId}` : `bot:${active?.id}`;
+  const goal = inGroup ? null : activeSnapshot?.goal;
   return (
     // Let messages continue behind the composer's rounded top corners.
     <div className="pointer-events-none relative z-30 -mt-7">
@@ -85,6 +87,15 @@ export function ChatComposerArea({
         <div className="pointer-events-auto bg-background px-6 pb-2 text-center text-body-sm text-destructive">
           <Trans>Teaching in progress. Stop teaching before sending a new message.</Trans>
         </div>
+      ) : null}
+      {goal && active ? (
+        <GoalBar
+          key={active.id}
+          goal={goal}
+          botId={active.id}
+          stopDisabled={composer.sending}
+          onStop={composer.stopRun}
+        />
       ) : null}
       <Composer
         key={chatKey}

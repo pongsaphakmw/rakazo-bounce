@@ -13,6 +13,7 @@ import {
 } from "@rakazo/core";
 import { getLogger } from "@rakazo/logging";
 import { resolveBotWorkspacePath } from "../../computers/screens/computer-support.js";
+import { isGoalRun } from "../../goals/goal-advance.js";
 import {
   answeredSteeringMessageIds,
   retainsConversationTurn,
@@ -87,6 +88,8 @@ export async function conversationRetentionMessages(
 ): Promise<string[] | undefined> {
   const { run, thread } = ctx;
   if (
+    // A goal turn answers the harness, not the person: there is no new exchange to learn from.
+    isGoalRun(run) ||
     !retainsConversationTurn({
       trigger: run.trigger,
       sourceMessageId: run.sourceMessageId,
@@ -193,7 +196,9 @@ export async function completeRun(ctx: RunContext) {
     runSendsFinishNotification(run.trigger) &&
     marksUnread &&
     notifyBody &&
-    !completed.continuationRunId
+    !completed.continuationRunId &&
+    // A goal's turns are not each news: its end or pause is told once, by the goal check.
+    !completed.goalId
   ) {
     await notifyRun(deps, run, {
       kind: "completion",

@@ -30,6 +30,7 @@ export function ThreadComposerDock({
   columnPadding,
   notice,
   onHeight,
+  goalBar,
   replyTarget,
   replyAuthor,
   replyQuote,
@@ -49,6 +50,8 @@ export function ThreadComposerDock({
   notice: ReactNode;
   /** The space the list must keep clear: the dock at rest, not following the keyboard. */
   onHeight: (height: number) => void;
+  /** The bot chat's goal, above the reply being written. */
+  goalBar?: ReactNode;
   replyTarget: MobileMessage | null;
   replyAuthor: string;
   replyQuote: string | null;
@@ -136,6 +139,7 @@ export function ThreadComposerDock({
             pointerEvents="box-none"
             style={{ display: selectionBar || hidden ? "none" : "flex", flexShrink: 1 }}
           >
+            {goalBar}
             {replyTarget ? (
               <GlassSurface
                 style={{

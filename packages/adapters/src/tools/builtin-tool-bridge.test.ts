@@ -69,8 +69,9 @@ describe("built-in tool bridge", () => {
     // without abbreviating; shell says to open the bot's screen when a graphical program
     // finds no display; schedule_create takes an end date for a repeat or watch, so a limited
     // stretch is one routine; web_search_settings adds only its name to the deferred index;
-    // work_plan is the run's own checklist, listed so a multi-step request needs no lookup to plan.
-    expect(definitionBytes(listed)).toBeLessThanOrEqual(38_928);
+    // work_plan is the run's own checklist, listed so a multi-step request needs no lookup to plan;
+    // the goal tools add only their names, under their own area, to the deferred index.
+    expect(definitionBytes(listed)).toBeLessThanOrEqual(38_960);
     expect(deferred.map((tool) => tool.name)).toEqual(
       expect.arrayContaining(["render_plot", "create_space", "generate_secret", "scratchpad_add"]),
     );

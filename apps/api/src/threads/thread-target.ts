@@ -5,7 +5,7 @@ import type {
   ProductAnalytics,
   SandboxProvider,
 } from "@rakazo/adapter-kit";
-import { notifyMemberMessage, wakeRun } from "@rakazo/adapters";
+import { applyGoalMessage, notifyMemberMessage, wakeRun } from "@rakazo/adapters";
 import type { Actor, GroupMember, MessageBlock, ReplyPreview } from "@rakazo/contracts";
 import {
   GROUP_MEMBER_MIN,
@@ -681,6 +681,18 @@ export async function sendThreadMessage(
           nativeCalendarSessionId: input.nativeCalendarSessionId,
           nativeCalendarDeviceDigest: input.nativeCalendarDeviceDigest,
         });
+        // A `/goal` command changes the chat's goal here; its turn starts on the goal or says
+        // what the command did, in place of the typed text.
+        const goalPrompt = await applyGoalMessage(tx, {
+          spaceId: actor.spaceId,
+          botId: target.botId,
+          threadId: target.threadId,
+          userId: actor.userId,
+          messageId: message.id,
+          text: input.text ?? "",
+          stopWord: isStopMessage(input),
+          activeRuns: activeRuns.length,
+        });
         // A bare "stop" from the owner while work is active is the Stop button, not a reply.
         const stopping = activeRuns.length > 0 && !routineRuns.length && isStopMessage(input);
         if (input.noModel && !stopping) {
@@ -802,7 +814,7 @@ export async function sendThreadMessage(
             botId: target.botId,
             threadId: target.threadId,
             userId: actor.userId,
-            prompt: buildSendPrompt(input.text, artifacts, connectorNames),
+            prompt: goalPrompt ?? buildSendPrompt(input.text, artifacts, connectorNames),
             status: "queued",
           },
         });

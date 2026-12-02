@@ -38,6 +38,7 @@ const APPROVAL_EXEMPT_TOOLS = new Set([
   "list_fleet",
   "organize_bot",
   "work_plan",
+  "goal_set",
   // The wallet owner approves every purchase in the wallet itself; a card here would ask twice.
   "request_purchase",
 ]);
@@ -306,6 +307,8 @@ const OWN_STATE_RESULT_TOOLS = new Set([
   "end_call",
   "feedback",
   "generate_secret",
+  "goal_clear",
+  "goal_set",
   "list_fleet",
   "list_secrets",
   "message_user",
@@ -400,6 +403,7 @@ export function lastingWriteKind(input: {
   if (input.savedContextWrite) return "memory";
   if (input.toolName === "schedule_create" || input.toolName === "create_child_routine")
     return "routine";
+  if (input.toolName === "goal_set") return "routine"; // Its condition starts unattended turns.
   if (
     input.toolName === "schedule_update" &&
     (argumentGiven(input.args.prompt) || argumentGiven(input.args.on))

@@ -15,6 +15,7 @@ import {
 import { createThreadMessageInTransaction } from "../threads/messages.js";
 import { createPendingSteeringRun, discardAnsweredSteering } from "../threads/thread-steering.js";
 import { settleReleasedTakeoverCardsInTransaction } from "../threads/thread-takeover.js";
+import { pauseGoalsOfCancelledRuns } from "./cancel-runs.js";
 import { clearEndedRunState } from "./run-secrets.js";
 
 export interface ExpireStuckRunInput {
@@ -86,6 +87,7 @@ export async function expireStuckRun(
     return null;
   }
   await clearEndedRunState(tx, [input.runId]);
+  await pauseGoalsOfCancelledRuns(tx, [input.runId]);
 
   await tx.attempt.updateMany({
     where: {

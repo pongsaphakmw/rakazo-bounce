@@ -18,6 +18,7 @@ import {
   conversationRunsWhere,
   createThreadMessageInTransaction,
   expireComputerExecutionLeases,
+  pauseGoal,
   THREAD_LOCK_TRANSACTION_OPTIONS,
   transientRunEventsWhere,
 } from "@rakazo/db";
@@ -181,11 +182,26 @@ export function cancelThreadRuns(
         },
       });
     }
+    // Stop stops the chat's goal too: between its turns nothing runs, and its check would
+    // otherwise start the next one.
+    let goalPaused = false;
+    if (!helperMessageId && target.kind === "bot") {
+      const goal = await tx.goal.findUnique({
+        where: { threadId: target.threadId },
+        select: { id: true, spaceId: true, botId: true, threadId: true, turns: true },
+      });
+      const seq = goal ? await pauseGoal(tx, goal, "stopped") : null;
+      if (seq !== null) {
+        eventSeq = seq;
+        goalPaused = true;
+      }
+    }
     return {
       runIds: ids,
       computers,
       leases,
       eventSeq,
+      goalPaused,
       stoppedHelpers: cancelled.filter((run) => run.trigger === BACKGROUND_HELPER_TRIGGER),
     };
   };

@@ -25,7 +25,7 @@ describe("composerSlashOptions", () => {
     expect(
       composerSlashOptions({ start: 0, end: 4, query: "konf" }, skills, () => "Konfiguration")
         .actions,
-    ).toHaveLength(3);
+    ).toHaveLength(4);
   });
 });
 

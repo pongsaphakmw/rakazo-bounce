@@ -5,6 +5,7 @@ import {
   LoginFieldLabels,
   OneTimeCodeTarget,
 } from "../bots/bot-secrets.js";
+import { GoalEventChange, GoalPauseReason } from "../goals/goals.js";
 import { Id, ThinkingLevelSchema } from "../ids.js";
 import { AgentImportSetupItemSchema } from "../integrations/agent-import-setup.js";
 import { McpTransportSchema } from "../integrations/mcp.js";
@@ -255,6 +256,16 @@ export const MessageBlock = z.discriminatedUnion("kind", [
     name: z.string().max(200),
     /** A webhook starts the routine: the creator's client can show its URL and the bot's key. */
     webhook: z.literal(true).optional(),
+  }),
+  /**
+   * A goal was set, met, paused, resumed or cleared. No `text` field on purpose: clients word the
+   * row, and the model never sees it.
+   */
+  z.object({
+    kind: z.literal("goal_event"),
+    change: GoalEventChange,
+    turns: z.number().int().nonnegative().optional(),
+    pauseReason: GoalPauseReason.optional(),
   }),
   /**
    * Marks a user message as what woke the bot (a webhook, an email, a chat message). Its text

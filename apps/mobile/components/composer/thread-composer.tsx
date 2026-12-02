@@ -46,6 +46,7 @@ import { useComposerDictation } from "../../lib/composer/composer-dictation";
 import type { ComposerDraftScope } from "../../lib/composer/composer-draft";
 import { readComposerDraft, writeComposerDraft } from "../../lib/composer/composer-draft";
 import { useComposerHardwareEnterPreference } from "../../lib/composer/composer-enter-to-send-preference";
+import { composerGoalDraft } from "../../lib/composer/composer-goal";
 import type { ComposerModel } from "../../lib/composer/composer-model";
 import { useMobileTokens, useResolvedAppearance } from "../../lib/native/native";
 import type { ComposerSnapshot } from "../../lib/thread/send/thread-feedback";
@@ -101,7 +102,8 @@ type ThreadComposerProps = {
   attachFrom: (source: string) => void;
   send: () => Promise<void>;
   startVoiceCall: () => Promise<void>;
-  onSlashAction: (action: SlashActionId) => void;
+  /** The slash actions that open a screen; a goal is typed in the composer itself. */
+  onSlashAction: (action: Exclude<SlashActionId, "goal">) => void;
   /** The composer holds no text: the last of it was deleted or sent. */
   onEmptied?: () => void;
   /** The chat's model, shown in the box when the person turned the model picker on. */
@@ -307,12 +309,16 @@ export function ThreadComposer({
         return t`Settings: General`;
       case "settings-usage":
         return t`Settings: Usage`;
+      case "goal":
+        return t`Goal`;
     }
   }
-  const { skills: slashSkillOptions, actions: slashActionOptions } =
+  const { skills: slashSkillOptions, actions: slashActions } =
     slashQuery !== null && mentionQuery === null
       ? composerSlashOptions(slashQuery, agentSkills, (action) => slashActionLabel(action.id))
       : { skills: [], actions: [] };
+  // A goal belongs to a bot's own chat, not a group.
+  const slashActionOptions = slashActions.filter((action) => action.id !== "goal" || botId);
   const pickerScroll = useRef<ScrollViewInstance>(null);
   const pickerRowOffsets = useRef<number[]>([]);
   const [pickerIndex, setPickerIndex] = useState<number | null>(null);
@@ -405,9 +411,12 @@ export function ThreadComposer({
     return resolved;
   }
 
-  function insertMention(mention: ComposerMention) {
-    if (!mentionQuery) return;
-    const next = bindComposerMention(draftRef.current, mentionQuery, mention, bindingsRef.current);
+  /** Puts a completed `@` or `/` pick in the box with the caret after it, and keeps typing there. */
+  function showCompletion(next: {
+    text: string;
+    bindings: ComposerMentionBinding[];
+    caret: number;
+  }) {
     pendingNativeEdit.current = null;
     updateBindings(next.bindings);
     selectMention(null);
@@ -417,8 +426,15 @@ export function ThreadComposer({
     selectionHistory.current = [nativeSelection.current];
     completedSelection.current = next.caret;
     setSelection(nativeSelection.current);
-    setMentionQuery(null);
     inputRef.current?.focus();
+  }
+
+  function insertMention(mention: ComposerMention) {
+    if (!mentionQuery) return;
+    showCompletion(
+      bindComposerMention(draftRef.current, mentionQuery, mention, bindingsRef.current),
+    );
+    setMentionQuery(null);
   }
 
   /** Takes the `/query` out of the draft, keeping the words and mentions around it. */
@@ -443,7 +459,14 @@ export function ThreadComposer({
   }
 
   function runSlashAction(action: SlashActionId) {
-    if (removeSlashQuery()) onSlashAction(action);
+    if (action !== "goal") {
+      if (removeSlashQuery()) onSlashAction(action);
+      return;
+    }
+    // A goal is typed, not opened: `/goal ` takes the place of the query, then the condition.
+    if (!slashQuery) return;
+    showCompletion(composerGoalDraft(draftRef.current, slashQuery, bindingsRef.current));
+    setSlashQuery(null);
   }
 
   const composerPillStyle = {
@@ -626,8 +649,8 @@ export function ThreadComposer({
               }}
             >
               <NativeSymbol
-                ios="gearshape"
-                android="settings-outline"
+                ios={action.id === "goal" ? "flag" : "gearshape"}
+                android={action.id === "goal" ? "flag-outline" : "settings-outline"}
                 size={16}
                 color={tokens.mutedForeground}
               />

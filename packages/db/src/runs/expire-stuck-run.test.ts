@@ -50,6 +50,7 @@ function tx(options?: {
       create: vi.fn(async () => ({ id: "run-next" })),
     },
     attempt: { updateMany: vi.fn(async () => ({ count: 1 })) },
+    goal: { updateMany: vi.fn(async () => ({ count: 0 })) },
     task: {
       updateMany: vi.fn(async () => ({ count: 1 })),
       create: vi.fn(async () => ({ id: "task-next" })),

@@ -85,7 +85,7 @@ export function messageTranscript(message: { toolHistory?: string | null }): str
 }
 
 /** A message's stored tool history, or none when it has none or it cannot be read. */
-function parsedToolHistory(stored: string | null | undefined): ToolHistory | undefined {
+export function parsedToolHistory(stored: string | null | undefined): ToolHistory | undefined {
   if (!stored) return undefined;
   try {
     const parsed = ToolHistorySchema.safeParse(JSON.parse(stored));

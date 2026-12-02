@@ -2667,6 +2667,7 @@ describe("createMessagingInboundHandler owner commands", () => {
     Object.assign(deps.txMock.run, { updateManyAndReturn: cancelRuns });
     Object.assign(deps.txMock, {
       steeringMessage: { deleteMany: vi.fn(async () => ({ count: 0 })) },
+      goal: { findUnique: vi.fn(async () => null) },
     });
     deps.sendUserMessage.mockResolvedValue({ messageId: "msg-1", runId: null, seq: 3 });
     const handle = createMessagingInboundHandler(deps);
@@ -2710,6 +2711,7 @@ describe("createMessagingInboundHandler owner commands", () => {
     Object.assign(deps.txMock.run, { updateManyAndReturn: vi.fn(() => cancelling.promise) });
     Object.assign(deps.txMock, {
       steeringMessage: { deleteMany: vi.fn(async () => ({ count: 0 })) },
+      goal: { findUnique: vi.fn(async () => null) },
     });
     deps.sendUserMessage.mockResolvedValue({ messageId: "msg-1", runId: "run-1", seq: 3 });
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -2739,6 +2741,7 @@ describe("createMessagingInboundHandler owner commands", () => {
     Object.assign(deps.txMock.run, { updateManyAndReturn: cancelRuns });
     Object.assign(deps.txMock, {
       steeringMessage: { deleteMany: vi.fn(async () => ({ count: 0 })) },
+      goal: { findUnique: vi.fn(async () => null) },
     });
     const handle = createMessagingInboundHandler(deps);
     const stop = { ...dmEvent, content: "stop" };

@@ -1,0 +1,112 @@
+import { MenuView } from "@expo/ui/community/menu";
+import { ph } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react/macro";
+import type { ThreadGoal } from "@rakazo/contracts";
+import { useIsFocused } from "expo-router";
+import { useRef } from "react";
+import { Alert, Text, View } from "react-native";
+import { errorText } from "../../lib/api/user-error";
+import { goalPauseReasonLabel } from "../../lib/messages/goal-event-label";
+import { useMobileTokens, useResolvedAppearance } from "../../lib/native/native";
+import { useSave } from "../../lib/query/query";
+import { GlassSurface } from "../native/glass-surface";
+import { NativeSymbol } from "../native/native-symbol";
+
+type GoalChange = "stop" | "resume" | "clear";
+
+/**
+ * The goal set in this bot's chat, one line above the composer: its condition and where it is.
+ * Tapping it opens what the person may do with it.
+ */
+export function GoalBar({
+  botId,
+  goal,
+  width,
+}: {
+  botId: string;
+  goal: ThreadGoal;
+  /** The bar's width: the native menu measures its trigger without a horizontal limit. */
+  width: number;
+}) {
+  const { t } = useLingui();
+  const tokens = useMobileTokens();
+  const colorScheme = useResolvedAppearance();
+  // A failure that arrives after the person left this chat is never shown over another one.
+  const focused = useRef(false);
+  focused.current = useIsFocused();
+  const change = useSave({
+    save: (action: GoalChange, send) =>
+      action === "stop"
+        ? send("threads/stop", { botId })
+        : send(action === "resume" ? "goals/resume" : "goals/clear", { botId }),
+    onFailed: (error) => {
+      if (focused.current) Alert.alert(t`Could not update goal`, errorText(error, t`Try again.`));
+    },
+  });
+  const paused = goal.status === "paused";
+  const entries: { id: GoalChange; title: string; destructive?: boolean }[] = [
+    ...(paused ? [] : [{ id: "stop" as const, title: t`Stop goal` }]),
+    ...(paused && goal.mine ? [{ id: "resume" as const, title: t`Resume goal` }] : []),
+    ...(goal.mine ? [{ id: "clear" as const, title: t`Clear goal`, destructive: true }] : []),
+  ];
+  const status = paused
+    ? goal.pauseReason
+      ? t`Paused: ${ph({ reason: goalPauseReasonLabel(goal.pauseReason) })}`
+      : t`Paused`
+    : t`Turn ${ph({ turns: goal.turns })} of ${ph({ maxTurns: goal.maxTurns })}`;
+  const row = (
+    <View
+      accessible
+      accessibilityRole={entries.length ? "button" : undefined}
+      accessibilityLabel={t`Goal: ${ph({ condition: goal.condition })}. ${ph({ status })}`}
+      accessibilityState={{ busy: change.pending }}
+      style={{ width, opacity: change.pending ? 0.6 : 1 }}
+    >
+      <GlassSurface
+        style={{
+          borderRadius: 999,
+          paddingHorizontal: 16,
+          paddingVertical: 10,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 8,
+        }}
+        fallbackStyle={{
+          borderRadius: 14,
+          borderWidth: 1,
+          borderColor: tokens.glassStroke,
+          backgroundColor: tokens.glassFill,
+        }}
+      >
+        <NativeSymbol ios="flag" android="flag-outline" size={14} color={tokens.mutedForeground} />
+        <Text numberOfLines={1} style={{ flex: 1, color: tokens.foreground, fontSize: 14 }}>
+          {goal.condition}
+        </Text>
+        <Text style={{ color: tokens.mutedForeground, fontSize: 13 }}>{status}</Text>
+      </GlassSurface>
+    </View>
+  );
+  // The menu host drops its child's margin, so the gap above the bar sits on this wrapper.
+  return (
+    <View style={{ marginTop: 12 }}>
+      {entries.length ? (
+        <MenuView
+          actions={entries.map(({ id, title, destructive }) => ({
+            id,
+            title,
+            ...(destructive ? { attributes: { destructive: true } } : {}),
+          }))}
+          colorScheme={colorScheme}
+          onPressAction={({ nativeEvent }) => {
+            const entry = entries.find((candidate) => candidate.id === nativeEvent.event);
+            if (entry) change.run(entry.id);
+          }}
+        >
+          {row}
+        </MenuView>
+      ) : (
+        row
+      )}
+    </View>
+  );
+}

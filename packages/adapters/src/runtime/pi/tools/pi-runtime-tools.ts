@@ -863,6 +863,14 @@ export function toolCallBudgetExceededMessage(limit: number) {
   return `I stopped after reaching the limit of ${limit} tool calls in this turn. Send another message to continue.`;
 }
 
+const TOOL_CALL_LIMIT_STOP_PATTERN =
+  /I stopped after reaching the limit of \d+ tool calls in this turn\. Send another message to continue\.$/;
+
+/** Whether a reply ends with the tool-call limit's stop message. */
+export function isToolCallLimitStopText(text: string): boolean {
+  return TOOL_CALL_LIMIT_STOP_PATTERN.test(text.trimEnd());
+}
+
 /**
  * The ask card's detail is the one tool argument the product keeps outside the tool call
  * itself: on the card, in the turn checkpoint and in the recorded session. Redact and cap

@@ -1,0 +1,337 @@
+import type { AgentRunRequest, BackgroundJobAttempt } from "@rakazo/adapter-kit";
+import { goalAdvanceJobKey, RetryJobLaterError } from "@rakazo/adapter-kit";
+import type { GoalPauseReason } from "@rakazo/contracts";
+import { ACTIVE_RUN_STATUSES, BACKGROUND_HELPER_TRIGGER, displayName } from "@rakazo/core";
+import type { GoalRow, Prisma } from "@rakazo/db";
+import {
+  accountDeactivated,
+  endGoal,
+  goalSelect,
+  HOLDS_CHAT,
+  LeaseHeldError,
+  loadSpaceContentKeys,
+  pauseGoal,
+  runAsSystem,
+  runAsTenant,
+  spaceTakesWork,
+  storedMessageBlocks,
+  THREAD_LOCK_TRANSACTION_OPTIONS,
+  withLease,
+} from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
+import {
+  CheckCommandRetry,
+  CheckCommandUnavailable,
+  runCheckCommand,
+} from "../computers/computer-check-command.js";
+import { protectedComputerLifecycleRefusal } from "../providers/computer/desktop/desktop-command-guard.js";
+import { messageBlocksText } from "../runs/assembly/run-replies.prompt.js";
+import type { ExecutorDeps } from "../runs/executor/executor-deps.js";
+import { notifyRun } from "../runs/lifecycle/run-notifications.js";
+import { isLoopGuardStopText } from "../runs/turn/tool-loop.js";
+import { wakeRun } from "../runs/wakeups/wake-run.js";
+import { isToolCallLimitStopText } from "../runtime/pi/tools/pi-runtime-tools.js";
+import type { GoalCheckFailure } from "./goal.prompt.js";
+import { goalContinuationPrompt } from "./goal.prompt.js";
+import type { GoalVerdict } from "./goal-judge.js";
+import { GOAL_JUDGE_TIMEOUT_MS, judgeGoal } from "./goal-judge.js";
+
+/** Long enough for a test suite; the routine watch's 60 seconds is not. */
+export const GOAL_CHECK_TIMEOUT_MS = 10 * 60_000;
+/** Goal turns in a row that use no tools before the goal pauses: nothing is being done. */
+const IDLE_TURNS_BEFORE_PAUSE = 3;
+const BUSY_COMPUTER_RETRY_MS = 60_000;
+const LEASE_TTL_MS = 60_000;
+
+export type GoalDeps = ExecutorDeps & {
+  resolveModel: (scope: {
+    userId: string;
+    spaceId: string;
+    botId?: string;
+  }) => Promise<AgentRunRequest["model"]>;
+};
+
+export function goalRunNonce(goalId: string, turn: number): string {
+  return `goal:${goalId}:${turn}`;
+}
+
+/** A turn the harness started for a goal, rather than one a person sent. */
+export function isGoalRun(run: { clientNonce?: string | null }): boolean {
+  return run.clientNonce?.startsWith("goal:") === true;
+}
+
+/** When the backup job fires: after the in-process check has had its whole time budget. */
+export function goalAdvanceBackupAt(goal: { verifyCommand: string | null }, now = Date.now()) {
+  return new Date(
+    now + (goal.verifyCommand ? GOAL_CHECK_TIMEOUT_MS : 0) + GOAL_JUDGE_TIMEOUT_MS + 60_000,
+  );
+}
+
+/**
+ * Checks a chat's goal after one of its turns ended, and either ends the goal, pauses it, or
+ * starts the next turn. One process checks at a time: the check command must not run twice.
+ * `attempt` is the backup job's try; on its last one a check that still cannot run pauses the goal.
+ */
+export async function advanceGoal(
+  deps: GoalDeps,
+  goalId: string,
+  runId: string,
+  attempt?: BackgroundJobAttempt,
+): Promise<void> {
+  try {
+    await withLease(deps.prisma, `goal:${goalId}`, { ttlMs: LEASE_TTL_MS }, () =>
+      advance(deps, goalId, runId, attempt),
+    );
+  } catch (error) {
+    // Another process is checking this goal now; its outcome stands.
+    if (!(error instanceof LeaseHeldError)) throw error;
+  }
+}
+
+async function advance(
+  deps: GoalDeps,
+  goalId: string,
+  runId: string,
+  attempt: BackgroundJobAttempt | undefined,
+) {
+  const goal = await runAsSystem("read a goal to check it", () =>
+    deps.prisma.goal.findUnique({ where: { id: goalId }, select: goalSelect }),
+  );
+  if (goal?.status !== "active" || goal.evaluatedRunId === runId) {
+    await deps.jobs.cancel(goalAdvanceJobKey(goalId));
+    return;
+  }
+  await runAsTenant({ spaceId: goal.spaceId, userId: goal.userId }, async () => {
+    const outcome = await checkGoal(deps, goal, runId, attempt);
+    const next = await settleGoal(deps, goal, runId, outcome);
+    await deps.jobs.cancel(goalAdvanceJobKey(goalId));
+    for (const seq of next.seqs) await deps.events.notify(goal.threadId, seq);
+    if (next.runId) await wakeRun(deps.jobs, next.runId);
+    if (next.notice) await notifyGoal(deps, goal, runId, next.notice);
+  });
+}
+
+type GoalOutcome =
+  | { kind: "pause"; reason: GoalPauseReason; note?: string }
+  | { kind: "wait" }
+  | { kind: "verdict"; verdict: GoalVerdict; check?: GoalCheckFailure; usedTools: boolean };
+
+/** What the turn that just ended means for the goal, before anything is written. */
+async function checkGoal(
+  deps: GoalDeps,
+  goal: GoalRow,
+  runId: string,
+  attempt: BackgroundJobAttempt | undefined,
+): Promise<GoalOutcome> {
+  const run = await deps.prisma.run.findUnique({
+    where: { id: runId },
+    select: { status: true },
+  });
+  if (!run || run.status === "cancelled") return { kind: "wait" };
+  if (run.status === "failed") return { kind: "pause", reason: "run_failed" };
+  const reply = await deps.prisma.message.findFirst({
+    where: { runId, role: "bot" },
+    orderBy: { seq: "desc" },
+    select: { id: true, blocks: true },
+  });
+  const blocks = reply ? storedMessageBlocks(reply) : [];
+  const text = messageBlocksText(blocks).trim();
+  // The turn ended because the bot was stuck; another turn would start in the same place.
+  if (isLoopGuardStopText(text) || isToolCallLimitStopText(text))
+    return { kind: "pause", reason: "no_progress" };
+  // A helper still working reports back in a turn of its own, and the goal is checked then.
+  const helper = await deps.prisma.run.findFirst({
+    where: {
+      trigger: BACKGROUND_HELPER_TRIGGER,
+      status: { in: [...ACTIVE_RUN_STATUSES] },
+      sourceMessage: { threadId: goal.threadId },
+    },
+    select: { id: true },
+  });
+  if (helper) return { kind: "wait" };
+  const usedTools = blocks.some((block) => block.kind === "steps");
+  const lastTry = attempt !== undefined && attempt.number >= attempt.max;
+  let check: GoalCheckFailure | undefined;
+  if (goal.verifyCommand) {
+    try {
+      const result = await runCheckCommand(
+        { ...deps, commandRefusal: protectedComputerLifecycleRefusal },
+        goal,
+        goal.verifyCommand,
+        { timeoutMs: GOAL_CHECK_TIMEOUT_MS, operation: "goal_check" },
+      );
+      if (result.code !== 0)
+        check = { code: result.code, output: `${result.stdout}\n${result.stderr}`.trim() };
+    } catch (error) {
+      if (error instanceof CheckCommandUnavailable)
+        return { kind: "pause", reason: "check_unavailable", note: error.message };
+      // A busy computer is not a failed check: the backup job tries again shortly.
+      if (error instanceof CheckCommandRetry && !lastTry)
+        throw new RetryJobLaterError(BUSY_COMPUTER_RETRY_MS, { cause: error });
+      if (error instanceof CheckCommandRetry) return { kind: "pause", reason: "check_unavailable" };
+      throw error;
+    }
+  }
+  // A failed check command is the answer; the judge is not asked to disagree with it.
+  if (check)
+    return { kind: "verdict", verdict: { verdict: "not_met", reason: "" }, check, usedTools };
+  try {
+    const verdict = await judgeGoal(deps, goal, { checkPassed: Boolean(goal.verifyCommand) });
+    return { kind: "verdict", verdict, usedTools };
+  } catch (error) {
+    if (!lastTry) throw error;
+    getLogger().error("goal judge failed", error, { "goal.id": goal.id });
+    return { kind: "pause", reason: "check_unavailable" };
+  }
+}
+
+interface GoalSettlement {
+  seqs: number[];
+  /** The next goal turn to start. */
+  runId?: string;
+  /** How the goal ended or paused, for one notification in place of each turn's. */
+  notice?: "met" | "failed" | "paused";
+}
+
+/**
+ * Writes the outcome under the thread lock. The goal is read again first: a Stop, a clear, a new
+ * goal or a message the owner sent while the check ran wins, and nothing is started over it.
+ */
+async function settleGoal(
+  deps: GoalDeps,
+  checked: GoalRow,
+  runId: string,
+  outcome: GoalOutcome,
+): Promise<GoalSettlement> {
+  if (outcome.kind === "wait") return { seqs: [] };
+  if (await accountDeactivated(deps.prisma, checked.userId)) return { seqs: [] };
+  await loadSpaceContentKeys(deps.prisma, checked.spaceId);
+  return deps.prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+    await tx.$queryRaw`SELECT id FROM threads WHERE id = ${checked.threadId} FOR UPDATE`;
+    const goal = await tx.goal.findUnique({ where: { id: checked.id }, select: goalSelect });
+    if (goal?.status !== "active" || goal.evaluatedRunId === runId) return { seqs: [] };
+    await tx.goal.update({ where: { id: goal.id }, data: { evaluatedRunId: runId } });
+    const paused = async (reason: GoalPauseReason, note?: string): Promise<GoalSettlement> => {
+      const seq = await pauseGoal(tx, goal, reason, note);
+      return {
+        seqs: seq === null ? [] : [seq],
+        ...(reason === "stopped" ? {} : { notice: "paused" as const }),
+      };
+    };
+    if (outcome.kind === "pause") return paused(outcome.reason, outcome.note);
+    const { verdict, check } = outcome;
+    if (verdict.verdict === "met" || verdict.verdict === "impossible") {
+      const change: "met" | "failed" = verdict.verdict === "met" ? "met" : "failed";
+      const seq = await endGoal(tx, goal, change);
+      return { seqs: seq === null ? [] : [seq], notice: change };
+    }
+    if (verdict.verdict === "needs_user") return paused("waiting_on_you", verdict.reason);
+    const turn = goal.turns + 1;
+    if (turn > goal.maxTurns) return paused("turn_limit", verdict.reason);
+    const idleTurns = outcome.usedTools ? 0 : goal.idleTurns + 1;
+    if (idleTurns >= IDLE_TURNS_BEFORE_PAUSE) return paused("no_progress", verdict.reason);
+    await tx.goal.update({
+      where: { id: goal.id },
+      data: { turns: turn, idleTurns, lastReason: verdict.reason || null },
+    });
+    // A turn is already under way or waiting in this chat; the goal is checked when it ends.
+    const busy = await tx.run.findFirst({
+      where: {
+        threadId: goal.threadId,
+        botId: goal.botId,
+        status: { in: [...ACTIVE_RUN_STATUSES] },
+        ...HOLDS_CHAT,
+      },
+      select: { id: true },
+    });
+    if (busy) return { seqs: [] };
+    const bot = await tx.bot.findUnique({
+      where: { id: goal.botId },
+      select: { archivedAt: true },
+    });
+    if (!bot || bot.archivedAt || !(await spaceTakesWork(tx, goal.spaceId)))
+      return paused("stopped");
+    const nextRunId = await startGoalTurn(tx, goal, turn, {
+      note: verdict.reason,
+      ...(check ? { check } : {}),
+    });
+    // The message that set the goal is what its turns answer to; without it they have no owner.
+    if (!nextRunId) return paused("stopped");
+    return { seqs: [], runId: nextRunId };
+  }, THREAD_LOCK_TRANSACTION_OPTIONS);
+}
+
+/**
+ * Queues the goal's turn numbered `turn`: a follow-up to the message that set the goal, so it
+ * acts for the goal's owner and is reviewed against their own words. Null when that message is
+ * gone. The caller holds the thread lock and wakes the run after its commit.
+ */
+export async function startGoalTurn(
+  tx: Prisma.TransactionClient,
+  goal: GoalRow,
+  turn: number,
+  hint: { note?: string | null; check?: GoalCheckFailure } = {},
+): Promise<string | null> {
+  if (!goal.sourceMessageId) return null;
+  const task = await tx.task.create({
+    data: {
+      spaceId: goal.spaceId,
+      botId: goal.botId,
+      threadId: goal.threadId,
+      userId: goal.userId,
+      prompt: goalContinuationPrompt({
+        condition: goal.condition,
+        turn,
+        maxTurns: goal.maxTurns,
+        ...hint,
+      }),
+      status: "queued",
+    },
+  });
+  const run = await tx.run.create({
+    data: {
+      spaceId: goal.spaceId,
+      botId: goal.botId,
+      threadId: goal.threadId,
+      taskId: task.id,
+      userId: goal.userId,
+      status: "queued",
+      trigger: "follow_up",
+      sourceMessageId: goal.sourceMessageId,
+      clientNonce: goalRunNonce(goal.id, turn),
+    },
+    select: { id: true },
+  });
+  return run.id;
+}
+
+/** One notification when the goal ends or pauses, in place of one per turn. */
+async function notifyGoal(
+  deps: GoalDeps,
+  goal: GoalRow,
+  runId: string,
+  notice: NonNullable<GoalSettlement["notice"]>,
+) {
+  const bot = await deps.prisma.bot.findUnique({
+    where: { id: goal.botId },
+    select: { name: true },
+  });
+  const name = displayName(bot?.name ?? "", "Bot");
+  await notifyRun(
+    deps,
+    { ...goal, trigger: "follow_up" },
+    {
+      kind: notice === "met" ? "completion" : "help",
+      title:
+        notice === "met"
+          ? `${name} met the goal`
+          : notice === "failed"
+            ? `${name} could not meet the goal`
+            : `${name} paused the goal`,
+      body: goal.condition.slice(0, 200),
+      botId: goal.botId,
+      threadId: goal.threadId,
+      runId,
+    },
+  );
+}

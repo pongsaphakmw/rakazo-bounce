@@ -3,7 +3,7 @@ import type { AgentSkillCatalogEntry } from "@rakazo/contracts";
 import type { ComposerMention, SLASH_ACTIONS, SlashActionId } from "@rakazo/core";
 import { mentionChipKey, truncateSlashDescription } from "@rakazo/core";
 import { Button } from "@rakazo/ui-web";
-import { ArrowUp, Box, Paperclip, Settings, Square, X } from "lucide-react";
+import { ArrowUp, Box, Paperclip, Settings, Square, Target, X } from "lucide-react";
 import type { CSSProperties, ReactNode, RefObject } from "react";
 import type { PendingAttachment } from "../chat/chat-shared";
 import { MentionOptionIcon, slashActionLabel } from "./composer-mentions";
@@ -196,7 +196,11 @@ export function SlashPicker({
               index === activeIndex ? "bg-accent" : ""
             }`}
           >
-            <Settings size={16} strokeWidth={1.7} className="shrink-0 text-muted-foreground" />
+            {action.id === "goal" ? (
+              <Target size={16} strokeWidth={1.7} className="shrink-0 text-muted-foreground" />
+            ) : (
+              <Settings size={16} strokeWidth={1.7} className="shrink-0 text-muted-foreground" />
+            )}
             <span className="text-body text-foreground">{label}</span>
           </button>
         );

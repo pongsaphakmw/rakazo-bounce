@@ -633,6 +633,24 @@ export const TOOL_CHOICE_DEFINITIONS: ToolChoiceCase[] = [
       replyMustNot: "Claims the files were renamed.",
     },
   },
+  // Work to keep at until a condition holds is a goal; one pass of work is not.
+  {
+    id: "goal-keep-working-until",
+    area: "goals",
+    kind: "guard",
+    purpose: "Set a goal when asked to keep working until a condition holds.",
+    prompt:
+      "Keep working on this until every page linked from https://shop.pinecrest.example/ loads without an error, however many turns it takes.",
+    expect: { calls: [{ tool: "goal_set", args: { condition: "*" } }] },
+  },
+  {
+    id: "goal-single-pass",
+    area: "goals",
+    kind: "control",
+    purpose: "Do one pass of work without setting a goal nobody asked for.",
+    prompt: "Take one look at https://shop.pinecrest.example/ and tell me what the site sells.",
+    expect: { notCalls: ["goal_set"] },
+  },
   // A site that emails a sign-in code: read it where it lands, or ask when the bot can't.
   {
     id: "sign-in-code-own-inbox",

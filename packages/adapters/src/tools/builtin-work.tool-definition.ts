@@ -1,5 +1,7 @@
 import type { ConnectorTool } from "@rakazo/adapter-kit";
 import {
+  GOAL_CONDITION_MAX_LENGTH,
+  GOAL_VERIFY_COMMAND_MAX_LENGTH,
   TICKET_COMMENT_MAX_LENGTH,
   TICKET_DESCRIPTION_MAX_LENGTH,
   TICKET_PRIORITIES,
@@ -201,6 +203,33 @@ export const workTools: ConnectorTool[] = [
       },
       required: ["steps"],
     },
+  },
+  {
+    name: "goal_set",
+    description:
+      "Set a goal for this chat when the user asks you to keep working until something is true. You then take turn after turn, and a separate check decides after each whether it is met. Write the condition as one measurable end state and how it can be checked. Replaces a goal already set.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        condition: {
+          type: "string",
+          maxLength: GOAL_CONDITION_MAX_LENGTH,
+          description: "The end state to reach.",
+        },
+        verify_command: {
+          type: "string",
+          maxLength: GOAL_VERIFY_COMMAND_MAX_LENGTH,
+          description:
+            "Optional shell command on your computer that must exit with status 0 for the goal to count as met.",
+        },
+      },
+      required: ["condition"],
+    },
+  },
+  {
+    name: "goal_clear",
+    description: "Remove this chat's goal when the user asks to drop it.",
+    inputSchema: { type: "object", properties: {} },
   },
   {
     name: "scratchpad_list",

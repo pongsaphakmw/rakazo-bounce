@@ -122,7 +122,8 @@ export function useThreadSend({
     replyPage.current = null;
   }, []);
 
-  function runSlashAction(action: SlashActionId) {
+  /** The slash actions that open a screen; the composer types a goal itself. */
+  function runSlashAction(action: Exclude<SlashActionId, "goal">) {
     if (action === "chat-settings") {
       const settings = chatSettingsRoute({ groupId, botId });
       if (settings) router.push(settings);

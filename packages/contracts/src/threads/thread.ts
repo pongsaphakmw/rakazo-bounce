@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { ComputerStatusSchema } from "../computers/computer.js";
+import { ThreadGoalSchema } from "../goals/goals.js";
 import { Id } from "../ids.js";
 import { RunSchema } from "../runs/runs.js";
 import { GroupMemberSchema } from "../spaces/groups.js";
@@ -62,5 +63,7 @@ export const ThreadSnapshotSchema = z.object({
   run: RunSchema.nullable(),
   activeRuns: z.array(RunSchema).optional(),
   computer: ComputerStatusSchema.optional(),
+  /** The goal set in this chat, while one is. */
+  goal: ThreadGoalSchema.nullable().optional(),
 });
 export type ThreadSnapshot = z.infer<typeof ThreadSnapshotSchema>;

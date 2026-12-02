@@ -288,10 +288,15 @@ export function needsThreadSnapshotAfterEvent(event: {
   type: string;
   payload?: Record<string, unknown>;
 }): boolean {
+  const blocks = event.payload?.blocks;
   return (
     isRunTerminalEvent(event) ||
     event.type === "run.waiting_input" ||
-    (event.type === "thread.meta" && event.payload?.retryQueued === true)
+    (event.type === "thread.meta" && event.payload?.retryQueued === true) ||
+    // A goal changing adds its chat row and no run event, and the snapshot carries the goal.
+    (event.type === "thread.message.created" &&
+      Array.isArray(blocks) &&
+      blocks.some((block: { kind?: unknown } | null) => block?.kind === "goal_event"))
   );
 }
 
