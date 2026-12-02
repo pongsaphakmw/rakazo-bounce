@@ -10,6 +10,11 @@ import {
   SCRATCHPAD_NOTES_MAX_LENGTH,
   SCRATCHPAD_TITLE_MAX_LENGTH,
 } from "../tasks/scratchpad-tools.js";
+import {
+  WORK_PLAN_MAX_STEPS,
+  WORK_PLAN_STEP_MAX_LENGTH,
+  WORK_PLAN_TOOL,
+} from "../tasks/work-plan.js";
 import { SCHEDULE_TIMING_FIELDS } from "./schedule-tools.js";
 
 const scheduleCreateProperties = {
@@ -168,6 +173,34 @@ export const workTools: ConnectorTool[] = [
       "Read-only inventory and source of truth for this bot's real open tasks, saved routines, taught skills, reusable skills, and currently exposed tools. Call it before claiming a task or skill exists. Use the returned ids and exact names; do not infer capabilities from memory or conversation text.",
     inputSchema: { type: "object", properties: {} },
     readOnly: true,
+  },
+  {
+    name: WORK_PLAN_TOOL,
+    description:
+      "Keep a checklist for the current request when it has three or more steps. Send the whole list each time: add steps as you find them and mark each one done when finished. The list lasts only for this request; use scratchpad_add for work that should outlive it.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        steps: {
+          type: "array",
+          minItems: 1,
+          maxItems: WORK_PLAN_MAX_STEPS,
+          items: {
+            type: "object",
+            properties: {
+              text: {
+                type: "string",
+                maxLength: WORK_PLAN_STEP_MAX_LENGTH,
+                description: "One short step.",
+              },
+              done: { type: "boolean" },
+            },
+            required: ["text", "done"],
+          },
+        },
+      },
+      required: ["steps"],
+    },
   },
   {
     name: "scratchpad_list",

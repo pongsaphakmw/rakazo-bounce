@@ -37,6 +37,7 @@ import { withCloudflareAuth } from "../../models/endpoints/cloudflare-ai-gateway
 import {
   CUT_REPLY_CONTINUATION_PROMPT,
   cutReplyAtLimitPrompt,
+  openWorkContinuationPrompt,
   SILENT_ALLOWED_TOOL_CONTINUATION_PROMPT,
   SILENT_TOOL_CONTINUATION_PROMPT,
 } from "../../runs/assembly/continuation.prompt.js";
@@ -52,6 +53,7 @@ import {
   unresolvedTurnCheckpointCalls,
   withoutSavedMeetingResult,
 } from "../../runs/turn/turn-checkpoint.js";
+import { openWorkPlanSteps } from "../../tasks/work-plan.js";
 import { neutralizeSpeakerLabels } from "../context/history-speakers.js";
 import type { RuntimeContextDecision } from "../context/runtime-context.js";
 import { createRuntimeContextPolicy } from "../context/runtime-context.js";
@@ -134,6 +136,9 @@ const running = new Map<string, { controller: AbortController; work: Promise<voi
 // instead of taking another assistant turn. A bounded internal follow-up keeps
 // that provider quirk from making a long task look complete after one step.
 const MAX_SILENT_TOOL_CONTINUATIONS = 3;
+// A plan the model keeps leaving unfinished is not finished by asking a third time, and a
+// reminder it answered without doing any work is not repeated: it has said why it stopped.
+const MAX_OPEN_WORK_CONTINUATIONS = 2;
 
 // Shown as a failed-run error, not an assistant message. Asking the user to
 // continue stores that sentence as the reply, and the next "continue" runs
@@ -849,6 +854,8 @@ export class PiAgentRuntime implements AgentRuntime {
         let toolActivityShowing = false;
         const runningToolSteps = new Map<string, string>();
         let silentToolContinuations = 0;
+        let openWorkContinuations = 0;
+        let toolCallsAtOpenWorkReminder = -1;
         // A reply cut off by a dropped connection continues in the same bubble: no turn break,
         // and a continuation that starts by repeating the end of the cut text loses that repeat.
         let joinCutReply: { tail: string; held: string; requested: boolean } | undefined;
@@ -996,6 +1003,28 @@ export class PiAgentRuntime implements AgentRuntime {
                   timestamp: Date.now(),
                 });
               }
+            }
+            // The model called its answer final while its own checklist still lists open steps.
+            const openSteps =
+              !hasToolCalls &&
+              !hasToolResults &&
+              !toolWorkPendingFinal &&
+              !host.pausePending &&
+              !joinCutReply &&
+              event.message.role === "assistant" &&
+              event.message.stopReason === "stop" &&
+              openWorkContinuations < MAX_OPEN_WORK_CONTINUATIONS &&
+              toolCalls > toolCallsAtOpenWorkReminder
+                ? openWorkPlanSteps(agent.state.messages)
+                : [];
+            if (openSteps.length > 0) {
+              openWorkContinuations += 1;
+              toolCallsAtOpenWorkReminder = toolCalls;
+              agent.followUp({
+                role: "user",
+                content: openWorkContinuationPrompt(openSteps),
+                timestamp: Date.now(),
+              });
             }
           }
           if (event.type === "message_end" && event.message.role === "assistant") {

@@ -38,6 +38,7 @@ import { cloudAgentTool, connectorTool, integrationTools } from "./run-tools-int
 import { memoryTools } from "./run-tools-memory.js";
 import { messagingTools } from "./run-tools-messaging.js";
 import { pageTools } from "./run-tools-pages.js";
+import { planTools } from "./run-tools-plan.js";
 import { preferenceTools } from "./run-tools-preferences.js";
 import { purchaseTools } from "./run-tools-purchases.js";
 import { secretTools } from "./run-tools-secrets.js";
@@ -78,6 +79,7 @@ const TOOL_HANDLERS = new Map<string, ToolHandler>([
   ],
   ...Object.entries(integrationTools),
   ...Object.entries(taskTools),
+  ...Object.entries(planTools),
   ...Object.entries(messagingTools),
   ...Object.entries(secretTools),
   ...Object.entries(fleetTools),

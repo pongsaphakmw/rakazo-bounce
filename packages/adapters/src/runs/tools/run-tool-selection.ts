@@ -62,6 +62,8 @@ export const READ_ONLY_AGENT_TOOLS = new Set([
   "list_secrets",
   "cloud_agent_status",
   "purchase_status",
+  // Changes nothing outside the turn: the checklist is the call itself.
+  "work_plan",
 ]);
 
 /**

@@ -31,6 +31,7 @@ import {
   loginFieldLabelsArgument,
   oneTimeCodeArgument,
 } from "../../../secrets/bot-secrets.js";
+import { saveWorkPlan, WORK_PLAN_TOOL } from "../../../tasks/work-plan.js";
 import { FIND_TOOL, USE_TOOL } from "../../../tools/builtin.tool-definition.js";
 import {
   findTools,
@@ -266,6 +267,10 @@ export function describeToolActivity(
   if (toolName === "attach_file") return `Attaching ${detail(record.path)}`;
   if (toolName === "open_path") return `Opening ${detail(record.path)}`;
   if (toolName === "render_plot") return "Rendering a chart";
+  if (toolName === WORK_PLAN_TOOL) {
+    const plan = saveWorkPlan(record);
+    return "error" in plan ? "Planning" : `Plan: ${plan.done} of ${plan.total} done`;
+  }
   if (toolName === "save_page") {
     return record.help === true ? "Reading the page kit reference" : "Writing the page code";
   }

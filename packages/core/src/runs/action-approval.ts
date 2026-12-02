@@ -37,6 +37,7 @@ const APPROVAL_EXEMPT_TOOLS = new Set([
   "schedule_cancel",
   "list_fleet",
   "organize_bot",
+  "work_plan",
   // The wallet owner approves every purchase in the wallet itself; a card here would ask twice.
   "request_purchase",
 ]);
@@ -72,6 +73,7 @@ const OUTSIDE_RUN_SAFE_BUILTIN_TOOLS = new Set([
   "task_catalog",
   "web_fetch",
   "web_search",
+  "work_plan",
 ]);
 
 const APPROVAL_REQUIRED_BUILTIN_TOOLS = new Set([
@@ -333,6 +335,7 @@ const OWN_STATE_RESULT_TOOLS = new Set([
   "task_catalog",
   "update_preferences",
   "web_search_settings",
+  "work_plan",
   "write_file",
 ]);
 
