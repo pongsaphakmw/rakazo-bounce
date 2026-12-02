@@ -78,11 +78,13 @@ function spaFallback(dist: string): Middleware {
       return next();
     }
     const pathname = req.url?.split("?", 1)[0] ?? "/";
+    const trimmed =
+      pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
     const candidates = pathname.endsWith(".html")
       ? [pathname]
       : pathname.endsWith("/")
-        ? [`${pathname}index.html`]
-        : [`${pathname}.html`];
+        ? [`${pathname}index.html`, `${trimmed}.html`]
+        : [`${pathname}.html`, `${pathname}/index.html`];
     req.url = candidates.find((candidate) => distFile(dist, candidate)) ?? "/index.html";
     next();
   };

@@ -305,6 +305,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       onSubmit={submit}
       title={title}
       surface={presented}
+      showLegalNotice={mode !== "forgot" && !sent}
       leading={
         presented && emailStep ? (
           <Button
@@ -694,12 +695,14 @@ export function PasswordResetPage() {
 export function AuthFrame({
   title,
   surface = false,
+  showLegalNotice = false,
   leading,
   onSubmit,
   children,
 }: {
   title: React.ReactNode;
   surface?: boolean;
+  showLegalNotice?: boolean;
   leading?: React.ReactNode;
   onSubmit: (event: React.FormEvent) => void;
   children: React.ReactNode;
@@ -743,22 +746,57 @@ export function AuthFrame({
           {children}
         </form>
       </div>
-      {server ? (
-        <div className="flex justify-center pb-6">
+      <div className="flex flex-col items-center gap-2 pb-6 text-body-sm text-muted-foreground">
+        {server ? (
           <Button type="button" variant="text" size="sm" onClick={() => void server.change()}>
             <Trans>Change server</Trans>
           </Button>
-        </div>
-      ) : (
-        <nav className="flex justify-center gap-4 pb-6 text-body-sm text-muted-foreground">
-          <a href="/privacy" className="hover:text-foreground">
-            <Trans>Privacy</Trans>
-          </a>
-          <a href="/terms" className="hover:text-foreground">
-            <Trans>Terms</Trans>
-          </a>
-        </nav>
-      )}
+        ) : null}
+        {showLegalNotice ? (
+          <p className="px-6 text-center">
+            <Trans>
+              By continuing, you agree to our{" "}
+              <a
+                href="/terms"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2 hover:text-foreground"
+              >
+                Terms
+              </a>{" "}
+              and{" "}
+              <a
+                href="/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2 hover:text-foreground"
+              >
+                Privacy Policy
+              </a>
+              .
+            </Trans>
+          </p>
+        ) : (
+          <nav className="flex justify-center gap-4">
+            <a
+              href="/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-foreground"
+            >
+              <Trans>Privacy</Trans>
+            </a>
+            <a
+              href="/terms"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-foreground"
+            >
+              <Trans>Terms</Trans>
+            </a>
+          </nav>
+        )}
+      </div>
     </div>
   );
 }

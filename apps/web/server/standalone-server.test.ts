@@ -43,6 +43,8 @@ async function start(handler?: http.RequestListener) {
   cleanup.push(() => rm(root, { recursive: true, force: true }));
   await mkdir(path.join(root, "dist", "assets"), { recursive: true });
   await writeFile(path.join(root, "dist", "index.html"), "<!doctype html><title>app</title>");
+  await writeFile(path.join(root, "dist", "privacy.html"), "<!doctype html><title>privacy</title>");
+  await writeFile(path.join(root, "dist", "terms.html"), "<!doctype html><title>terms</title>");
   await writeFile(path.join(root, "dist", "assets", "app-1.js"), "export {};");
   await writeFile(path.join(root, "dist", "build-id"), "test\n");
   const web = createWebServer(root, {
@@ -108,6 +110,17 @@ describe("standalone web server", () => {
     expect((await get(port, "/assets/gone.js")).status).toBe(404);
     expect((await get(port, "/p/shared")).headers["x-robots-tag"]).toBe("noindex, nofollow");
     expect((await get(port, "/", { host: "evil.example" })).status).toBe(403);
+
+    for (const [pathname, title] of [
+      ["/privacy", "<title>privacy</title>"],
+      ["/privacy/", "<title>privacy</title>"],
+      ["/terms", "<title>terms</title>"],
+      ["/terms/", "<title>terms</title>"],
+    ] as const) {
+      const legal = await get(port, pathname, { accept: "text/html" });
+      expect(legal.status).toBe(200);
+      expect(legal.body).toContain(title);
+    }
   });
 
   it("forwards API requests with the hop it saw", async () => {

@@ -115,6 +115,9 @@ export function attachDesktopStackProbe(
 }
 
 export function sharedPageHeaders(req: IncomingMessage, res: ServerResponse, next: () => void) {
+  if (req.url) {
+    req.url = req.url.replace(/^\/(privacy|terms)\/(?=\?|$)/, "/$1");
+  }
   if (req.url?.startsWith("/p/") || /^\/review(?:[/?]|$)/.test(req.url ?? "")) {
     res.setHeader("x-robots-tag", "noindex, nofollow");
     res.setHeader("referrer-policy", "no-referrer");

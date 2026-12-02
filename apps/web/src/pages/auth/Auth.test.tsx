@@ -285,6 +285,8 @@ it("lets the desktop app change its server from sign in", async () => {
   )!;
   await act(async () => button.click());
   expect(change).toHaveBeenCalledOnce();
+  expect(host.querySelector('a[href="/privacy"]')).not.toBeNull();
+  expect(host.querySelector('a[href="/terms"]')).not.toBeNull();
 });
 
 it("offers no server change in a browser", async () => {
