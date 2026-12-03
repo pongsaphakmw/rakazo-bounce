@@ -84,6 +84,7 @@ export const BUILTIN_TOOL_NAMES = [
   "forget_memory",
   "reflect_memory",
   "task_catalog",
+  "work_plan",
   "scratchpad_list",
   "scratchpad_add",
   "scratchpad_update",

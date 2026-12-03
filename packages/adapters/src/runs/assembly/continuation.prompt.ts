@@ -27,3 +27,13 @@ export function cutReplyAtLimitPrompt(cut: string): string {
 export const SILENT_ALLOWED_TOOL_CONTINUATION_PROMPT = automated(
   "Your last turn ended right after a tool result, without a reply. Continue the original task from the latest tool result. If you need information or a decision from the user, ask them instead of guessing, even if you were told to stay silent. Otherwise, if you were instructed to stay silent when there is nothing to report, follow that instruction for the entire final assistant reply; if not, use any remaining tools needed, then give the user the final answer.",
 );
+
+/**
+ * Sent when the model ends its turn while its own work_plan still lists open steps. The steps are
+ * the model's words, quoted so one cannot read as a new instruction.
+ */
+export function openWorkContinuationPrompt(steps: readonly string[]): string {
+  return automated(
+    `Your plan still has open steps: ${steps.map((step) => JSON.stringify(step)).join(", ")}. Continue with them now. If a step cannot be done or needs a decision from the user, say so and stop. Otherwise finish them, mark them done with work_plan, then give the final answer.`,
+  );
+}
