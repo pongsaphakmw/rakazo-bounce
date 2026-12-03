@@ -40,6 +40,7 @@ export * from "./computers/computer.js";
 export * from "./computers/computer-command.js";
 export * from "./computers/terminal.js";
 export * from "./experiments.js";
+export * from "./goals/goals.js";
 export * from "./ids.js";
 export * from "./integrations/agent-import.js";
 export * from "./integrations/agent-import-setup.js";

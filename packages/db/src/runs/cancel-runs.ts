@@ -46,6 +46,21 @@ export async function cancelRunsInTransaction<
   return cancelled;
 }
 
+/**
+ * A wait that expires never reaches its chat's goal check, so the goal pauses with it instead of
+ * staying active with nothing running. Its owner resumes it.
+ */
+export async function pauseGoalsOfCancelledRuns(
+  tx: Pick<Prisma.TransactionClient, "goal">,
+  runIds: readonly string[],
+): Promise<void> {
+  if (runIds.length === 0) return;
+  await tx.goal.updateMany({
+    where: { status: "active", thread: { runs: { some: { id: { in: [...runIds] } } } } },
+    data: { status: "paused", pauseReason: "stopped" },
+  });
+}
+
 /** Work in a conversation, including delegates whose execution history lives elsewhere. */
 export function conversationRunsWhere(threadId: string): Prisma.RunWhereInput {
   return {

@@ -25,6 +25,7 @@ import { openMobileArtifact } from "../../lib/artifacts/artifact-open";
 import { allowsSpace } from "../../lib/cards/ask-action-label";
 import { plainAskTitle } from "../../lib/cards/ask-title";
 import { attachmentGroups } from "../../lib/messages/attachment-groups";
+import type { GoalEventBlock } from "../../lib/messages/goal-event-label";
 import { isInlineImageBlock } from "../../lib/messages/inline-image";
 import {
   mentionedBots,
@@ -63,6 +64,7 @@ import { MessageMentions } from "../messages/bot-mention";
 import { MessageCaption } from "../messages/message-caption";
 import { NativeSymbol } from "../native/native-symbol";
 import { AskBlock } from "./ask-block";
+import { GoalEventRows } from "./goal-event-row";
 import { McpAppCard } from "./mcp-app-card";
 import type { MessageRowActions } from "./message-row";
 import { PeerReceiptLine } from "./peer-receipt-line";
@@ -418,6 +420,12 @@ const MessageBubbleContent = memo(function MessageBubbleContent({
     return (
       <RoutineEventRows blocks={routineEvents} botId={message.botId} actionProps={actionProps} />
     );
+  }
+  const goalEvents = message.blocks.filter(
+    (block): block is GoalEventBlock => block.kind === "goal_event",
+  );
+  if (goalEvents.length > 0 && goalEvents.length === message.blocks.length) {
+    return <GoalEventRows blocks={goalEvents} actionProps={actionProps} />;
   }
   const inlineCardCount = appConnectBlocks.length + mcpApprovalBlocks.length;
   if (inlineCardCount > 0 && inlineCardCount === message.blocks.length) {

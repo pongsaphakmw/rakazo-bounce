@@ -18,6 +18,7 @@ import {
   PINNED_COMPUTER_MODEL_LOST_RUN_ERROR,
 } from "../../computers/computer-model-settings.js";
 import { formatAgentEnvironmentInstruction } from "../../computers/sandbox/agent-environment.prompt.js";
+import { isGoalRun } from "../../goals/goal-advance.js";
 import {
   connectedContext,
   loadLivePlugins,
@@ -298,8 +299,9 @@ export async function loadRunRecords(
     nonOwnerChat: nonOwnerChatRun,
   });
   const ticketBoardEnabled = hasLab(resolveLabs(ownerLabs, deps.deploymentLabs), "board");
+  // A goal turn's source is the message that set the goal, with its earlier turns after it.
   const historySearchBeforeSeq =
-    contextStrategy !== "current" && conversationRun.sourceMessageId
+    contextStrategy !== "current" && conversationRun.sourceMessageId && !isGoalRun(conversationRun)
       ? (messages.find((message) => message.id === conversationRun.sourceMessageId)?.seq ??
         (
           await deps.prisma.message.findUnique({

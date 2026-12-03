@@ -707,6 +707,7 @@ model Space {
   runs                        Run[]
   routines                    Routine[]
   scratchpadItems             ScratchpadItem[]
+  goals                       Goal[]
   botEmailMessages            BotEmailMessage[]
   taughtSkills                TaughtSkill[]
   agentSkills                 AgentSkill[]
@@ -1087,6 +1088,7 @@ model Bot {
   replyMode              String  @default("chat")
   routines          Routine[]
   scratchpadItems   ScratchpadItem[]
+  goals             Goal[]
   taughtSkills      TaughtSkill[]
   memoryDocuments   MemoryDocument[]
   agentHome         AgentHome?
@@ -1213,6 +1215,7 @@ model Thread {
   tasks                       Task[]
   runs                        Run[]
   routines                    Routine[]
+  goal                        Goal?
 
   @@index([spaceId])
   @@index([spaceId, userId])
@@ -1264,6 +1267,7 @@ model Message {
   /// the blocks. Only the bot's runs read it: message reads leave it out unless they select it.
   toolHistory      String?
   sourceRuns            Run[]             @relation("RunSourceMessage")
+  goals                 Goal[]            @relation("GoalSourceMessage")
   externalTranscriptFor  ExternalMessage?
   steeringMessages SteeringMessage[]
   createdAt        DateTime  @default(now())
@@ -1730,6 +1734,45 @@ model ScratchpadItem {
   @@index([spaceId, botId, updatedAt])
   @@index([botId, status, updatedAt, id])
   @@map("scratchpad_items")
+}
+
+/// The goal set in a bot's chat: the bot takes turn after turn until a check finds it met.
+/// A goal that is met, impossible or cleared is deleted, so a row is always one still set.
+model Goal {
+  id              String   @id @default(cuid())
+  spaceId         String
+  space           Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  botId           String
+  bot             Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  threadId        String   @unique
+  thread          Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  /// Who set it. Its turns act with this person's accounts, and only they resume or clear it.
+  userId          String
+  /// The message that set it, which its turns answer to.
+  sourceMessageId String?
+  sourceMessage   Message? @relation("GoalSourceMessage", fields: [sourceMessageId], references: [id], onDelete: SetNull)
+  condition       String   @db.Text
+  /// A shell command on the bot's computer whose exit status must be zero too.
+  verifyCommand   String?  @db.Text
+  /// "user" or "bot".
+  setBy           String
+  /// "active" or "paused".
+  status          String   @default("active")
+  pauseReason     String?
+  turns           Int      @default(0)
+  maxTurns        Int      @default(50)
+  /// Goal turns in a row that used no tools.
+  idleTurns       Int      @default(0)
+  /// What the last check said is missing.
+  lastReason      String?  @db.Text
+  /// The run the last check judged, so one run is never judged twice.
+  evaluatedRunId  String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([spaceId, userId])
+  @@index([sourceMessageId])
+  @@map("goals")
 }
 
 model TaughtSkill {

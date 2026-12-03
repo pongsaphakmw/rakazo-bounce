@@ -33,6 +33,7 @@ import { useUiLocale } from "../../lib/i18n/i18n";
 import { readableGutters } from "../../lib/layout/adaptive-layout";
 import { useContentBottomInset } from "../../lib/layout/content-bottom-inset";
 import { useSplitView } from "../../lib/layout/split-view";
+import { THREAD_COLUMN_GUTTER } from "../../lib/messages/message-presentation";
 import { useThemedStyles } from "../../lib/native/native";
 import { NewestPageCards } from "../../lib/pages/page-card";
 import { useChatOnScreen } from "../../lib/pages/page-card-detail";
@@ -82,6 +83,7 @@ import { RunErrorSheet } from "../cards/run-error-sheet";
 import { ThreadComposer } from "../composer/thread-composer";
 import { SelectTextSheet } from "../messages/select-text-sheet";
 import { FailedSendBubble } from "./failed-send-bubble";
+import { GoalBar } from "./goal-bar";
 import { createThreadHeaderStyles } from "./header/thread-header-styles";
 import { QuoteSheet } from "./quote-sheet";
 import { SelectionBar } from "./selection-bar";
@@ -657,6 +659,15 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
             columnPadding={columnPadding}
             notice={<ThreadFetchErrorNotice error={error} showingSaved={showingSaved} />}
             onHeight={setDockHeight}
+            goalBar={
+              snap?.goal && botId && !inGroup && snap.botId === botId ? (
+                <GoalBar
+                  botId={botId}
+                  goal={snap.goal}
+                  width={columnWidth - THREAD_COLUMN_GUTTER * 2}
+                />
+              ) : undefined
+            }
             replyTarget={replyTarget}
             replyAuthor={
               replyTarget?.role === "user"

@@ -272,6 +272,8 @@ export async function failRun(
     runSendsFinishNotification(run.trigger) &&
     !isStrategicInitiativeRun(run) &&
     !failed.continuationRunId &&
+    // The goal check pauses the goal for this failure and says so once.
+    !failed.goalId &&
     !retrying
   ) {
     await notifyRun(deps, run, {

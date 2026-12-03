@@ -169,6 +169,8 @@ export interface ClearThreadResult {
 
 export interface FinalizeRunResult {
   continuationRunId: string | null;
+  /** The chat's goal this run's end must be checked against, when `onFinalized` named one. */
+  goalId?: string;
 }
 
 interface FinalizeRunBase {
@@ -180,6 +182,14 @@ interface FinalizeRunBase {
   attemptId: string;
   leaseOwner: string;
   leaseFence: number;
+  /**
+   * Runs last in the finalize transaction, so work recorded for the run's end (the backup job of
+   * a goal check) exists only if the run ended. Returns the goal to check, if any.
+   */
+  onFinalized?: (
+    tx: Prisma.TransactionClient,
+    state: { continuationRunId: string | null },
+  ) => Promise<string | null>;
 }
 
 export type FinalizeRunInput = FinalizeRunBase &
@@ -323,6 +333,8 @@ export async function clearThread(
       select: { nextMessageSeq: true, historyCompactionGeneration: true, userId: true },
     });
     await clearThreadReads(tx, input.threadId);
+    // A cleared chat starts over, so the goal set in it goes with its messages.
+    await tx.goal.deleteMany({ where: { threadId: input.threadId } });
     const activeRuns = await tx.run.findMany({
       where: {
         spaceId: input.spaceId,
@@ -791,7 +803,10 @@ export async function finalizeRun(
     "bot.id": input.botId,
   });
   void captureRunAnalytics(prisma, analytics, input.runId, `run.${input.outcome}`);
-  return { continuationRunId: committed.continuationRunId };
+  return {
+    continuationRunId: committed.continuationRunId,
+    ...(committed.goalId ? { goalId: committed.goalId } : {}),
+  };
 }
 
 /** Stamps one turn-level wall-clock duration on the final tool block. */
@@ -823,6 +838,7 @@ async function finalizeRunOnce(
   threadId: string;
   seq: number;
   continuationRunId: string | null;
+  goalId: string | null;
   firstResponse: boolean;
 } | null> {
   await loadSpaceContentKeys(prisma, input.spaceId);
@@ -957,7 +973,14 @@ async function finalizeRunOnce(
     }
     const continuationRunId = await createPendingSteeringRun(tx, input);
     await tx.bot.update({ where: { id: input.botId }, data: { updatedAt: now } });
-    return { threadId: lastEvent.threadId, seq: lastEvent.seq, continuationRunId, firstResponse };
+    const goalId = (await input.onFinalized?.(tx, { continuationRunId })) ?? null;
+    return {
+      threadId: lastEvent.threadId,
+      seq: lastEvent.seq,
+      continuationRunId,
+      goalId,
+      firstResponse,
+    };
   }, FINALIZE_TRANSACTION_OPTIONS);
 }
 

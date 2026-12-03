@@ -1463,6 +1463,25 @@ describe("thread composer isolation", () => {
     expect(props.startVoiceCall).toHaveBeenCalledOnce();
   });
 
+  it("puts /goal in place of the slash query and leaves the caret for the condition", () => {
+    type("/go");
+    press("Goal");
+    expect(props.onSlashAction).not.toHaveBeenCalled();
+    expect(field().value).toBe("/goal ");
+    expect(JSON.parse(field().dataset.selection!)).toEqual({ start: 6, end: 6 });
+    expect(container.querySelector('[data-testid="slash-picker"]')).toBeNull();
+    // The caret event that follows the pick must not open the menu on it again.
+    select(6);
+    expect(container.querySelector('[data-testid="slash-picker"]')).toBeNull();
+  });
+
+  it("offers the goal only in a bot's own chat", () => {
+    render({ botId: undefined });
+    type("/");
+    expect(container.querySelector('button[aria-label="Chat Settings"]')).not.toBeNull();
+    expect(container.querySelector('button[aria-label="Goal"]')).toBeNull();
+  });
+
   it("adds dictated words after the draft, and drops them once the draft is edited", () => {
     type("Remind me");
     press("Dictate");

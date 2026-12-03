@@ -112,6 +112,13 @@ export const ENCRYPTED_MODELS: Record<string, ModelSpec> = {
     space: { column: "spaceId" },
     ownerRelation: "thread",
   },
+  /** A goal is the person's own words, and the check's note is drawn from the chat. */
+  Goal: {
+    table: "goals",
+    fields: { condition: {}, verifyCommand: {}, lastReason: {} },
+    space: { column: "spaceId" },
+    ownerRelation: "thread",
+  },
   PageReaderState: {
     table: "page_reader_states",
     fields: { values: { plainKeys: NO_PLAINTEXT_KEYS } },

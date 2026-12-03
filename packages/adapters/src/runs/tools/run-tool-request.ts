@@ -720,6 +720,7 @@ export async function prepareToolRequest(
     name === "update_bot" ||
     name === "schedule_create" ||
     name === "schedule_update" ||
+    name === "goal_set" ||
     isFleetApprovalTool(name)
   )
     request.effectRequest = args;

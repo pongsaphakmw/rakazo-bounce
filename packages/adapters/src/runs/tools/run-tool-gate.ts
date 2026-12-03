@@ -228,7 +228,9 @@ export async function gateToolCall(
     });
   // Unattended shell execution or repeated HTTP requests need a person's approval once;
   // neither an allow rule nor an automatic reviewer may create them.
-  const unattendedWatch = watch?.kind === "command" || httpWatch;
+  // A goal's check command runs after every turn with nobody asking, as a command watch does.
+  const goalCheckCommand = name === "goal_set" && Boolean(String(args.verify_command ?? "").trim());
+  const unattendedWatch = watch?.kind === "command" || httpWatch || goalCheckCommand;
   // A routine's prompt counts as the owner's words when it runs, so the sites it names are
   // ones its runs may fetch. Once outside content entered this run, a routine naming a site this
   // run was not given trusts the site for every later run, so its card offers no Always allow.
@@ -250,6 +252,8 @@ export async function gateToolCall(
   const routineWrittenAfterOutside =
     (name === "schedule_create" ||
       name === "create_child_routine" ||
+      // A goal's condition starts turns with the owner's trust, as a routine's prompt does.
+      name === "goal_set" ||
       (name === "schedule_update" && (Boolean(args.prompt) || asksRoutineEvents(args.on)))) &&
     (await isRunTainted(ctx));
   const savedContextWriteReviewed = await savedContextWriteNeedsReview(name, () =>

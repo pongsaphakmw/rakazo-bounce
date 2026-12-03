@@ -2,6 +2,9 @@ import { DEFAULT_CONTEXT_STRATEGY } from "@rakazo/adapter-kit";
 import type { ThreadEvents } from "@rakazo/db";
 import { retryWhileDatabaseUnavailable } from "@rakazo/db";
 import { createBrowserProvider } from "../../browser/browser-provider-factory.js";
+import type { GoalDeps } from "../../goals/goal-advance.js";
+import { advanceGoal } from "../../goals/goal-advance.js";
+import { goalAwareFinalize } from "../../goals/goal-finalize.js";
 import { createMediaGenerationProvider } from "../../media/media-generation-factory.js";
 import { createPaidServiceProvider } from "../../payments/paid-services-factory.js";
 import { createWebProvider } from "../../web/web-provider-factory.js";
@@ -57,7 +60,16 @@ export function createRunExecutor(executorDeps: ExecutorDeps) {
       return result;
     },
   };
-  const baseDeps: ExecutorDeps = { ...executorDeps, events };
+  const withoutGoals: ExecutorDeps = { ...executorDeps, events };
+  const goalDeps: GoalDeps = {
+    ...withoutGoals,
+    resolveModel: resolveRunModel.bind(undefined, withoutGoals),
+  };
+  // A run that ends in a chat with a goal has the goal checked next.
+  const baseDeps: ExecutorDeps = {
+    ...withoutGoals,
+    events: { ...events, finalizeRun: goalAwareFinalize(goalDeps, events.finalizeRun) },
+  };
   const services: RunExecutorServices = {
     executorDeps,
     contextStrategy,
@@ -77,6 +89,7 @@ export function createRunExecutor(executorDeps: ExecutorDeps) {
       baseDeps,
     ),
     retryRoutineRun: retryRoutineRun.bind(undefined, baseDeps),
+    advanceGoal: advanceGoal.bind(undefined, goalDeps),
 
     async continueRun(runId: string, workerId: string, onRunStarted?: () => void) {
       const run = await findContinuableRun(baseDeps, endRunConnectorState, runId);

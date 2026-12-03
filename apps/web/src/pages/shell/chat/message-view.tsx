@@ -48,6 +48,7 @@ import type { ImportSetupTarget } from "../bots/import-setup-card";
 import { ImportSetupCard } from "../bots/import-setup-card";
 import { ReplyLine } from "./chat-context";
 import { FALLBACK_BOT_COLOR, previewMessageText } from "./chat-shared";
+import { GoalEventRow } from "./goal-event-row";
 import type { GalleryImage } from "./image-gallery";
 import { MessageImageRow } from "./image-gallery";
 import {
@@ -426,6 +427,7 @@ export const MessageView = memo(function MessageView({
           if (block.kind === "routine_event") {
             return <RoutineEventRow key={i} block={block} botId={message.botId} rpc={rpc} />;
           }
+          if (block.kind === "goal_event") return <GoalEventRow key={i} block={block} />;
           if (block.kind === "meta") {
             return (
               <div

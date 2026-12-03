@@ -1,0 +1,68 @@
+# Goals
+
+A goal is a condition a bot keeps working toward, turn after turn, until a check finds it met.
+
+## Set one
+
+In the bot's chat, type `/goal` and the condition:
+
+```text
+/goal Every page linked from the home page loads without an error.
+```
+
+The bot starts on it at once. After each of its turns a separate check reads the chat since the goal
+was set, with the results of the bot's tools, and decides whether the condition holds. If it does
+not, the bot gets what is still missing and takes another turn.
+
+You can also ask in your own words, such as "keep going until all the tests pass", and the bot sets
+the goal itself.
+
+A good condition names one end state that can be checked, and how: "all tests in `tests/auth` pass
+and lint is clean", not "improve the tests".
+
+### A check command
+
+A last line starting with `verify:` adds a shell command that must exit with status 0 on the bot's
+computer before the goal counts as met:
+
+```text
+/goal The checkout tests pass.
+verify: pnpm test checkout
+```
+
+The command runs after every turn, in the bot's folder, for up to 10 minutes. A goal with a check
+command needs a bot that has a [computer](./computer.md).
+
+## See, stop, resume and clear it
+
+A bar above the message box shows the goal and the turn it is on.
+
+- **Stop** pauses the goal along with any work under way. Typing `stop` does the same.
+- **Resume goal** continues a paused goal. So does `/goal resume`.
+- **Clear goal** removes it. So does `/goal clear`.
+- `/goal` alone asks the bot for the goal's state.
+
+You can keep chatting while a goal is set. Your message is answered first, and the goal is checked
+again when that turn ends. Setting a new goal replaces the one already set.
+
+## When it pauses
+
+A goal pauses, and the chat says why, when:
+
+- it reaches 50 turns. Resuming gives it 50 more.
+- three turns in a row use no tools, or a turn stops because the bot was stuck.
+- the bot needs an answer, a decision or access only you can give.
+- a turn fails, for example because the model's account has no credit left.
+- the check cannot run: the bot's computer will not start, or the check itself keeps failing.
+
+A goal that cannot be reached as stated is removed, and the chat says so.
+
+## Limits
+
+- A goal belongs to a bot's own chat. Groups and chat apps have none: there `/goal` is an ordinary
+  message.
+- In a shared Space anyone in the chat can stop a goal. Only the person who set it can resume, clear
+  or replace it, because its turns act with their connected accounts.
+- Each turn and each check is a model call billed like any other. The turn limit, the pause on no
+  progress and Stop are what bound a goal.
+- Turns follow your [approval](./approvals.md) mode: a turn that needs your approval waits for it.

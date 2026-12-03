@@ -12,6 +12,7 @@ import {
   humanizeToolName,
   isRunTerminalEvent,
   liveActivityLine,
+  needsThreadSnapshotAfterEvent,
   normalizeResponseStreamingPreference,
   noteLastToolStep,
   projectMessages,
@@ -50,6 +51,19 @@ describe("isRunTerminalEvent", () => {
     expect(isRunTerminalEvent({ type: "run.failed" })).toBe(true);
     expect(isRunTerminalEvent({ type: "run.cancelled" })).toBe(true);
     expect(isRunTerminalEvent({ type: "run.waiting_input" })).toBe(false);
+  });
+});
+
+describe("needsThreadSnapshotAfterEvent", () => {
+  it("re-reads the chat when its goal changes, which no run event says", () => {
+    const created = (blocks: MessageBlock[]) => ({
+      type: "thread.message.created",
+      payload: { blocks },
+    });
+    expect(needsThreadSnapshotAfterEvent(created([{ kind: "goal_event", change: "set" }]))).toBe(
+      true,
+    );
+    expect(needsThreadSnapshotAfterEvent(created([{ kind: "text", text: "hello" }]))).toBe(false);
   });
 });
 

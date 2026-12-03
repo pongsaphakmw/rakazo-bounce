@@ -241,6 +241,13 @@ export function selectBuiltinToolsForRun(options: {
           (ownerStartedRun || approvalCardExpires(options.trigger)))) &&
       (ownerStartedRun ||
         !["update_preferences", "feedback", "web_search_settings"].includes(tool.name)) &&
+      // A goal belongs to the bot's own chat with its owner: never a group, a channel or a
+      // turn outside text started.
+      (!GOAL_TOOL_NAMES.has(tool.name) ||
+        (ownerStartedRun &&
+          !options.groupId &&
+          !options.messagingChannelRun &&
+          ["user", "follow_up"].includes(options.trigger))) &&
       (options.paymentWalletEnabled || !PURCHASE_TOOL_NAMES.has(tool.name)) &&
       (options.mediaImagesEnabled || tool.name !== "generate_image") &&
       (options.mediaVideoEnabled || tool.name !== "generate_video") &&
@@ -358,6 +365,8 @@ export function filterPageBrowserTools<T extends { name: string }>(
 export function offeredFleetTools(tools: readonly { name: string }[]): string[] {
   return tools.map((tool) => tool.name).filter((name) => FLEET_TOOL_NAMES_SET.has(name));
 }
+
+const GOAL_TOOL_NAMES: ReadonlySet<string> = new Set(["goal_set", "goal_clear"]);
 
 const FOLLOW_UP_TOOL_NAMES = [
   "scratchpad_add",

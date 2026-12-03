@@ -7,7 +7,7 @@ import {
   runFailureError,
 } from "@rakazo/core";
 import type { Prisma, PrismaClient } from "@rakazo/db";
-import { botRunStatuses, spaceIsShared } from "@rakazo/db";
+import { botRunStatuses, goalSelect, spaceIsShared, threadGoal } from "@rakazo/db";
 import { resolveComputerWork, toComputerStatus } from "../computers/computer-status.js";
 import { THREAD_MESSAGE_PAGE_SIZE } from "../routes/shared.js";
 import { loadMessagePage } from "./thread-message-pages.js";
@@ -357,4 +357,23 @@ function mapRun(run: {
     completedAt: run.completedAt?.toISOString() ?? null,
     createdAt: run.createdAt.toISOString(),
   };
+}
+
+/**
+ * A chat's snapshot with the goal set in it, as `viewerId` reads it. The goal is read after the
+ * snapshot, so it is never older than the snapshot's cursor: a client that then gets a goal
+ * event re-reads.
+ */
+export async function threadSnapshotWithGoal(
+  deps: { prisma: PrismaClient },
+  target: ThreadTarget,
+  viewerId: string,
+): Promise<ThreadSnapshot> {
+  const snapshot = await threadSnapshot(deps, target, viewerId);
+  if (target.kind !== "bot") return snapshot;
+  const goal = await deps.prisma.goal.findUnique({
+    where: { threadId: target.threadId },
+    select: goalSelect,
+  });
+  return { ...snapshot, goal: goal ? threadGoal(goal, viewerId) : null };
 }

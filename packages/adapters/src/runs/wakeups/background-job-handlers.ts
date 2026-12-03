@@ -327,6 +327,12 @@ export function createBackgroundJobHandlers(deps: {
     "email.lifecycle": async (payload) => {
       await runAsSystem("send a lifecycle email", async () => deps.lifecycleEmail?.(payload));
     },
+    // The goal names its own tenant, so the check reads it as system and then acts as its owner.
+    "goal.advance": async (payload, _execution, attempt) => {
+      await runAsSystem("check a chat's goal", () =>
+        deps.executor.advanceGoal(payload.goalId, payload.runId, attempt),
+      );
+    },
     "history.compact": asOwner(thread, async (payload) => {
       // Retrieval policies use stored context without paid message-count compaction.
       // Skip legacy backlog work after a policy change.

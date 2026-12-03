@@ -1019,6 +1019,29 @@ describe("Composer", () => {
     },
   );
 
+  it.each([
+    ["/goa", "/goal "],
+    ["/goa trailing text", "/goal trailing text"],
+  ])(
+    "turns %j into a /goal prefix for the condition instead of running an action",
+    (draft, next) => {
+      const onSlashAction = vi.fn();
+      const textarea = renderComposer(vi.fn(), { onSlashAction });
+      type(textarea, draft);
+      act(() => {
+        textarea.focus();
+        textarea.setSelectionRange(4, 4);
+        document.dispatchEvent(new Event("selectionchange", { bubbles: true }));
+      });
+      act(() => container?.querySelector<HTMLButtonElement>('[aria-label="Goal"]')?.click());
+      expect(onSlashAction).not.toHaveBeenCalled();
+      expect(textarea.value).toBe(next);
+      expect([textarea.selectionStart, textarea.selectionEnd]).toEqual([6, 6]);
+      expect(document.activeElement).toBe(textarea);
+      expect(container?.querySelector('[data-testid="slash-picker"]')).toBeNull();
+    },
+  );
+
   it.each(["Enter", "Tab"])("picks the highlighted slash row with %s instead of sending", (key) => {
     const onSend = vi.fn().mockResolvedValue(true);
     const onSlashAction = vi.fn();

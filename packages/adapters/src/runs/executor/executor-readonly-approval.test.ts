@@ -4188,6 +4188,30 @@ describe("Auto Review of new sites", () => {
       expect(isApprovalPausedResult(f.results[1])).toBe(true);
     });
 
+    it("asks before a goal set after outside content, since its turns run as the owner's own", async () => {
+      const f = fixture({ builtin: true, sourceRole: "user", prompt: "Find news daily" });
+      f.setCalls([
+        search,
+        { name: "goal_set", args: { condition: "Every page loads" }, executionId: "call-2" },
+      ]);
+      await f.run();
+      expect(isApprovalPausedResult(f.results[1])).toBe(true);
+      expect(pausedActionIds(f)).toEqual(["allow", "deny"]);
+    });
+
+    it("asks before a goal that runs a check command, even before outside content", async () => {
+      const f = fixture({ builtin: true, sourceRole: "user", prompt: "Work until tests pass" });
+      f.setCalls([
+        {
+          name: "goal_set",
+          args: { condition: "The tests pass", verify_command: "pnpm test" },
+          executionId: "call-1",
+        },
+      ]);
+      await f.run();
+      expect(isApprovalPausedResult(f.results[0])).toBe(true);
+    });
+
     it("saves it in Never ask, where the bot can already fetch any site", async () => {
       const f = fixture({
         builtin: true,

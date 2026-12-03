@@ -34,6 +34,8 @@ const payloadSchemas = {
   "run.forget-secrets": z.object({ runId: z.string().min(1) }),
   "approval.expire": z.object({ runId: z.string().min(1), effectId: z.string().min(1) }),
   "call.expire": z.object({ threadId: z.string().min(1), callId: z.string().min(1) }),
+  // Checks a chat's goal after the run named here ended; the backup of the in-process check.
+  "goal.advance": z.object({ goalId: z.string().min(1), runId: z.string().min(1) }),
   // The member whose turn asked for it, who pays; older jobs name only the thread.
   "history.compact": z.object({
     threadId: z.string().min(1),
@@ -417,6 +419,23 @@ export function teamChatAmbientJob(conversationId: string, availableAt: Date): B
     availableAt,
     replaceKey: `team_chat.ambient:${conversationId}`,
     queueName: `team_chat.ambient:${conversationId}`,
+  };
+}
+
+export function goalAdvanceJobKey(goalId: string): string {
+  return `goal.advance:${goalId}`;
+}
+
+/** A few tries ride out a judge or computer that is briefly unavailable; the last one pauses the goal. */
+export const GOAL_ADVANCE_MAX_ATTEMPTS = 3;
+
+export function goalAdvanceJob(goalId: string, runId: string, availableAt: Date): BackgroundJob {
+  return {
+    name: "goal.advance",
+    payload: { goalId, runId },
+    availableAt,
+    replaceKey: goalAdvanceJobKey(goalId),
+    maxAttempts: GOAL_ADVANCE_MAX_ATTEMPTS,
   };
 }
 

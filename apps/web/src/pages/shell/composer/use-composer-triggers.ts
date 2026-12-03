@@ -15,6 +15,7 @@ import {
   filterComposerMentionTargets,
   mentionChipKey,
   removeComposerSlashQuery,
+  updateComposerMentionBindings,
 } from "@rakazo/core";
 import type { RefObject } from "react";
 import { useEffect, useId, useMemo, useState } from "react";
@@ -128,8 +129,25 @@ export function useComposerTriggers({
     if (removeSlashQuery()) setSelectedSkill(skill);
   }
 
+  /** Swaps the `/query` for `/goal `, with the caret after it for the condition to be typed. */
+  function startGoal() {
+    if (!slashQuery) return;
+    markEdited();
+    const { start } = slashQuery;
+    const end = slashQuery.end + (draft[slashQuery.end] === " " ? 1 : 0);
+    const text = `${draft.slice(0, start)}/goal ${draft.slice(end)}`;
+    const bindings = updateComposerMentionBindings(draft, text, mentionBindings, {
+      before: [{ start, end }],
+    });
+    commitComposition({ text, bindings });
+    setSlashQuery(null);
+    const caret = start + "/goal ".length;
+    pendingCaret.current = { start: caret, end: caret };
+  }
+
   function runSlashAction(action: SlashActionId) {
-    if (removeSlashQuery()) onSlashAction?.(action);
+    if (action === "goal") startGoal();
+    else if (removeSlashQuery()) onSlashAction?.(action);
   }
 
   function removeSkill() {
