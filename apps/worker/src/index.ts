@@ -32,6 +32,7 @@ import {
   createRunReconciler,
   createRunRuntime,
   createRunSandbox,
+  createStalledGoalSweeper,
   createTicketChangeNotifier,
   drainRuns,
   emailProviderConfigFromEnv,
@@ -294,6 +295,7 @@ async function main() {
           ),
       reconcileHomeStorage: homeStorageSweeper(home),
       reconcileDeadJobs: inMemoryJobs ? undefined : createDeadJobPruner(pool),
+      reconcileStalledGoals: inMemoryJobs ? undefined : createStalledGoalSweeper({ prisma, pool }),
     },
     { messagingDelivery, teamChat },
   );

@@ -36,6 +36,7 @@ describe("a run whose sender has left the space", () => {
       externalEffect: { deleteMany: vi.fn(async () => ({ count: 0 })) },
       attempt: { updateMany: vi.fn(async () => ({ count: 0 })) },
       task: { updateMany: vi.fn(async () => ({ count: 1 })) },
+      goal: { updateMany: vi.fn() },
     };
     const prisma = {
       run: {

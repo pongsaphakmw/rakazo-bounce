@@ -19,6 +19,8 @@ export const goalSelect = {
   turns: true,
   maxTurns: true,
   idleTurns: true,
+  checkFailureFingerprint: true,
+  checkFailureRepeats: true,
   lastReason: true,
   evaluatedRunId: true,
   createdAt: true,
@@ -128,17 +130,18 @@ export async function resumeGoal(
       status: "active",
       pauseReason: null,
       idleTurns: 0,
+      checkFailureRepeats: 0,
       maxTurns: goal.turns + GOAL_MAX_TURNS,
     },
   });
   return resumed.count === 1 ? postGoalEvent(tx, goal, { change: "resumed" }) : null;
 }
 
-/** Removes the goal and says why in the chat: met, impossible, or cleared by its owner. */
+/** Removes the goal and says why in the chat: met, or cleared by its owner. */
 export async function endGoal(
   tx: Prisma.TransactionClient,
   goal: GoalChat & { id: string; turns: number },
-  change: "met" | "failed" | "cleared",
+  change: "met" | "cleared",
 ): Promise<number | null> {
   const removed = await tx.goal.deleteMany({ where: { id: goal.id } });
   if (removed.count !== 1) return null;

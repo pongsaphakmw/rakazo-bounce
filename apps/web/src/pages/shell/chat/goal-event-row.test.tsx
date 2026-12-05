@@ -50,6 +50,7 @@ it.each([
   ["waiting_on_you", "Goal paused: waiting on you"],
   ["run_failed", "Goal paused: run failed"],
   ["check_unavailable", "Goal paused: check unavailable"],
+  ["impossible", "Goal paused: not possible"],
   [undefined, "Goal paused"],
 ] as const)("gives the reason a goal paused (%s)", (pauseReason, expected) => {
   expect(rowText({ change: "paused", pauseReason })).toBe(expected);

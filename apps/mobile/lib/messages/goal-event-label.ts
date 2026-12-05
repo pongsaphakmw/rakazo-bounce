@@ -18,6 +18,8 @@ export function goalPauseReasonLabel(reason: GoalPauseReason): string {
       return t`run failed`;
     case "check_unavailable":
       return t`check unavailable`;
+    case "impossible":
+      return t`not possible`;
   }
 }
 

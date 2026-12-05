@@ -79,6 +79,7 @@ export * from "./email/inbound-email.js";
 export * from "./email/lifecycle-email.js";
 export { advanceGoal, isGoalRun, startGoalTurn } from "./goals/goal-advance.js";
 export * from "./goals/goal-command.js";
+export { createStalledGoalSweeper } from "./goals/goal-sweep.js";
 export * from "./ingress/ingress-factory.js";
 export * from "./integrations/connection-cleanup.js";
 export * from "./integrations/connector-catalog.js";

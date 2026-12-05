@@ -1,14 +1,17 @@
 import type { SandboxProvider } from "@rakazo/adapter-kit";
 import type { Actor } from "@rakazo/contracts";
+import { BACKGROUND_HELPER_TRIGGER } from "@rakazo/core";
 import type { ThreadEvents } from "@rakazo/db";
 import {
   appendEventInTransaction,
   createDb,
   createGroupRepos,
   createRepos,
+  createThreadMessageInTransaction,
   provisionMessagingIdentity,
   runAsSystem,
   runAsTenant,
+  setGoal,
 } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import { threadSnapshot } from "./thread-snapshot.js";
@@ -298,6 +301,82 @@ describe.skipIf(!enabled)("working bot visibility (PostgreSQL)", () => {
         expect((await noteTexts()).slice(3).sort()).toEqual(
           [stoppedRoutineNote("Sample report"), STOPPED_BY_MESSAGE_NOTE].sort(),
         );
+      });
+    } finally {
+      await runAsSystem("test fixture cleanup", async () => {
+        await prisma.organization.delete({ where: { id: identity.spaceId } });
+        await prisma.user.delete({ where: { id: identity.userId } });
+      });
+      await prisma.$disconnect();
+      await pool.end();
+    }
+  });
+  it("pauses the chat's goal when Stop ends the only helper its check waits on", async () => {
+    const { prisma, pool } = createDb(process.env.DATABASE_URL!);
+    const identity = await runAsSystem("test fixture", () =>
+      provisionMessagingIdentity(prisma, {
+        provider: "sendblue",
+        address: `goal-helper-fixture-${crypto.randomUUID()}`,
+      }),
+    );
+    const actor: Actor = { ...identity, email: "fixture@example.test", isDeploymentOwner: false };
+    try {
+      await runAsTenant(actor, async () => {
+        const bot = await createRepos(prisma).createBot(actor, {
+          description: "",
+          instructions: "",
+          notifyOnFinish: true,
+          name: "Sample Helper",
+        });
+        const target = await resolveThreadTarget(prisma, actor, { botId: bot.id });
+        const chat = { spaceId: actor.spaceId, botId: bot.id, threadId: target.threadId };
+        const { card, goal } = await prisma.$transaction(async (tx) => ({
+          card: await createThreadMessageInTransaction(tx, {
+            threadId: target.threadId,
+            botId: bot.id,
+            role: "bot",
+            blocks: [{ kind: "text", text: "A helper is checking the sample footer." }],
+          }),
+          goal: (
+            await setGoal(tx, {
+              ...chat,
+              userId: actor.userId,
+              sourceMessageId: null,
+              condition: "every sample page loads",
+              setBy: "user",
+              maxTurns: 50,
+            })
+          ).goal,
+        }));
+        const own = await prisma.thread.create({
+          data: { spaceId: actor.spaceId, userId: actor.userId, helperBotId: bot.id },
+        });
+        const scope = { spaceId: actor.spaceId, userId: actor.userId, botId: bot.id };
+        const task = await prisma.task.create({
+          data: {
+            ...scope,
+            threadId: own.id,
+            prompt: "Check the sample footer",
+            status: "running",
+          },
+        });
+        await prisma.run.create({
+          data: {
+            ...scope,
+            threadId: own.id,
+            taskId: task.id,
+            trigger: BACKGROUND_HELPER_TRIGGER,
+            sourceMessageId: card.id,
+            status: "running",
+          },
+        });
+
+        await prisma.$transaction(cancelThreadRuns(actor, target, undefined, card.id));
+
+        expect(await prisma.goal.findUnique({ where: { id: goal.id } })).toMatchObject({
+          status: "paused",
+          pauseReason: "stopped",
+        });
       });
     } finally {
       await runAsSystem("test fixture cleanup", async () => {

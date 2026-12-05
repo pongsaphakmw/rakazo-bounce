@@ -1,10 +1,13 @@
 import { randomUUID } from "node:crypto";
 import type { AgentRuntimeEvent, BackgroundJob } from "@rakazo/adapter-kit";
+import { goalAdvanceJob, goalAdvanceJobKey } from "@rakazo/adapter-kit";
 import type { MessageBlock } from "@rakazo/contracts";
+import { BACKGROUND_HELPER_TRIGGER, humanizeToolName } from "@rakazo/core";
 import { deferred } from "@rakazo/core/test-async";
 import type { PrismaClient } from "@rakazo/db";
 import {
   asSystem,
+  cancelRunsInTransaction,
   createDb,
   createThreadMessageInTransaction,
   finalizeRun,
@@ -15,12 +18,24 @@ import {
   setGoal,
   storedMessageBlocks,
 } from "@rakazo/db";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type * as CheckCommand from "../computers/computer-check-command.js";
+import { runCheckCommand } from "../computers/computer-check-command.js";
 import { overLimitStopText } from "../runs/turn/tool-loop.js";
+import { GraphileJobPublisher } from "../runs/wakeups/wakeup.js";
 import { toolCallBudgetExceededMessage } from "../runtime/pi/tools/pi-runtime-tools.js";
+import { WORK_PLAN_TOOL } from "../tasks/work-plan.js";
 import type { GoalDeps } from "./goal-advance.js";
 import { advanceGoal, goalRunNonce } from "./goal-advance.js";
 import { goalAwareFinalize } from "./goal-finalize.js";
+import { findStalledGoals } from "./goal-sweep.js";
+
+// The bot's computer is outside this test: the check command's result is given.
+vi.mock("../computers/computer-check-command.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof CheckCommand>()),
+  runCheckCommand: vi.fn(),
+}));
+const checkCommand = vi.mocked(runCheckCommand);
 
 const url = process.env.DATABASE_URL;
 const describePostgres = process.env.VERIFY_DATABASE === "1" && url ? describe : describe.skip;
@@ -51,6 +66,7 @@ describePostgres("a chat's goal is checked after each of its turns (PostgreSQL)"
     await system.goal.deleteMany({ where: { threadId: identity.threadId } });
     await system.run.deleteMany({ where: { threadId: identity.threadId } });
     await system.message.deleteMany({ where: { threadId: identity.threadId } });
+    checkCommand.mockReset();
     woken = [];
     judged = 0;
     judgePrompts = [];
@@ -102,13 +118,14 @@ describePostgres("a chat's goal is checked after each of its turns (PostgreSQL)"
     return created;
   }
 
-  async function goal(data: { turns?: number; idleTurns?: number } = {}) {
+  async function goal(data: { turns?: number; idleTurns?: number } = {}, verifyCommand?: string) {
     const source = await message("user", [{ kind: "text", text: "/goal every page loads" }]);
     const { goal: set } = await system.$transaction((tx) =>
       setGoal(tx, {
         ...identity,
         sourceMessageId: source.id,
         condition: "every page loads",
+        ...(verifyCommand ? { verifyCommand } : {}),
         setBy: "user",
         maxTurns: 50,
       }),
@@ -118,7 +135,9 @@ describePostgres("a chat's goal is checked after each of its turns (PostgreSQL)"
   }
 
   /** A turn that has ended, with the reply it left. */
-  async function endedRun(options: { status?: string; reply?: string; usedTools?: boolean } = {}) {
+  async function endedRun(
+    options: { status?: string; reply?: string; usedTools?: boolean; stepLabel?: string } = {},
+  ) {
     const task = await system.task.create({
       data: { ...identity, prompt: "work", status: "completed" },
     });
@@ -135,7 +154,10 @@ describePostgres("a chat's goal is checked after each of its turns (PostgreSQL)"
       { kind: "text", text: options.reply ?? "I checked the home page." },
     ];
     if (options.usedTools !== false)
-      blocks.unshift({ kind: "steps", steps: [{ label: "Opened a page", count: 1 }] });
+      blocks.unshift({
+        kind: "steps",
+        steps: [{ label: options.stepLabel ?? "Opened a page", count: 1 }],
+      });
     await message("bot", blocks, run.id);
     return run;
   }
@@ -332,5 +354,111 @@ describePostgres("a chat's goal is checked after each of its turns (PostgreSQL)"
 
     expect((await queuedRuns()).map((queued) => queued.id)).toEqual([own.id]);
     expect(woken).toEqual([]);
+  });
+  it("pauses the goal, keeping the check's reason, when the check finds it impossible", async () => {
+    const set = await goal();
+    verdict = JSON.stringify({ verdict: "impossible", reason: "The site has no home page." });
+
+    await advanceGoal(deps, set.id, (await endedRun()).id);
+
+    expect(await stored(set.id)).toMatchObject({
+      status: "paused",
+      pauseReason: "impossible",
+      lastReason: "The site has no home page.",
+    });
+    expect(await goalEvents()).toEqual([
+      { kind: "goal_event", change: "set" },
+      { kind: "goal_event", change: "paused", pauseReason: "impossible", turns: 0 },
+    ]);
+  });
+
+  it("counts a turn that only updated its plan as one that used no tools", async () => {
+    const set = await goal({ idleTurns: 2 });
+
+    await advanceGoal(
+      deps,
+      set.id,
+      (await endedRun({ stepLabel: humanizeToolName(WORK_PLAN_TOOL) })).id,
+    );
+
+    expect(await stored(set.id)).toMatchObject({ status: "paused", pauseReason: "no_progress" });
+  });
+
+  it("pauses the goal when its check command fails the same way three turns in a row", async () => {
+    const set = await goal({}, "pnpm test checkout");
+    checkCommand.mockResolvedValue({ code: 1, stdout: "1 failed: pays", stderr: "" });
+
+    for (let turn = 0; turn < 3; turn += 1) await advanceGoal(deps, set.id, (await endedRun()).id);
+
+    expect(await stored(set.id)).toMatchObject({ status: "paused", pauseReason: "no_progress" });
+    expect(judged).toBe(0);
+  });
+
+  it("keeps going while its check command fails a different way each turn", async () => {
+    const set = await goal({}, "pnpm test checkout");
+
+    for (const failing of ["pays", "refunds", "ships"]) {
+      checkCommand.mockResolvedValueOnce({ code: 1, stdout: `1 failed: ${failing}`, stderr: "" });
+      await advanceGoal(deps, set.id, (await endedRun()).id);
+    }
+
+    expect(await stored(set.id)).toMatchObject({ status: "active", turns: 3 });
+  });
+
+  it("pauses the goal when something other than Stop cancels its turn", async () => {
+    const set = await goal();
+    const task = await system.task.create({
+      data: { ...identity, prompt: "work", status: "running" },
+    });
+    const run = await system.run.create({
+      data: { ...identity, taskId: task.id, trigger: "follow_up", status: "running" },
+    });
+
+    await system.$transaction((tx) => cancelRunsInTransaction(tx, [run], new Date()));
+
+    expect(await stored(set.id)).toMatchObject({ status: "paused", pauseReason: "stopped" });
+  });
+
+  it("pauses the goal when a helper its check waits on is cancelled", async () => {
+    const set = await goal();
+    const card = await message("bot", [{ kind: "text", text: "A helper is checking the footer." }]);
+    const own = await system.thread.create({
+      data: { spaceId: identity.spaceId, userId: identity.userId, helperBotId: identity.botId },
+    });
+    const task = await system.task.create({
+      data: { ...identity, threadId: own.id, prompt: "check the footer", status: "running" },
+    });
+    const helper = await system.run.create({
+      data: {
+        ...identity,
+        threadId: own.id,
+        taskId: task.id,
+        trigger: BACKGROUND_HELPER_TRIGGER,
+        sourceMessageId: card.id,
+        status: "running",
+      },
+    });
+
+    await system.$transaction((tx) => cancelRunsInTransaction(tx, [helper], new Date()));
+
+    expect(await stored(set.id)).toMatchObject({ status: "paused", pauseReason: "stopped" });
+  });
+
+  it("finds an active goal that nothing will advance, and not one whose check is pending", async () => {
+    const set = await goal();
+    const run = await endedRun();
+    const sweep = { prisma: system, pool: db.pool };
+    const stalledIds = async () =>
+      (await findStalledGoals(sweep, new Date(Date.now() + 60_000))).map((found) => found.id);
+    const queue = new GraphileJobPublisher(db.pool);
+    try {
+      await queue.enqueue(goalAdvanceJob(set.id, run.id, new Date(Date.now() + 60_000)));
+      expect(await stalledIds()).not.toContain(set.id);
+
+      await queue.cancel(goalAdvanceJobKey(set.id));
+      expect(await stalledIds()).toContain(set.id);
+    } finally {
+      await queue.close();
+    }
   });
 });

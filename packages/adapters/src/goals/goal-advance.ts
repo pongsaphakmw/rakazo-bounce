@@ -1,7 +1,13 @@
+import { createHash } from "node:crypto";
 import type { AgentRunRequest, BackgroundJobAttempt } from "@rakazo/adapter-kit";
 import { goalAdvanceJobKey, RetryJobLaterError } from "@rakazo/adapter-kit";
 import type { GoalPauseReason } from "@rakazo/contracts";
-import { ACTIVE_RUN_STATUSES, BACKGROUND_HELPER_TRIGGER, displayName } from "@rakazo/core";
+import {
+  ACTIVE_RUN_STATUSES,
+  BACKGROUND_HELPER_TRIGGER,
+  displayName,
+  humanizeToolName,
+} from "@rakazo/core";
 import type { GoalRow, Prisma } from "@rakazo/db";
 import {
   accountDeactivated,
@@ -31,6 +37,7 @@ import { notifyRun } from "../runs/lifecycle/run-notifications.js";
 import { isLoopGuardStopText } from "../runs/turn/tool-loop.js";
 import { wakeRun } from "../runs/wakeups/wake-run.js";
 import { isToolCallLimitStopText } from "../runtime/pi/tools/pi-runtime-tools.js";
+import { WORK_PLAN_TOOL } from "../tasks/work-plan.js";
 import type { GoalCheckFailure } from "./goal.prompt.js";
 import { goalContinuationPrompt } from "./goal.prompt.js";
 import type { GoalVerdict } from "./goal-judge.js";
@@ -40,6 +47,10 @@ import { GOAL_JUDGE_TIMEOUT_MS, judgeGoal } from "./goal-judge.js";
 export const GOAL_CHECK_TIMEOUT_MS = 10 * 60_000;
 /** Goal turns in a row that use no tools before the goal pauses: nothing is being done. */
 const IDLE_TURNS_BEFORE_PAUSE = 3;
+/** Checks in a row that fail the same way before the goal pauses: the turns change nothing. */
+const SAME_CHECK_FAILURES_BEFORE_PAUSE = 3;
+/** Keeping the plan up to date is not work toward the goal. */
+const WORK_PLAN_STEP = humanizeToolName(WORK_PLAN_TOOL);
 const BUSY_COMPUTER_RETRY_MS = 60_000;
 const LEASE_TTL_MS = 60_000;
 
@@ -149,7 +160,9 @@ async function checkGoal(
     select: { id: true },
   });
   if (helper) return { kind: "wait" };
-  const usedTools = blocks.some((block) => block.kind === "steps");
+  const usedTools = blocks.some(
+    (block) => block.kind === "steps" && block.steps.some((step) => step.label !== WORK_PLAN_STEP),
+  );
   const lastTry = attempt !== undefined && attempt.number >= attempt.max;
   let check: GoalCheckFailure | undefined;
   if (goal.verifyCommand) {
@@ -206,7 +219,7 @@ async function settleGoal(
   if (outcome.kind === "wait") return { seqs: [] };
   if (await accountDeactivated(deps.prisma, checked.userId)) return { seqs: [] };
   await loadSpaceContentKeys(deps.prisma, checked.spaceId);
-  return deps.prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+  return deps.prisma.$transaction(async (tx: Prisma.TransactionClient): Promise<GoalSettlement> => {
     await tx.$queryRaw`SELECT id FROM threads WHERE id = ${checked.threadId} FOR UPDATE`;
     const goal = await tx.goal.findUnique({ where: { id: checked.id }, select: goalSelect });
     if (goal?.status !== "active" || goal.evaluatedRunId === runId) return { seqs: [] };
@@ -220,19 +233,36 @@ async function settleGoal(
     };
     if (outcome.kind === "pause") return paused(outcome.reason, outcome.note);
     const { verdict, check } = outcome;
-    if (verdict.verdict === "met" || verdict.verdict === "impossible") {
-      const change: "met" | "failed" = verdict.verdict === "met" ? "met" : "failed";
-      const seq = await endGoal(tx, goal, change);
-      return { seqs: seq === null ? [] : [seq], notice: change };
+    if (verdict.verdict === "met") {
+      const seq = await endGoal(tx, goal, "met");
+      return { seqs: seq === null ? [] : [seq], notice: "met" };
     }
+    // The judge can be wrong, so the goal stays for its owner to resume or clear.
+    if (verdict.verdict === "impossible")
+      return { ...(await paused("impossible", verdict.reason)), notice: "failed" };
     if (verdict.verdict === "needs_user") return paused("waiting_on_you", verdict.reason);
     const turn = goal.turns + 1;
     if (turn > goal.maxTurns) return paused("turn_limit", verdict.reason);
     const idleTurns = outcome.usedTools ? 0 : goal.idleTurns + 1;
     if (idleTurns >= IDLE_TURNS_BEFORE_PAUSE) return paused("no_progress", verdict.reason);
+    const checkFailureFingerprint = check ? checkFingerprint(check) : null;
+    const checkFailureRepeats =
+      checkFailureFingerprint === null
+        ? 0
+        : checkFailureFingerprint === goal.checkFailureFingerprint
+          ? goal.checkFailureRepeats + 1
+          : 1;
+    if (checkFailureRepeats >= SAME_CHECK_FAILURES_BEFORE_PAUSE)
+      return paused("no_progress", verdict.reason);
     await tx.goal.update({
       where: { id: goal.id },
-      data: { turns: turn, idleTurns, lastReason: verdict.reason || null },
+      data: {
+        turns: turn,
+        idleTurns,
+        checkFailureFingerprint,
+        checkFailureRepeats,
+        lastReason: verdict.reason || null,
+      },
     });
     // A turn is already under way or waiting in this chat; the goal is checked when it ends.
     const busy = await tx.run.findFirst({
@@ -259,6 +289,10 @@ async function settleGoal(
     if (!nextRunId) return paused("stopped");
     return { seqs: [], runId: nextRunId };
   }, THREAD_LOCK_TRANSACTION_OPTIONS);
+}
+
+function checkFingerprint(check: GoalCheckFailure): string {
+  return createHash("sha256").update(`${check.code}\n${check.output}`).digest("hex");
 }
 
 /**

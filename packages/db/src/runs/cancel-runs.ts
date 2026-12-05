@@ -11,7 +11,7 @@ export async function cancelRunsInTransaction<
 >(
   tx: Pick<
     Prisma.TransactionClient,
-    "run" | "attempt" | "task" | "externalEffect" | "secret" | "message"
+    "run" | "attempt" | "task" | "externalEffect" | "secret" | "message" | "goal"
   >,
   runs: ReadonlyArray<Run>,
   cancelledAt: Date,
@@ -43,20 +43,35 @@ export async function cancelRunsInTransaction<
     where: { id: { in: cancelled.map((run) => run.taskId) } },
     data: { status: "cancelled" },
   });
+  await pauseGoalsOfCancelledRuns(tx, runIds, { helpersStopped: true });
   return cancelled;
 }
 
 /**
- * A wait that expires never reaches its chat's goal check, so the goal pauses with it instead of
- * staying active with nothing running. Its owner resumes it.
+ * A cancelled run never reaches its chat's goal check, so the goal pauses with it instead of
+ * staying active with nothing running. Its owner resumes it. With `helpersStopped`, so does the
+ * goal of a chat whose background helper was cancelled: a stopped helper only settles its card,
+ * so the check waiting on its report never comes. A helper whose wait expired still reports back.
  */
 export async function pauseGoalsOfCancelledRuns(
   tx: Pick<Prisma.TransactionClient, "goal">,
   runIds: readonly string[],
+  { helpersStopped = false }: { helpersStopped?: boolean } = {},
 ): Promise<void> {
   if (runIds.length === 0) return;
+  const cancelled = { id: { in: [...runIds] } };
+  const helperChat = {
+    messages: {
+      some: { sourceRuns: { some: { ...cancelled, trigger: BACKGROUND_HELPER_TRIGGER } } },
+    },
+  };
   await tx.goal.updateMany({
-    where: { status: "active", thread: { runs: { some: { id: { in: [...runIds] } } } } },
+    where: {
+      status: "active",
+      thread: helpersStopped
+        ? { OR: [{ runs: { some: cancelled } }, helperChat] }
+        : { runs: { some: cancelled } },
+    },
     data: { status: "paused", pauseReason: "stopped" },
   });
 }

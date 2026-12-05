@@ -16,6 +16,8 @@ export function goalPausedLabel(reason: GoalPauseReason | null | undefined) {
       return t`Goal paused: run failed`;
     case "check_unavailable":
       return t`Goal paused: check unavailable`;
+    case "impossible":
+      return t`Goal paused: not possible`;
     case null:
     case undefined:
       return t`Goal paused`;

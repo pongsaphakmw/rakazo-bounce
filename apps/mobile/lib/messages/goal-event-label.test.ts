@@ -31,6 +31,7 @@ describe("goalEventLabel", () => {
     expect(paused("waiting_on_you")).toBe("Goal paused: waiting on you");
     expect(paused("run_failed")).toBe("Goal paused: run failed");
     expect(paused("check_unavailable")).toBe("Goal paused: check unavailable");
+    expect(paused("impossible")).toBe("Goal paused: not possible");
     expect(paused()).toBe("Goal paused");
   });
 });

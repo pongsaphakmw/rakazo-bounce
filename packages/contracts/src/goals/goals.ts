@@ -16,14 +16,18 @@ export const GoalPauseReason = z.enum([
   "waiting_on_you",
   "run_failed",
   "check_unavailable",
+  "impossible",
 ]);
 export type GoalPauseReason = z.infer<typeof GoalPauseReason>;
 
-/** What a goal row in the chat says happened. */
+/**
+ * What a goal row in the chat says happened. `failed` is only in older chats: a goal found
+ * impossible now pauses instead.
+ */
 export const GoalEventChange = z.enum(["set", "met", "failed", "paused", "resumed", "cleared"]);
 export type GoalEventChange = z.infer<typeof GoalEventChange>;
 
-/** The goal set in a bot's chat. A goal that is met, impossible or cleared is gone. */
+/** The goal set in a bot's chat. A goal that is met or cleared is gone. */
 export const ThreadGoalSchema = z.object({
   id: Id,
   condition: z.string(),

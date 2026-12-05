@@ -18,6 +18,7 @@ import {
   conversationRunsWhere,
   createThreadMessageInTransaction,
   expireComputerExecutionLeases,
+  HOLDS_CHAT,
   pauseGoal,
   THREAD_LOCK_TRANSACTION_OPTIONS,
   transientRunEventsWhere,
@@ -183,9 +184,21 @@ export function cancelThreadRuns(
       });
     }
     // Stop stops the chat's goal too: between its turns nothing runs, and its check would
-    // otherwise start the next one.
+    // otherwise start the next one. Stopping one helper stops the goal only when nothing else in
+    // the chat is left to end and check it: a stopped helper never reports back.
     let goalPaused = false;
-    if (!helperMessageId && target.kind === "bot") {
+    const stopsGoal =
+      target.kind === "bot" &&
+      (!helperMessageId ||
+        (ids.length > 0 &&
+          !(await tx.run.findFirst({
+            where: {
+              OR: [{ threadId: target.threadId, ...HOLDS_CHAT }, helpers],
+              status: { in: [...ACTIVE_RUN_STATUSES] },
+            },
+            select: { id: true },
+          }))));
+    if (stopsGoal) {
       const goal = await tx.goal.findUnique({
         where: { threadId: target.threadId },
         select: { id: true, spaceId: true, botId: true, threadId: true, turns: true },

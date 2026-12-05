@@ -1763,6 +1763,10 @@ model Goal {
   maxTurns        Int      @default(50)
   /// Goal turns in a row that used no tools.
   idleTurns       Int      @default(0)
+  /// A hash of the last failed check command's exit status and output.
+  checkFailureFingerprint String?
+  /// Turns in a row whose check command failed with that same fingerprint.
+  checkFailureRepeats     Int      @default(0)
   /// What the last check said is missing.
   lastReason      String?  @db.Text
   /// The run the last check judged, so one run is never judged twice.

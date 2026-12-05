@@ -50,12 +50,15 @@ again when that turn ends. Setting a new goal replaces the one already set.
 A goal pauses, and the chat says why, when:
 
 - it reaches 50 turns. Resuming gives it 50 more.
-- three turns in a row use no tools, or a turn stops because the bot was stuck.
+- three turns in a row use no tools besides updating the bot's plan, or a turn stops because the
+  bot was stuck.
+- the check command fails the same way three turns in a row.
 - the bot needs an answer, a decision or access only you can give.
 - a turn fails, for example because the model's account has no credit left.
 - the check cannot run: the bot's computer will not start, or the check itself keeps failing.
-
-A goal that cannot be reached as stated is removed, and the chat says so.
+- the check finds the goal cannot be reached as stated. Resume it if you disagree, or clear it.
+- its work is cancelled another way, for example the bot is archived or the person who set it
+  leaves the Space.
 
 ## Limits
 

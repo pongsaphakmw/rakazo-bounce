@@ -5391,7 +5391,7 @@ describe("clearThread", () => {
     const tx = {
       $queryRaw: vi.fn(async () => []),
       $executeRaw: vi.fn(async () => 0),
-      goal: { deleteMany: vi.fn(async () => ({ count: 0 })) },
+      goal: { deleteMany: vi.fn(async () => ({ count: 0 })), updateMany: vi.fn() },
       threadRead: {
         deleteMany: vi.fn(async () => ({ count: 0 })),
         updateMany: vi.fn(async () => ({ count: 0 })),
@@ -5480,7 +5480,7 @@ describe("clearThread", () => {
     const fanout = new TestFanout();
     const tx = {
       $executeRaw: vi.fn(async () => 0),
-      goal: { deleteMany: vi.fn(async () => ({ count: 0 })) },
+      goal: { deleteMany: vi.fn(async () => ({ count: 0 })), updateMany: vi.fn() },
       threadRead: {
         deleteMany: vi.fn(async () => ({ count: 0 })),
         updateMany: vi.fn(async () => ({ count: 0 })),
