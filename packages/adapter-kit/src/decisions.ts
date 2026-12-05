@@ -15,6 +15,8 @@ export interface DecisionAnswer {
   type: "choice";
   choice: string;
   confidence?: number;
+  /** Each criterion's probability, keyed by its name, when the host reports them. */
+  probabilities?: Record<string, number>;
 }
 export interface DecisionResult {
   model: string;

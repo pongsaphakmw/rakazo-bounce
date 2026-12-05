@@ -74,6 +74,15 @@ describe.each(["openrouter", "typesafe"] as const)("%s decision conformance", (p
         expect.objectContaining({ maxCostUsd: expect.any(Number) }),
       );
   });
+  it("keeps the probability the host gives each choice", async () => {
+    const body = await response().json();
+    body.answers.decision.probabilities = { pass: 0.95, ask: 0.05 };
+    const result = await new HttpDecisionProvider(provider, {
+      apiKey: "fake-key",
+      fetch: async () => Response.json(body),
+    }).decide(request, context);
+    expect(result.answers.decision?.probabilities).toEqual({ pass: 0.95, ask: 0.05 });
+  });
   it("keeps unknown provider usage unpriced for customer holds", async () => {
     const onUsage = vi.fn();
     const afterCall = vi.fn();

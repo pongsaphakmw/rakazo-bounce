@@ -12,7 +12,7 @@ import {
   ROUTINE_WRITE_PASS,
 } from "./auto-review.prompt.js";
 import { DecisionAutoReviewProvider } from "./decision-auto-review.js";
-import { decisionModel } from "./decision-models.js";
+import { decisionModel, passConfidenceFloor } from "./decision-models.js";
 import type { DecisionCalibration } from "./model-descriptor.js";
 
 const calibration: DecisionCalibration = { confidenceScale: "linear", minPassProbability: 0.75 };
@@ -215,6 +215,44 @@ it("passes each model at its own pass probability, read through its confidence s
   expect(await decide(minPassProbability)).toBe("pass");
   expect((await answering(0.32, model).review(request, context)).decision).toBe("pass");
   expect(await decide(minPassProbability - 0.001)).toBe("ask");
+});
+
+it("reads a pass probability among more than two options on the linear scale", () => {
+  expect(passConfidenceFloor({ confidenceScale: "linear", minPassProbability: 0.8 }, 3)).toBe(0.7);
+});
+
+/** A reviewer on the host's own client, answering pass with this confidence and pass probability. */
+function hostAnswering(confidence: number, pass: number) {
+  const descriptor = decisionModel("typesafe", "jev-1.14")!;
+  const answer = {
+    type: "choice",
+    choice: "pass",
+    confidence,
+    probabilities: { pass, ask: 1 - pass },
+  };
+  return new DecisionAutoReviewProvider({
+    provider: descriptor.create({
+      apiKey: "fake-key",
+      fetch: async () => Response.json({ model: descriptor.id, answers: { decision: answer } }),
+    }),
+    providerId: descriptor.provider,
+    model: descriptor.id,
+    calibration: descriptor.calibration,
+  });
+}
+
+it("judges a pass by the probability the host reports for it", async () => {
+  vi.stubEnv("RAKAZO_AUTO_REVIEW_MIN_CONFIDENCE", "");
+  const { minPassProbability } = decisionModel("typesafe", "jev-1.14")!.calibration;
+  const decide = async (confidence: number, pass: number) =>
+    (await hostAnswering(confidence, pass).review(request, context)).decision;
+  expect(await decide(1, minPassProbability - 0.01)).toBe("ask");
+  expect(await decide(0, minPassProbability)).toBe("pass");
+});
+
+it("keeps the operator's confidence floor over a reported probability", async () => {
+  vi.stubEnv("RAKAZO_AUTO_REVIEW_MIN_CONFIDENCE", "0.8");
+  expect((await hostAnswering(0.79, 0.99).review(request, context)).decision).toBe("ask");
 });
 
 it("lets the operator's confidence floor replace every model's calibration", async () => {

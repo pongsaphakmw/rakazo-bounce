@@ -3,7 +3,7 @@ import type { ModelCatalogEntry } from "@rakazo/contracts";
 
 /** How a decision model's `confidence` relates to p, the probability of the answer it chose. */
 export interface DecisionCalibration {
-  /** `linear`: confidence is 2p - 1. */
+  /** `linear`: confidence is (p - 1/n) / (1 - 1/n) for n options, so 2p - 1 for two. */
   confidenceScale: "linear";
   /** The p a pass needs before the action runs without asking, tuned for this model. */
   minPassProbability: number;

@@ -51,6 +51,7 @@ export class DecisionAutoReviewProvider implements AutoReviewProvider {
       return { decision: "ask", model: modelLabel, reason: TOO_LONG_TO_REVIEW };
     }
     try {
+      const question = autoReviewDecisionQuestion(request);
       const result = await this.options.provider.decide(
         {
           model: this.options.model,
@@ -76,7 +77,7 @@ export class DecisionAutoReviewProvider implements AutoReviewProvider {
               ? { outsideOnlyTargets: request.outsideOnlyTargets }
               : {}),
           },
-          questions: { decision: autoReviewDecisionQuestion(request) },
+          questions: { decision: question },
         },
         {
           ...context,
@@ -91,15 +92,20 @@ export class DecisionAutoReviewProvider implements AutoReviewProvider {
       if (answer?.choice === "ask") return { decision: "ask", model };
       if (answer?.choice !== "pass")
         return { decision: "error", model, reason: "Checker returned no decision." };
-      if (
-        typeof answer.confidence !== "number" ||
-        answer.confidence <
-          (this.options.minConfidence ??
-            autoReviewMinConfidence() ??
-            passConfidenceFloor(this.options.calibration))
-      )
-        // An unsure checker asks like any other ask: a reason saying so tells the person nothing.
-        return { decision: "ask", model };
+      const operatorFloor = this.options.minConfidence ?? autoReviewMinConfidence();
+      const passProbability = answer.probabilities?.pass;
+      const sure =
+        operatorFloor === undefined && typeof passProbability === "number"
+          ? passProbability >= this.options.calibration.minPassProbability
+          : typeof answer.confidence === "number" &&
+            answer.confidence >=
+              (operatorFloor ??
+                passConfidenceFloor(
+                  this.options.calibration,
+                  Object.keys(question.criteria).length,
+                ));
+      // An unsure checker asks like any other ask: a reason saying so tells the person nothing.
+      if (!sure) return { decision: "ask", model };
       return { decision: "pass", model };
     } catch (error) {
       const reason =
