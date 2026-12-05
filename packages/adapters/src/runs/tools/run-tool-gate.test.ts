@@ -1,8 +1,10 @@
 import type * as Core from "@rakazo/core";
 import type * as Db from "@rakazo/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { recordEffect } from "../lifecycle/run-effects.js";
 import { gateToolCall } from "./run-tool-gate.js";
 import type { ToolRequest } from "./run-tool-request.js";
+import { reviewToolCall } from "./run-tool-review.js";
 
 const plans = vi.hoisted(() => [] as string[]);
 const reviewOnly = vi.hoisted(() => [] as (boolean | undefined)[]);
@@ -28,6 +30,17 @@ vi.mock("../lifecycle/run-effects.js", async (importOriginal) => ({
   recordEffect: vi.fn(async () => {
     throw new Error("asks the user");
   }),
+  claimEffect: vi.fn(async () => true),
+}));
+// Showing a card begins with renewing the run's lease, so an effect that was recorded stops there.
+vi.mock("../lifecycle/run-lifecycle.js", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  renewRunLease: vi.fn(async () => {
+    throw new Error("asks the user");
+  }),
+}));
+vi.mock("./run-tool-review.js", () => ({
+  reviewToolCall: vi.fn(async () => ({ decision: "ask", reason: "Not what the owner asked for." })),
 }));
 
 const loginUse = {
@@ -192,5 +205,62 @@ describe("gateToolCall: typing into a page after outside content, in Auto", () =
       { kind: "fill", ref: "e2", text: "12 Rua Nova" },
     ]);
     expect(reviewOnly).toEqual([false, true]);
+  });
+});
+
+describe("gateToolCall: Auto Review when only backup approval models are set", () => {
+  it("reviews a gated call through the backups rather than running it unreviewed", async () => {
+    vi.mocked(recordEffect).mockResolvedValueOnce({
+      duplicate: false,
+      effect: { id: "effect-1", status: "intended" },
+    } as never);
+    const backup = { provider: "provider-example", modelId: "model-example" };
+    const args = { url: "https://new.example.org/page" };
+    const executionId = JSON.stringify(["pi-tool", "main", "call-1"]);
+    const request = {
+      name: "web_fetch",
+      args,
+      executionId,
+      connectorCall: { tool: "web_fetch", args, executionId, route: undefined },
+      effectRequest: args,
+      replayEffectToolName: "web_fetch",
+      heldForApproval: false,
+      settingsChange: false,
+      ignoresAllowRules: false,
+    } as unknown as ToolRequest;
+    const ctx = {
+      deps: { prisma: {} },
+      run: { id: "run-1", userId: "user-1", spaceId: "space-1", trigger: "user" },
+      runId: "run-1",
+      bot: { id: "bot-1", name: "Helper" },
+      thread: { id: "thread-1" },
+      context: { signal: new AbortController().signal },
+      source: { ownerStartedRun: true },
+      tools: { connector: new Map(), connectedPlugins: [] },
+      state: {
+        tainted: false,
+        approval: {},
+        effects: { consumedIds: new Set(), counts: new Map(), occurrences: [] },
+      },
+      trust: {
+        searchResultUrls: new Set<string>(),
+        loadTrustedSites: async () => new Set<string>(),
+        loadApprovalRules: async () => [],
+        loadAutoReviewPreference: async () => ({ enabled: true, skipApprovals: false }),
+        // The deployment names no reviewer, so nothing stands in for the member's empty first row.
+        loadApprovalModel: async () => ({ primary: null, backups: [backup], primarySource: null }),
+      },
+    };
+    const outcome = await gateToolCall(ctx as never, request, undefined).catch(
+      (error: Error) => error.message,
+    );
+    expect(outcome).toBe("asks the user");
+    expect(reviewToolCall).toHaveBeenCalledWith(
+      ctx,
+      expect.objectContaining({
+        checker: null,
+        reviewSettings: expect.objectContaining({ backups: [backup] }),
+      }),
+    );
   });
 });
