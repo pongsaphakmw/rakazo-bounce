@@ -22,10 +22,13 @@ export function hasLab(stored: readonly string[] | null | undefined, feature: La
   return Boolean(stored?.includes(feature));
 }
 
+/** The list with one feature switched, keeping ids this build does not know as stored. */
 export function withLab(
   stored: readonly string[] | null | undefined,
   feature: LabFeature,
   enabled: boolean,
-): LabFeature[] {
-  return LAB_FEATURES.filter((lab) => (lab === feature ? enabled : hasLab(stored, lab)));
+): string[] {
+  const known = LAB_FEATURES.filter((lab) => (lab === feature ? enabled : hasLab(stored, lab)));
+  const unknown = (stored ?? []).filter((id) => !(LAB_FEATURES as readonly string[]).includes(id));
+  return [...known, ...unknown];
 }
