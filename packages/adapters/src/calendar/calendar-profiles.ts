@@ -1,10 +1,11 @@
 import type { CalendarToolProfile } from "@rakazo/adapter-kit";
 import { getLogger } from "@rakazo/logging";
+import { googleCalendarProfile } from "../providers/calendar/google-calendar/google-calendar-profile.js";
 
 type ListedTools = readonly { name: string; inputSchema?: unknown }[];
 
 /** The kinds of calendar server this deployment knows. A provider folder adds its profile here. */
-export const CALENDAR_PROFILES: readonly CalendarToolProfile[] = [];
+export const CALENDAR_PROFILES: readonly CalendarToolProfile[] = [googleCalendarProfile];
 
 export function matchCalendarProfile(
   tools: ListedTools,

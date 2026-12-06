@@ -7,10 +7,21 @@ export type CalendarToolCall = (
   args: Record<string, unknown>,
 ) => Promise<McpOwnerCallOutcome>;
 
-/** Why a profile could not answer: the server's own refusal, or how the call itself ended. */
+/**
+ * Why a profile could not answer: the server's own refusal, or how the call itself ended.
+ * `failed` is a tool error that names no refusal the others cover, or an answer the profile
+ * could not read.
+ */
 export type CalendarToolFailure =
   | {
-      reason: "not_found" | "forbidden" | "read_only" | "invalid" | "rate_limited" | "unsupported";
+      reason:
+        | "not_found"
+        | "forbidden"
+        | "read_only"
+        | "invalid"
+        | "rate_limited"
+        | "unsupported"
+        | "failed";
     }
   | { reason: "transport"; outcome: Exclude<McpOwnerCallOutcome, { status: "ok" }> };
 
