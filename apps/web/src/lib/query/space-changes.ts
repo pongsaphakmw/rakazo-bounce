@@ -32,7 +32,10 @@ const READS: Record<ReadChangeKind, readonly Procedure[]> = {
     ["goals", "activity"],
   ],
   nativeCalendar: [],
-  calendar: [],
+  calendar: [
+    ["calendar", "sources"],
+    ["calendar", "events"],
+  ],
   meetingCalendar: [["meetingCalendar", "upcoming"]],
   meetings: [
     ["meetings", "list"],

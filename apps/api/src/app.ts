@@ -26,6 +26,7 @@ import type {
 } from "@rakazo/adapters";
 import {
   BillingEmulator,
+  CalendarService,
   CodexCatalogCache,
   closeServerFoundation,
   configuredMessaging,
@@ -717,6 +718,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     integrationSettings,
     mcpOAuth,
     mcp,
+    calendar: new CalendarService({ prisma, events }),
     connectors: stack.connector,
     remoteConnectors,
     modelConnectionFetch,

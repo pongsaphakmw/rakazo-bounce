@@ -88,6 +88,7 @@ const scope = z.enum(["this", "series"]);
 
 export const CalendarSourcesInput = z.object({ refresh: z.boolean().optional() });
 export const CalendarSourcesOutput = z.object({ sources: z.array(AppCalendarSource) });
+export type CalendarSourcesOutput = z.infer<typeof CalendarSourcesOutput>;
 
 export const CalendarEventsInput = z
   .object({
@@ -101,6 +102,7 @@ export const CalendarEventsInput = z
     const days = (Date.parse(to) - Date.parse(from)) / MS_PER_DAY;
     return days > 0 && days <= CALENDAR_EVENTS_MAX_DAYS;
   }, `Choose a range of 1 to ${CALENDAR_EVENTS_MAX_DAYS} days.`);
+export type CalendarEventsInput = z.infer<typeof CalendarEventsInput>;
 
 export const CalendarEventsOutput = z.object({
   events: z.array(AppCalendarEvent),
@@ -116,12 +118,14 @@ export const CalendarEventsOutput = z.object({
     )
     .max(50),
 });
+export type CalendarEventsOutput = z.infer<typeof CalendarEventsOutput>;
 
 export const CreateCalendarEventInput = z.object({
   calendar: AppCalendarRef,
   event: AppEventDraft,
   clientNonce: z.string().min(1).max(200),
 });
+export type CreateCalendarEventInput = z.infer<typeof CreateCalendarEventInput>;
 
 export const UpdateCalendarEventInput = z.object({
   ref: AppEventRef,
@@ -132,5 +136,7 @@ export const UpdateCalendarEventInput = z.object({
     "Change at least one field.",
   ),
 });
+export type UpdateCalendarEventInput = z.infer<typeof UpdateCalendarEventInput>;
 
 export const RemoveCalendarEventInput = z.object({ ref: AppEventRef, scope });
+export type RemoveCalendarEventInput = z.infer<typeof RemoveCalendarEventInput>;
