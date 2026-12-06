@@ -30,3 +30,11 @@ export function matchedCalendarProfileId(
     return undefined;
   }
 }
+
+/** The profile a server's row names, if this deployment still knows it. */
+export function calendarProfileById(
+  id: string,
+  profiles: readonly CalendarToolProfile[] = CALENDAR_PROFILES,
+): CalendarToolProfile | undefined {
+  return profiles.find((profile) => profile.id === id);
+}

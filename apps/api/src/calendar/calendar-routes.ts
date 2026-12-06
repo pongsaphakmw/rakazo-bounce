@@ -6,8 +6,8 @@ export function calendarRoutes(ctx: RouterContext) {
   const calendarEnabled = labEnabled("calendar");
   return {
     calendar: {
-      sources: calendarEnabled.calendar.sources.handler(({ context }) =>
-        deps.calendar.sources(context.actor),
+      sources: calendarEnabled.calendar.sources.handler(({ context, input }) =>
+        deps.calendar.sources(context.actor, input),
       ),
       events: calendarEnabled.calendar.events.handler(({ context, input }) =>
         deps.calendar.events(context.actor, input),

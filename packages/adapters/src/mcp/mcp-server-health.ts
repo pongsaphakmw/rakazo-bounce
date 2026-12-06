@@ -3,6 +3,7 @@ import type { McpServerHealth } from "@rakazo/contracts";
 import { MCP_OAUTH_CLIENT_REQUIRED } from "@rakazo/contracts";
 import type { PrismaClient } from "@rakazo/db";
 import { getLogger } from "@rakazo/logging";
+import type { McpOAuthSummary } from "./mcp-oauth.js";
 
 const HEALTH_MESSAGE_MAX = 2000;
 
@@ -98,4 +99,17 @@ export function mcpServerHealthDto(row: {
     toolCount: row.healthToolCount ?? null,
     checkedAt: row.healthCheckedAt?.toISOString() ?? null,
   };
+}
+
+/** The sign-in state a server shows: a remote server whose saved bearer token passed its check needs no grant. */
+export function mcpServerOAuthStatus(
+  row: { transport: string; healthStatus: string },
+  oauth: McpOAuthSummary,
+): McpOAuthSummary["status"] {
+  return oauth.status === "reconnect" &&
+    oauth.hasBearerToken &&
+    row.transport !== "stdio" &&
+    row.healthStatus === "ok"
+    ? "none"
+    : oauth.status;
 }

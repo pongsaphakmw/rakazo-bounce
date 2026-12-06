@@ -1,6 +1,5 @@
 import type {
   AppCalendarEvent,
-  AppCalendarRef,
   AppCalendarSource,
   CalendarEventsInput,
   CalendarEventsOutput,
@@ -9,7 +8,7 @@ import type {
   RemoveCalendarEventInput,
   UpdateCalendarEventInput,
 } from "@rakazo/contracts";
-import { ClientError, zonedDateTime } from "@rakazo/core";
+import { ClientError } from "@rakazo/core";
 import type { CalendarOwner, PrismaClient, ThreadEvents } from "@rakazo/db";
 import {
   calendarChangesScope,
@@ -18,16 +17,10 @@ import {
   listCalendarEvents,
   updateCalendarEvent,
 } from "@rakazo/db";
-
-type EventTiming = AppCalendarEvent["timing"];
-
-/** A change the calendar it names cannot make yet. */
-export class CalendarUnsupportedError extends ClientError {
-  constructor(message: string) {
-    super("BAD_REQUEST", message, "calendar_unsupported");
-    this.name = "CalendarUnsupportedError";
-  }
-}
+import { CalendarUnsupportedError } from "./calendar-errors.js";
+import { calendarWindow, inCalendarWindow } from "./calendar-window.js";
+import type { ConnectedCalendarDeps } from "./connected-calendars.js";
+import { ConnectedCalendars } from "./connected-calendars.js";
 
 const OWN_SOURCE: AppCalendarSource = {
   source: "own",
@@ -42,29 +35,8 @@ const OWN_SOURCE: AppCalendarSource = {
   ],
 };
 
-/** The days asked for, and the instants they start and end at in the reader's zone. */
-export type CalendarWindow = { from: string; to: string; start: Date; end: Date };
-
-export function calendarWindow(input: { from: string; to: string; timeZone: string }) {
-  const start = zonedDateTime(input.from, input.timeZone);
-  const end = zonedDateTime(input.to, input.timeZone);
-  if (!start || !end) throw new ClientError("BAD_REQUEST", "Choose a valid range of days.");
-  return { from: input.from, to: input.to, start, end } satisfies CalendarWindow;
-}
-
-/** A timed event that overlaps the window's instants, or an all-day event on one of its days. */
-export function inCalendarWindow(timing: EventTiming, window: CalendarWindow): boolean {
-  if (timing.allDay) return timing.start < window.to && timing.end > window.from;
-  return (
-    Date.parse(timing.start) < window.end.getTime() &&
-    Date.parse(timing.end) > window.start.getTime()
-  );
-}
-
-/** Own events have no series, and connected calendars are not served yet. */
-function assertOwnEvent(ref: { calendar: AppCalendarRef }, scope?: "this" | "series") {
-  if (ref.calendar.source !== "own")
-    throw new CalendarUnsupportedError("Connected calendars cannot be changed yet.");
+/** Own events have no series. */
+function assertOwnScope(scope: "this" | "series") {
   if (scope === "series")
     throw new CalendarUnsupportedError("Events in your own calendar do not repeat.");
 }
@@ -73,29 +45,55 @@ const notFound = () => new ClientError("NOT_FOUND", "This event no longer exists
 
 /** The calendar page's reads and writes, for one member in one Space. */
 export class CalendarService {
+  private readonly connected?: ConnectedCalendars;
+
   constructor(
     private readonly deps: {
-      prisma: Pick<PrismaClient, "calendarEvent">;
+      prisma: Pick<PrismaClient, "calendarEvent" | "mcpServer">;
       events: Pick<ThreadEvents, "publishSpaceChange">;
+      /** The member's own MCP servers as calendar sources. Without it only own events are served. */
+      mcp?: Omit<ConnectedCalendarDeps, "prisma">;
     },
-  ) {}
+  ) {
+    if (deps.mcp)
+      this.connected = new ConnectedCalendars(
+        { prisma: deps.prisma, ...deps.mcp },
+        async (actor) => {
+          await this.changed(actor);
+        },
+      );
+  }
 
-  async sources(_actor: CalendarOwner): Promise<CalendarSourcesOutput> {
-    return { sources: [OWN_SOURCE] };
+  async sources(
+    actor: CalendarOwner,
+    input: { refresh?: boolean } = {},
+  ): Promise<CalendarSourcesOutput> {
+    const connected = (await this.connected?.sources(actor, input.refresh === true)) ?? [];
+    return { sources: [OWN_SOURCE, ...connected] };
   }
 
   async events(actor: CalendarOwner, input: CalendarEventsInput): Promise<CalendarEventsOutput> {
     const window = calendarWindow(input);
     const showsOwn = !input.calendars || input.calendars.some((ref) => ref.source === "own");
-    const own = showsOwn ? await listCalendarEvents(this.deps.prisma, actor, window) : [];
-    return { events: own.filter((event) => inCalendarWindow(event.timing, window)), sources: [] };
+    const [own, connected] = await Promise.all([
+      showsOwn ? listCalendarEvents(this.deps.prisma, actor, window) : [],
+      this.connected?.events(actor, window, input.timeZone, input.calendars),
+    ]);
+    return {
+      events: [
+        ...own.filter((event) => inCalendarWindow(event.timing, window)),
+        ...(connected?.events ?? []),
+      ],
+      sources: connected?.sources ?? [],
+    };
   }
 
   async createEvent(
     actor: CalendarOwner,
     input: CreateCalendarEventInput,
   ): Promise<AppCalendarEvent> {
-    assertOwnEvent({ calendar: input.calendar });
+    if (input.calendar.source === "connector")
+      return this.connectedCalendars().createEvent(actor, input.calendar, input);
     const event = await createCalendarEvent(this.deps.prisma, actor, input);
     await this.changed(actor);
     return event;
@@ -106,7 +104,10 @@ export class CalendarService {
     actor: CalendarOwner,
     input: UpdateCalendarEventInput,
   ): Promise<AppCalendarEvent> {
-    assertOwnEvent(input.ref, input.scope);
+    const { calendar } = input.ref;
+    if (calendar.source === "connector")
+      return this.connectedCalendars().updateEvent(actor, calendar, input);
+    assertOwnScope(input.scope);
     const event = await updateCalendarEvent(
       this.deps.prisma,
       actor,
@@ -119,10 +120,19 @@ export class CalendarService {
   }
 
   async removeEvent(actor: CalendarOwner, input: RemoveCalendarEventInput): Promise<{ ok: true }> {
-    assertOwnEvent(input.ref, input.scope);
+    const { calendar } = input.ref;
+    if (calendar.source === "connector")
+      return this.connectedCalendars().removeEvent(actor, calendar, input);
+    assertOwnScope(input.scope);
     if (!(await deleteCalendarEvent(this.deps.prisma, actor, input.ref.eventId))) throw notFound();
     await this.changed(actor);
     return { ok: true };
+  }
+
+  private connectedCalendars(): ConnectedCalendars {
+    if (!this.connected)
+      throw new ClientError("NOT_FOUND", "This calendar is no longer connected.");
+    return this.connected;
   }
 
   private changed(actor: CalendarOwner) {

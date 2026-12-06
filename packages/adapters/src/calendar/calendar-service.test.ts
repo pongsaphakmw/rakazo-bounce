@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { CalendarService, calendarWindow, inCalendarWindow } from "./calendar-service.js";
+import { CalendarService } from "./calendar-service.js";
+import { calendarWindow, inCalendarWindow } from "./calendar-window.js";
 
 const timed = (start: string, end: string, timeZone = "UTC") =>
   ({ allDay: false, start, end, timeZone }) as const;
@@ -100,33 +101,14 @@ describe("CalendarService", () => {
     expect(calendarEvent.findMany).not.toHaveBeenCalled();
   });
 
-  it("refuses connected calendars and whole series before touching storage", async () => {
+  it("refuses a whole series of own events before touching storage", async () => {
     const { calendar, calendarEvent, publishSpaceChange } = service();
-    const connector = {
-      source: "connector",
-      connectorId: "connector-1",
-      calendarId: "work",
-    } as const;
-    const event = { title: "Dentist", timing: allDay("2026-12-07", "2026-12-08") };
-    const refusals = [
-      () => calendar.createEvent(actor, { calendar: connector, event, clientNonce: "nonce-1" }),
-      () =>
-        calendar.updateEvent(actor, {
-          ref: { calendar: connector, eventId: "event-1" },
-          scope: "this",
-          changes: { title: "Dentist" },
-        }),
-      () =>
-        calendar.removeEvent(actor, {
-          ref: { calendar: { source: "own" }, eventId: "event-1" },
-          scope: "series",
-        }),
-    ];
-    for (const refusal of refusals)
-      await expect(refusal()).rejects.toMatchObject({
-        kind: "BAD_REQUEST",
-        code: "calendar_unsupported",
-      });
+    await expect(
+      calendar.removeEvent(actor, {
+        ref: { calendar: { source: "own" }, eventId: "event-1" },
+        scope: "series",
+      }),
+    ).rejects.toMatchObject({ kind: "BAD_REQUEST", code: "calendar_unsupported" });
     for (const method of Object.values(calendarEvent)) expect(method).not.toHaveBeenCalled();
     expect(publishSpaceChange).not.toHaveBeenCalled();
   });
