@@ -11,6 +11,7 @@ import type {
   AgentRunRequest,
   AgentRuntime,
   AgentRuntimeEvent,
+  RuntimeEndReason,
 } from "@rakazo/adapter-kit";
 import { abortableDelay, pollUntil } from "@rakazo/core";
 import { bestEffort, getLogger } from "@rakazo/logging";
@@ -544,13 +545,19 @@ async function runAcpTurn(
     // A call the CLI was cancelled during still settles its result, which may carry the reply.
     await toolsDone;
     // The same endings as a turn in the runtime this one wraps.
+    const emptyEnding = !host.pausePending && !replyText.trim() && !request.allowSilentEmpty;
     const ending = toolBudget.exceeded
       ? toolCallBudgetExceededMessage(toolBudget.limit)
       : !host.pausePending && terminatedReply
         ? terminatedReply
-        : !host.pausePending && !replyText.trim() && !request.allowSilentEmpty
+        : emptyEnding
           ? request.emptyResponseText?.trim() || "No response. Try again."
           : undefined;
+    const endReason: RuntimeEndReason | undefined = toolBudget.exceeded
+      ? "tool_cap"
+      : !terminatedReply && emptyEnding
+        ? "empty_reply"
+        : undefined;
     if (ending) {
       const text = replyText.trim() ? `\n\n${ending}` : ending;
       push({ type: "text", text });
@@ -566,7 +573,11 @@ async function runAcpTurn(
       }
     }
     // Helpers read the answer from here.
-    push(replyText.trim() ? { type: "done", text: replyText } : { type: "done" });
+    push({
+      type: "done",
+      ...(replyText.trim() ? { text: replyText } : {}),
+      ...(endReason ? { endReason } : {}),
+    });
   } catch (error) {
     if (error instanceof TurnAborted || (signal.aborted && !violation)) {
       // Stopped before the CLI said anything about the new message: it may never have received

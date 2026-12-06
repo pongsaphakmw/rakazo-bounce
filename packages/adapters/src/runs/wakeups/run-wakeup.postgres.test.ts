@@ -697,6 +697,7 @@ describePostgres("direct run dispatch (PostgreSQL)", () => {
         leaseOwner: "fixture-worker",
         leaseFence: 1,
         outcome: "completed",
+        workPlanReminders: 2,
         blocks: [{ kind: "text", text: "fixture final-only reply" }],
       });
       expect(
@@ -708,6 +709,8 @@ describePostgres("direct run dispatch (PostgreSQL)", () => {
         expect.objectContaining({
           "run.total_ms": expect.any(Number),
           "run.first_response_ms": expect.any(Number),
+          "run.end_reason": "completed",
+          "run.work_plan_reminders": 2,
         }),
       );
     } finally {

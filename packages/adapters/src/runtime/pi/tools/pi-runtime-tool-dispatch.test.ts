@@ -2059,7 +2059,7 @@ describe("Pi connector tool dispatch", () => {
       type: "text",
       text: MISSING_TOOL_FINAL_RESPONSE_ERROR,
     });
-    expect(events.at(-1)).toEqual({ type: "done" });
+    expect(events.at(-1)).toEqual({ type: "done", endReason: "silent_after_tools" });
   });
 
   it("keeps FYI bot-message wakes silent when the model produces nothing", async () => {
@@ -2095,7 +2095,7 @@ describe("Pi connector tool dispatch", () => {
       type: "text",
       text: "No response. Try again.",
     });
-    expect(events).toEqual([{ type: "done" }]);
+    expect(events).toEqual([{ type: "done", endReason: "empty_reply" }]);
   });
 
   it("still asks the user to retry when a normal empty turn produces nothing", async () => {
@@ -2133,6 +2133,7 @@ describe("Pi connector tool dispatch", () => {
     expect(events.at(-1)).toEqual({
       type: "done",
       text: "No response. Try again.",
+      endReason: "empty_reply",
     });
   });
 
@@ -2172,6 +2173,7 @@ describe("Pi connector tool dispatch", () => {
     expect(events.at(-1)).toEqual({
       type: "done",
       text: "Update from Researcher: The answer is 42.",
+      endReason: "empty_reply",
     });
   });
 
@@ -2207,6 +2209,7 @@ describe("Pi connector tool dispatch", () => {
     expect(events.at(-1)).toEqual({
       type: "done",
       text: "No response. Try again.",
+      endReason: "empty_reply",
     });
   });
 
@@ -2292,6 +2295,7 @@ describe("Pi connector tool dispatch", () => {
     expect(events.at(-1)).toEqual({
       type: "done",
       text: "I stopped after reaching the limit of 80 tool calls in this turn. Send another message to continue.",
+      endReason: "tool_cap",
     });
   });
 

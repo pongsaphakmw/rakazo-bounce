@@ -6,6 +6,9 @@ import type * as ComputerLifecycleModule from "../../computers/computer-lifecycl
 import { isLoopGuardStopText, MAX_CONSECUTIVE_OVER_LIMIT_ACTION_CALLS } from "../turn/tool-loop.js";
 
 const provisionComputer = vi.hoisted(() => vi.fn());
+const pauseRoutineAfterRepeatedFailures = vi.hoisted(() => vi.fn(async () => undefined));
+
+vi.mock("../../routines/routine-failure-pause.js", () => ({ pauseRoutineAfterRepeatedFailures }));
 
 vi.mock("../../computers/computer-lifecycle.js", async (importOriginal) => ({
   ...(await importOriginal<typeof ComputerLifecycleModule>()),
@@ -64,7 +67,12 @@ type Answer = { text?: string; calls?: Array<{ name: string; args: object }> };
  */
 async function runLoop(
   answer: (request: number) => Answer,
-  { listing = (_call: number) => [REPORT], learning = false, finalized = true } = {},
+  {
+    listing = (_call: number) => [REPORT],
+    learning = false,
+    finalized = true,
+    routine = false,
+  } = {},
 ) {
   vi.stubEnv("RAKAZO_LOCAL_MODELS", "example-model");
   vi.stubEnv("RAKAZO_LOCAL_VISION_MODELS", "example-model");
@@ -119,9 +127,9 @@ async function runLoop(
     spaceId: "space-1",
     userId: "user-1",
     status: "queued" as string,
-    trigger: "user",
+    trigger: routine ? "routine" : "user",
     sourceMessageId: "message-1",
-    routineId: null,
+    routineId: routine ? "routine-1" : null,
     retryOfRunId: null,
     leaseOwner: null as string | null,
     leaseFence: 0,
@@ -430,6 +438,9 @@ describe("over-limit computer_act batches through the run loop", () => {
       /^I got stuck calling Computer act with too many actions 4 times in a row without making progress, so I stopped early\./,
     );
     expect(isLoopGuardStopText(finalText)).toBe(true);
+    expect(finalizeRun).toHaveBeenCalledWith(
+      expect.objectContaining({ outcome: "completed", endReason: "stuck" }),
+    );
     for (const request of requests.slice(1)) {
       expect(toolResultTexts(request.messages).at(-1)).toContain(REFUSAL);
     }
@@ -459,6 +470,56 @@ describe("over-limit computer_act batches through the run loop", () => {
     expect(act).not.toHaveBeenCalled();
     expect(finalText).toContain("with too many actions 4 times in a row");
     expect(finalText).not.toContain("the same input");
+  }, 30_000);
+});
+
+describe("a routine run the loop guard stops", () => {
+  it("counts toward pausing the routine", async () => {
+    pauseRoutineAfterRepeatedFailures.mockClear();
+    await runLoop(() => ({ calls: [LISTING] }), { listing: unreadable, routine: true });
+
+    expect(pauseRoutineAfterRepeatedFailures).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ routineId: "routine-1", userId: "user-1" }),
+    );
+  }, 30_000);
+});
+
+describe("turns that end without a reply through the run loop", () => {
+  it("records the tool-call limit as the end reason", async () => {
+    vi.stubEnv("MAX_TOOL_CALLS_PER_TURN", "2");
+    const { finalizeRun, finalText } = await runLoop(() => ({ calls: [LISTING] }), {
+      listing: (call) => [{ ...REPORT, size: call }],
+    });
+
+    expect(finalText).toContain("I stopped after reaching the limit of 2 tool calls");
+    expect(finalizeRun).toHaveBeenCalledWith(
+      expect.objectContaining({ outcome: "completed", endReason: "tool_cap" }),
+    );
+  }, 30_000);
+
+  it("counts the reminder sent while the work plan still has open steps", async () => {
+    const plan = {
+      name: "work_plan",
+      args: { steps: [{ text: "Check the report", done: false }] },
+    };
+    const { requests, finalizeRun } = await runLoop((n) =>
+      n === 1 ? { calls: [plan] } : { text: "All done." },
+    );
+
+    expect(requests).toHaveLength(3);
+    expect(finalizeRun).toHaveBeenCalledWith(
+      expect.objectContaining({ outcome: "completed", workPlanReminders: 1 }),
+    );
+  }, 30_000);
+
+  it("records an empty model reply as the end reason", async () => {
+    const { finalizeRun, finalText } = await runLoop(() => ({ text: "" }));
+
+    expect(finalText).toBe("No response. Try again.");
+    expect(finalizeRun).toHaveBeenCalledWith(
+      expect.objectContaining({ outcome: "completed", endReason: "empty_reply" }),
+    );
   }, 30_000);
 });
 

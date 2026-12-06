@@ -281,6 +281,7 @@ export function createJobReconciler(
             sourceMessageId: true,
             status: true,
             error: true,
+            endReason: true,
             bot: { select: { name: true } },
           },
         });
@@ -297,9 +298,11 @@ export function createJobReconciler(
                 ? `Could not complete the delegated request: ${run.error ?? "unknown error"}`
                 : transcript.text ||
                   "The delegated bot completed its turn without a written summary.";
-            // Loop-guard stops complete without an error; their persisted final text
-            // is the only marker available when the executor's outcome delivery fails.
-            const loopGuardStop = isLoopGuardStopText(transcript.text);
+            // Loop-guard stops complete without an error. A run the previous release ended
+            // stored no reason, so its final text is the only marker.
+            const loopGuardStop =
+              run.endReason === "stuck" ||
+              (run.endReason === null && isLoopGuardStopText(transcript.text));
             // Same stable delivery key as the executor path (auto-outcome:<runId>), so a
             // concurrent or earlier return is replayed instead of double-posted. Progress-only
             // transcripts (all mid-turn user-progress messages) return as status.

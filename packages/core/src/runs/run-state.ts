@@ -20,6 +20,19 @@ export const QUEUE_HOLDING_RUN_STATUSES = ACTIVE_RUN_STATUSES.filter(
   (status) => status !== "waiting_input",
 );
 const TERMINAL: RunStatus[] = ["completed", "failed", "cancelled"];
+
+/**
+ * Why a run ended, finer than its status, which several endings share. A cancelled run keeps only
+ * its status, and a run the previous release ended stores none.
+ */
+export type RunEndReason =
+  | "completed"
+  | "stuck"
+  | "tool_cap"
+  | "empty_reply"
+  | "silent_after_tools"
+  | "failed";
+
 /**
  * These turns carry their own prompt and must not take a user message as steering.
  * Routine and webhook runs are not the conversation, and neither is a wake from another bot:

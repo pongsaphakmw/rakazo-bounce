@@ -804,6 +804,8 @@ export interface AgentRunRequest {
    * Stored with the reply and handed back as that reply's history `transcript`, never shown.
    */
   onTranscript?: (transcript: string) => void;
+  /** Called each time the reminder about open work plan steps is sent to the model. */
+  onWorkPlanReminder?: () => void;
   /** Atomically claim durable user steering at the runtime's next safe turn boundary. */
   claimSteering?: (seenIds: string[]) => Promise<AgentSteeringMessage[]>;
   /**
@@ -942,7 +944,10 @@ export type AgentRuntimeEvent =
       progress?: string;
       result?: string;
     }
-  | { type: "done"; text?: string };
+  | { type: "done"; text?: string; endReason?: RuntimeEndReason };
+
+/** A turn's ending that read as a plain reply, set only by the runtime that decided it. */
+export type RuntimeEndReason = "tool_cap" | "empty_reply" | "silent_after_tools";
 
 export interface AgentRuntimeCapabilities {
   streaming: boolean;

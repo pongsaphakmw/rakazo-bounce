@@ -6,9 +6,9 @@ import { routineGroupThreadId } from "./routine-thread.js";
 import { postRoutineWatchMessage } from "./routine-watch.js";
 
 /**
- * Failed runs in a row that pause a routine. A passing outage rarely fails more than a run or
- * two; five in a row is a fault the user has to fix, and an every-minute routine stops within
- * minutes instead of failing all day.
+ * Failed runs in a row that pause a routine, runs the loop guard stopped included. A passing
+ * outage rarely fails more than a run or two; five in a row is a fault the user has to fix, and
+ * an every-minute routine stops within minutes instead of failing all day.
  */
 export const ROUTINE_FAILURE_PAUSE_AFTER = 5;
 
@@ -17,13 +17,16 @@ type RoutineFailurePauseDeps = {
   events: Pick<ThreadEvents, "notify" | "publishSpaceChange">;
 };
 
-/** The latest error when the owner's last runs of the active routine all failed alike, or null. */
+/**
+ * The streak when the owner's last runs of the active routine all failed alike, or all got
+ * stopped by the loop guard (then its error is null), or null when they did not end the same way.
+ */
 async function failingStreak(
   client: Prisma.TransactionClient,
   run: RoutineRunRef,
 ): Promise<{
   name: string;
-  error: string;
+  error: string | null;
   routine: { threadId: string | null; spaceId: string };
 } | null> {
   const routine = await client.routine.findUnique({
@@ -48,19 +51,24 @@ async function failingStreak(
     },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: ROUTINE_FAILURE_PAUSE_AFTER,
-    select: { status: true, error: true },
+    select: { status: true, error: true, endReason: true },
   });
-  const error = recent[0]?.error;
-  if (!error || isServerRunError(error) || recent.length < ROUTINE_FAILURE_PAUSE_AFTER) {
-    return null;
-  }
+  const [latest] = recent;
+  if (!latest || recent.length < ROUTINE_FAILURE_PAUSE_AFTER) return null;
+  if (latest.status === "failed" && (!latest.error || isServerRunError(latest.error))) return null;
   // A different failure, such as an internal error the call site never counts, breaks it.
-  const cause = failureCause(error);
-  return recent.every(
-    (row) => row.status === "failed" && row.error && failureCause(row.error) === cause,
-  )
-    ? { name: routine.name, error, routine }
+  const cause = rowCause(latest);
+  return cause && recent.every((row) => rowCause(row) === cause)
+    ? { name: routine.name, error: latest.error, routine }
     : null;
+}
+
+const STUCK_CAUSE = "run.stuck";
+
+/** What a run failed or stopped for, or undefined when it got through. */
+function rowCause(row: { status: string; error: string | null; endReason: string | null }) {
+  if (row.status === "completed") return row.endReason === "stuck" ? STUCK_CAUSE : undefined;
+  return row.error ? failureCause(row.error) : undefined;
 }
 
 function failureCause(error: string): string {
@@ -69,9 +77,9 @@ function failureCause(error: string): string {
 }
 
 /**
- * A run of the routine just failed for a reason the user has to fix. If the owner's last runs
- * all failed the same way, turn the routine off and say why in its chat. Cancelled runs are
- * skipped, and a success or any other failure breaks the streak.
+ * A run of the routine just failed, or was stopped as stuck, for a reason the user has to fix. If
+ * the owner's last runs all ended the same way, turn the routine off and say why in its chat.
+ * Cancelled runs are skipped, and a success or any other ending breaks the streak.
  */
 export async function pauseRoutineAfterRepeatedFailures(
   deps: RoutineFailurePauseDeps,
@@ -95,13 +103,13 @@ export async function pauseRoutineAfterRepeatedFailures(
     }),
   );
   if (!paused) return;
-  const { kind, summary } = normalizeRunError(paused.error);
+  const failure = paused.error ? normalizeRunError(paused.error) : undefined;
   getLogger().warn("routine.paused_after_failures", {
     "routine.id": run.routineId,
     "space.id": run.spaceId,
     "bot.id": run.botId,
     "routine.failure_count": ROUTINE_FAILURE_PAUSE_AFTER,
-    "run.failure_kind": kind ?? "unclassified",
+    "run.failure_kind": failure ? (failure.kind ?? "unclassified") : "stuck",
   });
   await bestEffort(
     "routine failure pause change",
@@ -122,6 +130,6 @@ export async function pauseRoutineAfterRepeatedFailures(
     threadId,
     botId: run.botId,
     role: "bot",
-    text: `I paused the **${paused.name}** routine because its last ${ROUTINE_FAILURE_PAUSE_AFTER} runs failed: ${summary}\n\nReply here and I'll help fix it.`,
+    text: `I paused the **${paused.name}** routine because its last ${ROUTINE_FAILURE_PAUSE_AFTER} runs ${failure ? `failed: ${failure.summary}` : "got stuck repeating the same step."}\n\nReply here and I'll help fix it.`,
   });
 }

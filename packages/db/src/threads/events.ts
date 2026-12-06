@@ -6,6 +6,7 @@ import {
   STEP_SCREENSHOT_MIME_TYPES,
   ThreadActivityPayloadSchema,
 } from "@rakazo/contracts";
+import type { RunEndReason } from "@rakazo/core";
 import {
   BACKGROUND_HELPER_TRIGGER,
   callIdFromClientNonce,
@@ -182,6 +183,8 @@ interface FinalizeRunBase {
   attemptId: string;
   leaseOwner: string;
   leaseFence: number;
+  /** How many times the open-steps reminder fired in the attempt that ended the run, for its log line. */
+  workPlanReminders?: number;
   /**
    * Runs last in the finalize transaction, so work recorded for the run's end (the backup job of
    * a goal check) exists only if the run ended. Returns the goal to check, if any.
@@ -196,6 +199,8 @@ export type FinalizeRunInput = FinalizeRunBase &
   (
     | {
         outcome: "completed";
+        /** Why the run ended when it was not a plain reply; stored as `completed` otherwise. */
+        endReason?: Exclude<RunEndReason, "completed" | "failed">;
         /** Steps may carry their tool and kept calls; they are stored apart from the blocks. */
         blocks: MessageBlock[];
         markUnread?: boolean;
@@ -797,6 +802,10 @@ export async function finalizeRun(
   getLogger().info("run.finished", {
     "run.id": input.runId,
     "run.outcome": input.outcome,
+    "run.end_reason": runEndReason(input),
+    ...(input.workPlanReminders === undefined
+      ? {}
+      : { "run.work_plan_reminders": input.workPlanReminders }),
     ...timing,
     "space.id": input.spaceId,
     "thread.id": input.threadId,
@@ -807,6 +816,10 @@ export async function finalizeRun(
     continuationRunId: committed.continuationRunId,
     ...(committed.goalId ? { goalId: committed.goalId } : {}),
   };
+}
+
+function runEndReason(input: FinalizeRunInput): RunEndReason {
+  return input.outcome === "failed" ? "failed" : (input.endReason ?? "completed");
 }
 
 /** Stamps one turn-level wall-clock duration on the final tool block. */
@@ -865,6 +878,7 @@ async function finalizeRunOnce(
       },
       data: {
         status: input.outcome,
+        endReason: runEndReason(input),
         error: input.outcome === "failed" ? input.error : null,
         completedAt: now,
         leaseOwner: null,

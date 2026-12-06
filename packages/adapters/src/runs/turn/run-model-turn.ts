@@ -347,6 +347,9 @@ function modelTurnRequest(
     onTranscript: (transcript) => {
       state.reply.transcript = transcript;
     },
+    onWorkPlanReminder: () => {
+      state.workPlanReminders += 1;
+    },
     onToolCompleted: (completion) => {
       if (effects.restoredPending?.executionId === completion.executionId)
         effects.restoredPending = undefined;

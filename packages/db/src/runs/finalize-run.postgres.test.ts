@@ -123,4 +123,56 @@ describePostgres("finalizing a run (PostgreSQL)", () => {
     },
     THREAD_LOCK_HOLD_MS * 4,
   );
+
+  it.each([
+    { name: "a stuck stop", ending: { outcome: "completed", endReason: "stuck" }, stored: "stuck" },
+    { name: "a plain reply", ending: { outcome: "completed" }, stored: "completed" },
+    {
+      name: "a failure",
+      ending: { outcome: "failed", error: "Request timed out." },
+      stored: "failed",
+    },
+  ] as const)("stores the end reason of $name", async ({ ending, stored }) => {
+    const task = await system.task.create({
+      data: { spaceId, botId, threadId, userId, prompt: "end reason", status: "running" },
+    });
+    const run = await system.run.create({
+      data: {
+        spaceId,
+        botId,
+        threadId,
+        taskId: task.id,
+        userId,
+        status: "running",
+        trigger: "user",
+        startedAt: new Date(),
+        leaseOwner: "worker-1",
+        leaseFence: 1,
+      },
+    });
+    const attempt = await system.attempt.create({
+      data: { runId: run.id, fence: 1, status: "running" },
+    });
+
+    await runAsTenant({ spaceId, userId }, () =>
+      finalizeRun(prisma, {
+        spaceId,
+        threadId,
+        botId,
+        runId: run.id,
+        taskId: task.id,
+        attemptId: attempt.id,
+        leaseOwner: "worker-1",
+        leaseFence: 1,
+        ...(ending.outcome === "failed"
+          ? ending
+          : { ...ending, blocks: [{ kind: "text", text: "Ended." }] }),
+      }),
+    );
+
+    expect(await system.run.findUniqueOrThrow({ where: { id: run.id } })).toMatchObject({
+      status: ending.outcome,
+      endReason: stored,
+    });
+  });
 });

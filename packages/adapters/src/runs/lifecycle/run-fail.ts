@@ -165,6 +165,7 @@ export async function failRun(
     leaseFence: ctx.fence,
     outcome: "failed",
     error: message,
+    workPlanReminders: ctx.state.workPlanReminders,
     // A fresh run has fresh tool effect keys. Only offer it when this was the first
     // attempt and its model failed before any tool could have done work.
     retryable:

@@ -807,7 +807,14 @@ describe("createJobReconciler", () => {
     );
   });
 
-  it("recovers a completed loop-guard stop as an unread result", async () => {
+  it.each([
+    { source: "its stored end reason", endReason: "stuck", text: "I could not finish this." },
+    {
+      source: "its final text, for a run the previous release ended",
+      endReason: null,
+      text: loopGuardStopText("search", { key: undefined, count: 8 }),
+    },
+  ])("recovers a completed loop-guard stop as an unread result from $source", async (stop) => {
     const terminalRun = {
       id: "run-loop-guard",
       spaceId: "workspace-1",
@@ -817,9 +824,9 @@ describe("createJobReconciler", () => {
       sourceMessageId: "message-1",
       status: "completed",
       error: null,
+      endReason: stop.endReason,
       bot: { name: "Researcher" },
     };
-    const stuckText = loopGuardStopText("search", { key: undefined, count: 8 });
     const prisma = {
       run: {
         findMany: vi.fn(async (args: { where?: Record<string, unknown> } = {}) =>
@@ -832,7 +839,7 @@ describe("createJobReconciler", () => {
       message: {
         findMany: vi.fn(async () => [
           { blocks: [{ kind: "text", text: "Searching…" }], clientNonce: null },
-          { blocks: [{ kind: "text", text: stuckText }], clientNonce: null },
+          { blocks: [{ kind: "text", text: stop.text }], clientNonce: null },
         ]),
       },
     } as unknown as PrismaClient;
@@ -846,7 +853,7 @@ describe("createJobReconciler", () => {
       { prisma, jobs, events },
       terminalRun,
       { id: "bot-1", name: "Researcher" },
-      stuckText,
+      stop.text,
       "result",
       { forceUnread: true },
     );

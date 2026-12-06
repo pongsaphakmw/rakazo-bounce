@@ -17,6 +17,7 @@ import type {
   AgentSteeringMessage,
   AgentUsage,
   ModelCallObserver,
+  RuntimeEndReason,
 } from "@rakazo/adapter-kit";
 import { ModelAccountError, ModelOutputError, TransientModelError } from "@rakazo/adapter-kit";
 import {
@@ -1019,6 +1020,7 @@ export class PiAgentRuntime implements AgentRuntime {
                 : [];
             if (openSteps.length > 0) {
               openWorkContinuations += 1;
+              request.onWorkPlanReminder?.();
               toolCallsAtOpenWorkReminder = toolCalls;
               agent.followUp({
                 role: "user",
@@ -1338,7 +1340,9 @@ export class PiAgentRuntime implements AgentRuntime {
             }
           }
         }
+        let endReason: RuntimeEndReason | undefined;
         if (budgetExceeded) {
+          endReason = "tool_cap";
           const budgetMessage = toolCallBudgetExceededMessage(host.toolCallBudget.limit);
           if (streamed.trim()) {
             const suffix = `\n\n${budgetMessage}`;
@@ -1362,6 +1366,7 @@ export class PiAgentRuntime implements AgentRuntime {
           if (request.allowSilentEmpty) {
             // Scheduled/FYI runs may finish after tools with no user-visible text.
             streamed = "";
+            endReason = "silent_after_tools";
           } else {
             throw new ModelOutputError(MISSING_TOOL_FINAL_RESPONSE_ERROR);
           }
@@ -1377,6 +1382,9 @@ export class PiAgentRuntime implements AgentRuntime {
           } else if (wouldEndEmpty()) {
             streamed = request.emptyResponseText?.trim() || "No response. Try again.";
             queue.push({ type: "text", text: streamed });
+            endReason = "empty_reply";
+          } else if (toolCalls === 0) {
+            endReason = "empty_reply";
           }
         }
         // A turn that started fresh and ended in the model's own reply is kept as it was sent.
@@ -1398,7 +1406,11 @@ export class PiAgentRuntime implements AgentRuntime {
               );
           if (transcript) request.onTranscript(transcript);
         }
-        queue.push(streamed.trim() ? { type: "done", text: streamed } : { type: "done" });
+        queue.push({
+          type: "done",
+          ...(streamed.trim() ? { text: streamed } : {}),
+          ...(endReason ? { endReason } : {}),
+        });
       } catch (error) {
         span?.setStatus({ status: "error" });
         const message = sanitizeError(error instanceof Error ? error.message : String(error));

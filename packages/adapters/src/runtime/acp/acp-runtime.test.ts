@@ -419,12 +419,17 @@ describe("acpAgentRuntime", () => {
   it("answers with the run's fallback text when the agent ends without a reply", async () => {
     const runtime = acpAgentRuntime(fallback, descriptor(), { accessCheck: allowed });
 
-    const { text } = await collect(
+    const { text, events } = await collect(
       runtime,
       request({ prompt: "stay silent", emptyResponseText: "Nothing to add." }),
     );
 
     expect(text).toBe("Nothing to add.");
+    expect(events.at(-1)).toEqual({
+      type: "done",
+      text: "Nothing to add.",
+      endReason: "empty_reply",
+    });
   });
 
   it("gives a helper its answer in the done event", async () => {

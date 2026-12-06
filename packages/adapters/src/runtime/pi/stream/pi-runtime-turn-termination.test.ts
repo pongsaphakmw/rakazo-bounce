@@ -282,6 +282,7 @@ it("keeps the tool-call budget reply ahead of a terminating result", async () =>
   expect(events.at(-1)).toEqual({
     type: "done",
     text: "I stopped after reaching the limit of 2 tool calls in this turn. Send another message to continue.",
+    endReason: "tool_cap",
   });
 });
 

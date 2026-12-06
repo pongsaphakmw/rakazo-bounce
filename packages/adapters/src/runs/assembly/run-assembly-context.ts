@@ -153,6 +153,7 @@ export async function createRunContext(
     },
     toolCallStreak: { key: undefined, count: 0 },
     overLimitActionCalls: 0,
+    workPlanReminders: 0,
     toolResults: new Map(),
     tainted: initiallyTainted,
     taintedBeyondOwnComputer: initiallyTainted,

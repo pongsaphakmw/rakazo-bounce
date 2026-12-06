@@ -57,7 +57,11 @@ describePostgres("pausing a routine whose runs keep failing (PostgreSQL)", () =>
       events: { notify: vi.fn(async () => undefined), publishSpaceChange: vi.fn() },
     };
     let at = Date.now() - 60 * 60_000;
-    const record = async (status: "completed" | "failed" | "cancelled", error?: string) => {
+    const record = async (
+      status: "completed" | "failed" | "cancelled",
+      error?: string,
+      endReason?: "stuck",
+    ) => {
       const task = await system.task.create({
         data: { ...identity, prompt: "fixture", status: "completed" },
       });
@@ -70,12 +74,21 @@ describePostgres("pausing a routine whose runs keep failing (PostgreSQL)", () =>
           trigger: "routine",
           status,
           error: error ?? null,
+          endReason: endReason ?? null,
           createdAt: new Date(at),
         },
       });
     };
     const fail = async (error = TIMEOUT) => {
       await record("failed", error);
+      await pauseRoutineAfterRepeatedFailures(
+        deps,
+        { ...identity, routineId: routine.id },
+        new Date(at),
+      );
+    };
+    const stop = async () => {
+      await record("completed", undefined, "stuck");
       await pauseRoutineAfterRepeatedFailures(
         deps,
         { ...identity, routineId: routine.id },
@@ -91,7 +104,7 @@ describePostgres("pausing a routine whose runs keep failing (PostgreSQL)", () =>
       system.message.count({ where: { threadId: identity.threadId, role: "bot" } });
     const before = await botMessages();
     const pauseMessages = async () => (await botMessages()) - before;
-    return { routine, deps, record, fail, read, pauseMessages };
+    return { routine, deps, record, fail, stop, read, pauseMessages };
   }
 
   it("pauses once after consecutive failures and says why", async () => {
@@ -134,6 +147,23 @@ describePostgres("pausing a routine whose runs keep failing (PostgreSQL)", () =>
     for (let index = 1; index < ROUTINE_FAILURE_PAUSE_AFTER; index += 1) {
       await record("failed", "TypeError: Cannot read properties of undefined");
     }
+    await fail();
+    expect(await read()).toMatchObject({ active: true });
+  });
+
+  it("pauses after consecutive runs the loop guard stopped", async () => {
+    const { stop, read, pauseMessages } = await fixture();
+    for (let index = 1; index < ROUTINE_FAILURE_PAUSE_AFTER; index += 1) await stop();
+    expect(await read()).toMatchObject({ active: true });
+
+    await stop();
+    expect(await read()).toEqual({ active: false, nextRunAt: null });
+    expect(await pauseMessages()).toBe(1);
+  });
+
+  it("does not mix stopped and failed runs into one streak", async () => {
+    const { fail, stop, read } = await fixture();
+    for (let index = 1; index < ROUTINE_FAILURE_PAUSE_AFTER; index += 1) await stop();
     await fail();
     expect(await read()).toMatchObject({ active: true });
   });

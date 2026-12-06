@@ -1355,6 +1355,8 @@ model Run {
   groupReplyOptional   Boolean           @default(false)
   promptVersion        String?
   error                String?
+  // Why the run ended (RunEndReason in core); null when cancelled or ended by the previous release.
+  endReason            String?
   leaseOwner           String?
   leaseFence           Int               @default(0)
   leaseExpiresAt       DateTime?

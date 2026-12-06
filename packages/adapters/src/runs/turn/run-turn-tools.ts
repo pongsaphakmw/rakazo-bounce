@@ -1,8 +1,9 @@
 import { humanizeToolName, isBackgroundRunTrigger } from "@rakazo/core";
-import { getLogger } from "@rakazo/logging";
+import { bestEffort, getLogger } from "@rakazo/logging";
 import { isToolPauseResult } from "../../approvals/approval-effect.js";
 import { returnBotMessageOutcome } from "../../messaging/bot-messages.js";
 import { clearRoutineBackoff } from "../../routines/routine-backoff.js";
+import { pauseRoutineAfterRepeatedFailures } from "../../routines/routine-failure-pause.js";
 import { connectorStepNames } from "../../runtime/pi/tools/pi-runtime-tools.js";
 import type { RunContext } from "../assembly/run-context.js";
 import { publishMessage, redactBlocks } from "../assembly/run-messages.js";
@@ -201,6 +202,8 @@ async function stopStuckToolLoop(ctx: RunContext, toolName: string, refusal?: To
     leaseOwner: workerId,
     leaseFence: fence,
     outcome: "completed",
+    endReason: "stuck",
+    workPlanReminders: ctx.state.workPlanReminders,
     blocks: isBackgroundRunTrigger(run.trigger) ? [] : [{ kind: "text", text: stuckText }],
   });
   if (!stopped) return;
@@ -233,6 +236,18 @@ async function stopStuckToolLoop(ctx: RunContext, toolName: string, refusal?: To
     await clearRoutineBackoff(deps, { routineId: run.routineId, userId: run.userId });
   }
   await enqueueSteeringContinuation(deps, stopped.continuationRunId);
+  if (run.trigger === "routine" && run.routineId) {
+    // A routine that gets stuck every time is a fault its owner has to fix, like one that fails.
+    await bestEffort(
+      "routine stuck pause",
+      pauseRoutineAfterRepeatedFailures(deps, {
+        routineId: run.routineId,
+        userId: run.userId,
+        spaceId: run.spaceId,
+        botId: bot.id,
+      }),
+    );
+  }
   if (run.trigger === "bot_message") {
     await returnBotMessageOutcome(
       deps,

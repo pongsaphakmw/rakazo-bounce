@@ -44,6 +44,7 @@ import {
   stripStrayNoResponse,
 } from "../assembly/silent-reply.js";
 import { keptTurnTranscript, saveLatestStepScreenshot } from "../turn/tool-step-calls.js";
+import { completedRunEndReason } from "./run-end-reason.js";
 import { enqueueSteeringContinuation, renewRunLease } from "./run-lifecycle.js";
 import {
   completionMarksUnread,
@@ -130,7 +131,7 @@ export async function completeRun(ctx: RunContext) {
   await ctx.computer.checkpoint.flush();
   ctx.state.terminalCheckpointComplete = true;
 
-  const { blocks, text, groupSilentEnd } = await finalReply(ctx);
+  const { blocks, text, groupSilentEnd, endReason } = await finalReply(ctx);
   if (!(await renewRunLease(deps, runId, ctx.workerId, ctx.fence))) return;
   const botMessageOutcome =
     run.trigger === "bot_message"
@@ -151,6 +152,8 @@ export async function completeRun(ctx: RunContext) {
     leaseOwner: ctx.workerId,
     leaseFence: ctx.fence,
     outcome: "completed",
+    ...(endReason ? { endReason } : {}),
+    workPlanReminders: ctx.state.workPlanReminders,
     blocks,
     markUnread: !groupSilentEnd && marksUnread,
     // Only a reply that holds the whole turn stands for it; earlier messages of this run would
@@ -351,7 +354,19 @@ async function finalReply(ctx: RunContext) {
   ) {
     throw new Error(TOOL_STEPS_WITHOUT_RESPONSE);
   }
-  return { blocks, text, groupSilentEnd };
+  const endReason = completedRunEndReason({
+    runtime: ctx.state.runtimeEndReason,
+    intended:
+      reply.publishedMidTurnUserMessage ||
+      reply.publishedTerminalSubagent ||
+      reply.explicitNoResponse ||
+      groupSilentEnd ||
+      ctx.state.handedOff ||
+      isBackgroundRunTrigger(run.trigger),
+    fallbackAdded: completionBlocks.length > silentReply.blocks.length,
+    usedTools: silentReply.blocks.some((block) => block.kind === "steps"),
+  });
+  return { blocks, text, groupSilentEnd, endReason };
 }
 
 // Last, and never fatal: the run is already finalized, so a failure here must not reach

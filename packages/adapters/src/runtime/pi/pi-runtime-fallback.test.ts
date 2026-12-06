@@ -3206,7 +3206,11 @@ describe("Pi runtime empty replies", () => {
       backupA.provider,
       backupA.provider,
     ]);
-    expect(events.at(-1)).toEqual({ type: "done", text: "No response. Try again." });
+    expect(events.at(-1)).toEqual({
+      type: "done",
+      text: "No response. Try again.",
+      endReason: "empty_reply",
+    });
   });
 
   it("does not repeat an empty reply in a run allowed to stay silent", async () => {
@@ -3216,7 +3220,7 @@ describe("Pi runtime empty replies", () => {
     const events = await run(input);
 
     expect(providerState.stream).toHaveBeenCalledOnce();
-    expect(events.at(-1)).toEqual({ type: "done" });
+    expect(events.at(-1)).toEqual({ type: "done", endReason: "empty_reply" });
   });
 
   it("leaves an empty reply after tool work to the runtime's own follow-up", async () => {
