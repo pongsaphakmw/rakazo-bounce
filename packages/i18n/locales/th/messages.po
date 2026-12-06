@@ -31,6 +31,11 @@ msgstr "{0, plural, other {ได้รับฟรี # เดือน}}"
 msgid "{0, plural, one {# free month} other {# free months}}"
 msgstr "{0, plural, other {ฟรี # เดือน}}"
 
+#. placeholder {0}: images.length
+#: apps/mobile/components/media/image-attachment-deck.tsx
+msgid "{0, plural, one {# image} other {# images}}"
+msgstr "{0, plural, other {# รูป}}"
+
 #. placeholder {0}: skills.length - shownSkills.length
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 msgid "{0, plural, one {# more} other {# more}}"
@@ -52,6 +57,11 @@ msgstr "{0, plural, other {# สเปซ}}"
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "{0, plural, one {# tool} other {# tools}}"
 msgstr "{0, plural, other {# เครื่องมือ}}"
+
+#. placeholder {0}: images.length
+#: apps/web/src/pages/shell/chat/image-gallery.tsx
+msgid "{0, plural, one {Show all # picture} other {Show all # pictures}}"
+msgstr "{0, plural, other {แสดงทั้งหมด # รูป}}"
 
 #. placeholder {0}: Math.ceil(oauth.expiresInSeconds / 60)
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
@@ -95,6 +105,11 @@ msgstr "{0} GB"
 msgid "{0} handling"
 msgstr "วิธีจัดการ {0}"
 
+#. placeholder {0}: formatBillingAmount(added, "USD", i18n.locale)
+#: apps/web/src/pages/auth/Redeem.tsx
+msgid "{0} in credits added"
+msgstr "เพิ่มเครดิต {0} แล้ว"
+
 #. placeholder {0}: bot.name
 #: apps/web/src/components/call/IncomingCall.tsx
 msgid "{0} is calling you"
@@ -135,6 +150,11 @@ msgstr "{0} ครั้ง"
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "{0} of {1} left"
 msgstr "เหลือ {0} จาก {1}"
+
+#. placeholder {0}: choiceLabel(choice)
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "{0} options"
+msgstr "ตัวเลือกของ {0}"
 
 #. placeholder {0}: sender.name
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
@@ -745,6 +765,11 @@ msgstr "{title}, บันทึกเป็น {savedAs}"
 msgid "{toolCount, plural, one {# tool} other {# tools}}"
 msgstr "{toolCount, plural, other {# เครื่องมือ}}"
 
+#: apps/mobile/lib/messages/goal-event-label.ts
+#: apps/web/src/pages/shell/chat/goal-event-row.tsx
+msgid "{turns, plural, one {Goal met after # turn} other {Goal met after # turns}}"
+msgstr "{turns, plural, other {บรรลุเป้าหมายหลัง # รอบ}}"
+
 #: apps/mobile/app/(settings)/account.tsx
 msgid "{used}% used"
 msgstr "ใช้ไป {used}%"
@@ -972,7 +997,7 @@ msgstr "Access token (ไม่บังคับ)"
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/paywall.tsx
 #: apps/mobile/components/inbox/inbox-header.tsx
-#: apps/mobile/lib/inbox/use-inbox-header.ts
+#: apps/mobile/components/inbox/inbox-toolbar.tsx
 #: apps/web/src/components/account/AccountMenu.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Account"
@@ -1168,6 +1193,7 @@ msgstr "เพิ่มทริกเกอร์อีเมล"
 
 #: apps/mobile/components/models/model-role-settings.tsx
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 msgid "Add fallback"
 msgstr "เพิ่มโมเดลสำรอง"
 
@@ -1318,6 +1344,7 @@ msgstr "ผู้ดูแลระบบ"
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 #: apps/web/src/pages/routines/routine-editor/model-settings.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 msgid "Advanced"
 msgstr "ขั้นสูง"
 
@@ -1419,6 +1446,10 @@ msgstr "อนุญาต"
 msgid "Allow {name} on mobile"
 msgstr "อนุญาต {name} บนมือถือ"
 
+#: apps/web/src/lib/calls/dictation.ts
+msgid "Allow Bounce Bot to use Speech Recognition and the microphone in System Settings."
+msgstr "อนุญาตให้ Bounce Bot ใช้การจดจำเสียงพูดและไมโครโฟนในการตั้งค่าระบบ"
+
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
 msgid "Allow cross-space bot communication"
@@ -1441,10 +1472,6 @@ msgstr "อนุญาตการเข้าถึงไมโครโฟน
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Allow once"
 msgstr "อนุญาตครั้งเดียว"
-
-#: apps/web/src/lib/calls/dictation.ts
-msgid "Allow Bounce Bot to use Speech Recognition and the microphone in System Settings."
-msgstr "อนุญาตให้ Bounce Bot ใช้การจดจำเสียงพูดและไมโครโฟนในการตั้งค่าระบบ"
 
 #: apps/mobile/lib/calls/call-session.ts
 #: apps/mobile/lib/composer/composer-dictation.ts
@@ -1640,6 +1667,7 @@ msgstr "ทุกคนที่มีลิงก์"
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "API key"
 msgstr "API key"
@@ -2082,6 +2110,7 @@ msgstr "บอท"
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
+#: apps/web/src/pages/shell/bots/bot-goals.tsx
 #: apps/web/src/pages/shell/chat/message-view.tsx
 #: apps/web/src/pages/shell/chat/transcript.tsx
 #: apps/web/src/pages/shell/composer/chat-composer-area.tsx
@@ -2190,6 +2219,25 @@ msgstr "บอทที่มีคอมพิวเตอร์และเบ
 msgid "Bots with their own model"
 msgstr "บอทที่มีโมเดลของตัวเอง"
 
+#: apps/mobile/app/(settings)/ai-data-sharing.tsx
+#: apps/mobile/app/(settings)/general.tsx
+#: apps/mobile/app/bot-settings.tsx
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+#: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
+msgid "Bounce Bot"
+msgstr "Bounce Bot"
+
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/mobile/components/models/model-role-settings.tsx
+#: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
+#: apps/web/src/pages/onboarding/use-onboarding-model.ts
+msgid "Bounce Bot credits"
+msgstr "เครดิต Bounce Bot"
+
+#: apps/mobile/lib/billing/self-hosted-support.ts
+msgid "Bounce Bot is free to self-host. If you'd like to support it, subscribers can email support@rakazo.com for help."
+msgstr "Bounce Bot โฮสต์เองได้ฟรี หากคุณต้องการสนับสนุน ผู้สมัครสมาชิกสามารถส่งอีเมลไปที่ support@rakazo.com เพื่อขอความช่วยเหลือได้"
+
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 msgid "Bound to bots"
 msgstr "ผูกกับบอท"
@@ -2217,6 +2265,10 @@ msgstr "ในตัว"
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Button “{button}” · read from the page, not checked"
 msgstr "ปุ่ม “{button}” · อ่านจากหน้าเว็บ ยังไม่ได้ตรวจสอบ"
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "By continuing, you agree to our <0>Terms</0> and <1>Privacy Policy</1>."
+msgstr "การดำเนินการต่อถือว่าคุณยอมรับ<0>ข้อกำหนด</0>และ<1>นโยบายความเป็นส่วนตัว</1>ของเรา"
 
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "Cached"
@@ -2370,6 +2422,7 @@ msgstr "อ่านรูปภาพไม่ได้"
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 #: apps/web/src/pages/settings/PaymentWalletSettingsPanel.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/shell/bots/create-bot-dialog.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
@@ -2577,6 +2630,10 @@ msgstr "ตรวจสอบสถานการณ์"
 msgid "Check this yourself"
 msgstr "ตรวจสอบส่วนนี้ด้วยตนเอง"
 
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "check unavailable"
+msgstr "ตรวจสอบไม่ได้"
+
 #: apps/web/src/components/pages/PageReviewHost.tsx
 #: apps/web/src/components/pages/PageView.tsx
 #: apps/web/src/components/pages/PageViewHost.tsx
@@ -2731,6 +2788,11 @@ msgstr "ล้างตัวกรอง {label}"
 msgid "Clear filters"
 msgstr "ล้างตัวกรอง"
 
+#: apps/mobile/components/thread/goal-bar.tsx
+#: apps/web/src/pages/shell/composer/goal-bar.tsx
+msgid "Clear goal"
+msgstr "ล้างเป้าหมาย"
+
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "Clearing…"
 msgstr "กำลังล้าง…"
@@ -2750,6 +2812,7 @@ msgstr "กำลังล้าง…"
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 #: apps/web/src/pages/settings/PeerMessagesOverlay.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 #: apps/web/src/pages/shell/chat/chat-find-bar.tsx
@@ -2827,6 +2890,10 @@ msgid "Close table"
 msgstr "ปิดตาราง"
 
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
+msgid "Close tools settings"
+msgstr "ปิดการตั้งค่าเครื่องมือ"
+
+#: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "Close user settings"
 msgstr "ปิดการตั้งค่าผู้ใช้"
 
@@ -2853,6 +2920,7 @@ msgstr "คอมพิวเตอร์บนคลาวด์"
 #: apps/mobile/components/vault/confirm-identity.tsx
 #: apps/web/src/components/account/ConfirmIdentityDialog.tsx
 #: apps/web/src/components/messages/SecretAskCard.tsx
+#: apps/web/src/pages/auth/Redeem.tsx
 msgid "Code"
 msgstr "รหัส"
 
@@ -3051,14 +3119,17 @@ msgstr "ยืนยันการนำออก"
 #: apps/web/src/pages/model-settings/role-model-picker.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 #: apps/web/src/pages/settings/PaymentWalletSettingsPanel.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Connect"
 msgstr "เชื่อมต่อ"
 
 #. placeholder {0}: data.calendarLabel
+#. placeholder {0}: editingMeta.name
 #. placeholder {0}: list.data.calendarLabel
 #: apps/mobile/app/meeting-calendar.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
 msgid "Connect {0}"
 msgstr "เชื่อมต่อ {0}"
@@ -3093,6 +3164,10 @@ msgstr "เชื่อมต่อโมเดล"
 #: packages/i18n/src/run-error.ts
 msgid "Connect a model in Settings before running bots."
 msgstr "เชื่อมต่อโมเดลในการตั้งค่าก่อนรันบอท"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Connect a search provider below to choose it as primary or fallback."
+msgstr "เชื่อมต่อผู้ให้บริการค้นหาด้านล่างเพื่อเลือกเป็นตัวหลักหรือตัวสำรอง"
 
 #: apps/mobile/app/(settings)/voice.tsx
 msgid "Connect a voice provider first."
@@ -3172,6 +3247,7 @@ msgstr "เชื่อมต่อแล้ว"
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Connected"
@@ -4086,7 +4162,7 @@ msgid "Could not open computer"
 msgstr "เปิดคอมพิวเตอร์ไม่สำเร็จ"
 
 #: apps/mobile/app/peer-chat.tsx
-#: apps/mobile/components/thread/message-bubble.tsx
+#: apps/mobile/components/media/attachment-file.tsx
 msgid "Could not open file"
 msgstr "เปิดไฟล์ไม่สำเร็จ"
 
@@ -4172,6 +4248,10 @@ msgstr "เชื่อมต่อเซิร์ฟเวอร์โมเด
 #: apps/web/src/pages/shell/bots/use-agent-import-source.ts
 msgid "Could not read these files"
 msgstr "อ่านไฟล์เหล่านี้ไม่สำเร็จ"
+
+#: apps/web/src/pages/auth/Redeem.tsx
+msgid "Could not redeem the code"
+msgstr "แลกโค้ดไม่สำเร็จ"
 
 #: apps/mobile/lib/board/board.ts
 msgid "Could not refresh the board. {detail}"
@@ -4597,6 +4677,11 @@ msgstr "อัปเดตแชทไม่สำเร็จ"
 msgid "Could not update computer"
 msgstr "อัปเดตคอมพิวเตอร์ไม่สำเร็จ"
 
+#: apps/mobile/components/thread/goal-bar.tsx
+#: apps/web/src/pages/shell/composer/goal-bar.tsx
+msgid "Could not update goal"
+msgstr "อัปเดตเป้าหมายไม่สำเร็จ"
+
 #: apps/mobile/app/meetings.tsx
 #: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
 msgid "Could not update meetings"
@@ -4623,6 +4708,10 @@ msgstr "อัปเดตรีแอคชันไม่สำเร็จ"
 #: apps/mobile/app/routines.tsx
 msgid "Could not update routine"
 msgstr "อัปเดตรูทีนไม่สำเร็จ"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Could not update search provider settings"
+msgstr "อัปเดตการตั้งค่าผู้ให้บริการค้นหาไม่สำเร็จ"
 
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 msgid "Could not update the default memory scope"
@@ -5330,9 +5419,15 @@ msgstr "ละทิ้งแล้ว"
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 #: apps/web/src/pages/settings/PaymentWalletSettingsPanel.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Disconnect"
 msgstr "ตัดการเชื่อมต่อ"
+
+#. placeholder {0}: confirmDisconnect ? choiceLabel(confirmDisconnect) : ""
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Disconnect {0}?"
+msgstr "ตัดการเชื่อมต่อ {0} ไหม?"
 
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
 msgid "Disconnect {disconnectName}?"
@@ -5376,6 +5471,7 @@ msgstr "กำลังยกเลิกการเชื่อมต่อป
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Disconnecting…"
 msgstr "กำลังตัดการเชื่อมต่อ…"
@@ -5437,6 +5533,7 @@ msgstr "ยังไม่มีบัญชี?"
 
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/app/bot-settings.tsx
+#: apps/mobile/app/goal-activity.tsx
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/mobile/components/cards/ImportSetupCard.tsx
 #: apps/mobile/components/messages/select-text-sheet.tsx
@@ -5450,6 +5547,7 @@ msgstr "ยังไม่มีบัญชี?"
 #: apps/web/src/components/settings/AccountDataSettings.tsx
 #: apps/web/src/components/vault/VaultImport.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
+#: apps/web/src/pages/shell/bots/goal-activity-dialog.tsx
 #: apps/web/src/pages/shell/bots/import-setup-card.tsx
 #: apps/web/src/pages/space/ticket-status.ts
 #: packages/i18n/src/activity.ts
@@ -5532,6 +5630,7 @@ msgstr "ฉบับแก้ไขก่อนหน้า"
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 msgid "Edit"
 msgstr "แก้ไข"
 
@@ -5620,6 +5719,10 @@ msgstr "วันที่สิ้นสุด"
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "End user ID"
 msgstr "ID ผู้ใช้ปลายทาง"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Endpoint URL (optional)"
+msgstr "URL ของเอนด์พอยต์ (ไม่บังคับ)"
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/routine.tsx
@@ -5877,8 +5980,10 @@ msgstr "ใหญ่พิเศษ (ใช้ชั่วโมง {rate}×)"
 msgid "failed"
 msgstr "ล้มเหลว"
 
+#: apps/mobile/app/goal-activity.tsx
 #: apps/mobile/components/thread/special-message-card.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
+#: apps/web/src/pages/shell/bots/goal-activity-dialog.tsx
 #: packages/i18n/src/activity.ts
 msgid "Failed"
 msgstr "ล้มเหลว"
@@ -5902,10 +6007,15 @@ msgstr "ล้มเหลว"
 msgid "Failure handling"
 msgstr "การจัดการเมื่อล้มเหลว"
 
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Fallback search provider"
+msgstr "ผู้ให้บริการค้นหาสำรอง"
+
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Fields to compare (optional)"
 msgstr "ฟิลด์ที่จะเปรียบเทียบ (ไม่บังคับ)"
 
+#: apps/mobile/components/media/attachment-file.tsx
 #: apps/mobile/components/thread/message-bubble.tsx
 #: apps/mobile/lib/thread/send/thread-attachments.ts
 #: apps/web/src/pages/integrations/McpServerForm.tsx
@@ -6145,6 +6255,83 @@ msgstr "กลับหน้าแรก"
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Go to bot"
 msgstr "ไปที่บอท"
+
+#: apps/mobile/components/composer/thread-composer.tsx
+#: apps/web/src/pages/shell/composer/composer-mentions.tsx
+msgid "Goal"
+msgstr "เป้าหมาย"
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+#: apps/web/src/pages/shell/chat/goal-event-row.tsx
+msgid "Goal cleared"
+msgstr "ล้างเป้าหมายแล้ว"
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+#: apps/web/src/pages/shell/chat/goal-event-row.tsx
+msgid "Goal met"
+msgstr "บรรลุเป้าหมายแล้ว"
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+#: apps/web/src/pages/shell/chat/goal-event-row.tsx
+msgid "Goal not possible"
+msgstr "เป้าหมายเป็นไปไม่ได้"
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused"
+msgstr "เป้าหมายหยุดชั่วคราว"
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "Goal paused: {reason}"
+msgstr "เป้าหมายหยุดชั่วคราว: {reason}"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused: check unavailable"
+msgstr "เป้าหมายหยุดชั่วคราว: ตรวจสอบไม่ได้"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused: no progress"
+msgstr "เป้าหมายหยุดชั่วคราว: ไม่มีความคืบหน้า"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused: not possible"
+msgstr "เป้าหมายหยุดชั่วคราว: เป็นไปไม่ได้"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused: run failed"
+msgstr "เป้าหมายหยุดชั่วคราว: การรันล้มเหลว"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused: stopped"
+msgstr "เป้าหมายหยุดชั่วคราว: หยุดแล้ว"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused: turn limit"
+msgstr "เป้าหมายหยุดชั่วคราว: ครบจำนวนรอบสูงสุด"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused: waiting on you"
+msgstr "เป้าหมายหยุดชั่วคราว: รอคุณอยู่"
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+#: apps/web/src/pages/shell/chat/goal-event-row.tsx
+msgid "Goal resumed"
+msgstr "ทำเป้าหมายต่อแล้ว"
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+#: apps/web/src/pages/shell/chat/goal-event-row.tsx
+msgid "Goal set"
+msgstr "ตั้งเป้าหมายแล้ว"
+
+#: apps/mobile/components/thread/goal-bar.tsx
+msgid "Goal: {condition}. {status}"
+msgstr "เป้าหมาย: {condition}. {status}"
+
+#: apps/mobile/app/_layout.tsx
+#: apps/mobile/app/bot-profile.tsx
+#: apps/web/src/pages/shell/bots/bot-goals.tsx
+msgid "Goals"
+msgstr "เป้าหมาย"
 
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 msgid "Grant"
@@ -6614,6 +6801,7 @@ msgstr "โดเมนที่เชื่อมต่อ"
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/components/inbox/inbox-toolbar.tsx
 #: apps/web/src/pages/plugins/PluginsOverlay.tsx
 msgid "Integrations"
 msgstr "การเชื่อมต่อ"
@@ -6802,6 +6990,10 @@ msgstr "ตัวเลือกคีย์"
 msgid "Keyboard shortcuts"
 msgstr "แป้นพิมพ์ลัด"
 
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Keyless HTTP (Built-in)"
+msgstr "HTTP แบบไม่ใช้คีย์ (ในตัว)"
+
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/web/src/components/vault/kinds.tsx
 msgid "Keys"
@@ -6883,6 +7075,10 @@ msgstr "ออกจาก {0} ไหม"
 #: apps/mobile/app/space-members.tsx
 msgid "Leave {name}?"
 msgstr "ออกจาก {name} ไหม"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Leave blank to keep saved key"
+msgstr "เว้นว่างไว้เพื่อใช้คีย์ที่บันทึกไว้"
 
 #: apps/mobile/app/meetings.tsx
 #: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
@@ -6967,6 +7163,7 @@ msgid "Load earlier messages"
 msgstr "โหลดข้อความก่อนหน้า"
 
 #: apps/web/src/components/audit/AuditLog.tsx
+#: apps/web/src/pages/shell/bots/goal-activity-dialog.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "Load more"
 msgstr "โหลดเพิ่มเติม"
@@ -6994,6 +7191,7 @@ msgid "Loading calendar…"
 msgstr "กำลังโหลดปฏิทิน…"
 
 #: apps/mobile/components/media/image-artifact-viewer.tsx
+#: apps/mobile/components/media/image-attachment-deck.tsx
 #: apps/mobile/components/media/inline-image-attachment.tsx
 msgid "Loading image…"
 msgstr "กำลังโหลดรูปภาพ…"
@@ -7030,6 +7228,10 @@ msgstr "กำลังโหลดปลั๊กอิน…"
 #: apps/web/src/components/messages/ArtifactFileCard.tsx
 msgid "Loading preview…"
 msgstr "กำลังโหลดพรีวิว…"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Loading search settings…"
+msgstr "กำลังโหลดการตั้งค่าการค้นหา…"
 
 #: apps/mobile/components/integrations/integration-detail.tsx
 #: apps/web/src/pages/plugins/connector-detail.tsx
@@ -7142,6 +7344,10 @@ msgstr "สร้างโดยบอท"
 msgid "Main model"
 msgstr "โมเดลหลัก"
 
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Main search provider"
+msgstr "ผู้ให้บริการค้นหาหลัก"
+
 #: apps/mobile/app/routine.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 msgid "Make a copy"
@@ -7190,6 +7396,7 @@ msgstr "จัดการบอทอื่น"
 
 #: apps/mobile/components/models/model-role-settings.tsx
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 msgid "Manage provider"
 msgstr "จัดการผู้ให้บริการ"
 
@@ -7624,6 +7831,7 @@ msgstr "บทสรุปประจำเช้า"
 
 #: apps/mobile/components/models/model-role-settings.tsx
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 msgid "Move down"
 msgstr "ย้ายลง"
 
@@ -7645,6 +7853,7 @@ msgstr "ย้ายไปยัง"
 
 #: apps/mobile/components/models/model-role-settings.tsx
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 msgid "Move up"
 msgstr "ย้ายขึ้น"
 
@@ -7741,6 +7950,7 @@ msgid "Needs an OAuth client ID"
 msgstr "ต้องมี OAuth client ID"
 
 #: apps/web/src/components/integrations/McpServerHealthLine.tsx
+#: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: packages/i18n/src/user-error.ts
 msgid "Needs an OAuth client ID"
 msgstr "ต้องการ OAuth client ID"
@@ -7937,6 +8147,10 @@ msgstr "บอทถัดไปหรือก่อนหน้า"
 msgid "Next page"
 msgstr "หน้าถัดไป"
 
+#: apps/mobile/components/media/image-artifact-viewer.tsx
+msgid "Next picture"
+msgstr "รูปถัดไป"
+
 #: apps/mobile/app/routine.tsx
 #: packages/i18n/src/routine-approval.ts
 msgid "Next run"
@@ -7981,6 +8195,10 @@ msgstr "ไม่มีการยืนยันตัวตน"
 #: apps/web/src/pages/plugins/source-form.tsx
 msgid "No authentication"
 msgstr "ไม่มีการยืนยันตัวตน"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "No available providers"
+msgstr "ไม่มีผู้ให้บริการที่ใช้ได้"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
@@ -8091,6 +8309,10 @@ msgstr "ไม่มีรหัสผ่าน"
 #: apps/mobile/components/media/video-preview.tsx
 msgid "No preview for this file type."
 msgstr "ไม่มีตัวอย่างสำหรับไฟล์ประเภทนี้"
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "no progress"
+msgstr "ไม่มีความคืบหน้า"
 
 #: apps/web/src/components/integrations/IntegrationSetup.tsx
 msgid "No remote MCP servers found"
@@ -8253,6 +8475,10 @@ msgstr "ไม่ใช่ตอนนี้"
 msgid "Not on an HTTPS site"
 msgstr "ไม่ใช่ไซต์ HTTPS"
 
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "not possible"
+msgstr "เป็นไปไม่ได้"
+
 #: apps/web/src/pages/plugins/source-form.tsx
 msgid "Not reviewed by Bounce Bot. Only add it if you trust this address."
 msgstr "Bounce Bot ยังไม่ได้ตรวจสอบ เพิ่มเฉพาะเมื่อคุณเชื่อถือที่อยู่นี้"
@@ -8312,6 +8538,7 @@ msgstr "การตั้งค่าการแจ้งเตือน"
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/mobile/app/bot-profile.tsx
 #: apps/mobile/app/bot-settings.tsx
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
 msgid "Notifications"
 msgstr "การแจ้งเตือน"
@@ -8484,9 +8711,22 @@ msgstr "เปิด {name}"
 msgid "Open {title}"
 msgstr "เปิด {title}"
 
+#: apps/web/src/components/pages/PublicPageShell.tsx
+#: apps/web/src/pages/auth/Invite.tsx
+#: apps/web/src/pages/auth/JoinOrganization.tsx
+#: apps/web/src/pages/auth/Redeem.tsx
+#: apps/web/src/pages/SharedPage.tsx
+msgid "Open Bounce Bot"
+msgstr "เปิด Bounce Bot"
+
 #: apps/web/src/pages/shell/chat/chat-header.tsx
 msgid "Open call"
 msgstr "เปิดการโทร"
+
+#: apps/mobile/app/goal-activity.tsx
+#: apps/web/src/pages/shell/bots/goal-activity-dialog.tsx
+msgid "Open chat"
+msgstr "เปิดแชท"
 
 #. placeholder {0}: call.botName
 #: apps/web/src/components/call/CallCard.tsx
@@ -8532,12 +8772,11 @@ msgstr "เปิดลิงก์"
 msgid "Open navigation"
 msgstr "เปิดการนำทาง"
 
-#: apps/web/src/components/pages/PublicPageShell.tsx
-#: apps/web/src/pages/auth/Invite.tsx
-#: apps/web/src/pages/auth/JoinOrganization.tsx
-#: apps/web/src/pages/SharedPage.tsx
-msgid "Open Bounce Bot"
-msgstr "เปิด Bounce Bot"
+#. placeholder {0}: index + 1
+#. placeholder {1}: images.length
+#: apps/mobile/components/media/image-attachment-deck.tsx
+msgid "Open photo {0} of {1}"
+msgstr "เปิดรูปที่ {0} จาก {1}"
 
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Open settings"
@@ -8850,13 +9089,49 @@ msgstr "หยุดชั่วคราว"
 msgid "Pause {name}"
 msgstr "หยุด {name} ชั่วคราว"
 
+#: apps/mobile/components/thread/goal-bar.tsx
 #: apps/mobile/lib/cards/import-setup.ts
+#: apps/mobile/lib/goals/goal-state-label.ts
 #: apps/mobile/lib/routines/routine.ts
 #: apps/web/src/pages/routines/RoutineList.tsx
 #: apps/web/src/pages/shell/bots/import-status.ts
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
 #: packages/i18n/src/routine-approval.ts
 msgid "Paused"
 msgstr "หยุดชั่วคราว"
+
+#: apps/mobile/components/thread/goal-bar.tsx
+#: apps/mobile/lib/goals/goal-state-label.ts
+msgid "Paused: {reason}"
+msgstr "หยุดชั่วคราว: {reason}"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Paused: check unavailable"
+msgstr "หยุดชั่วคราว: ตรวจสอบไม่ได้"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Paused: no progress"
+msgstr "หยุดชั่วคราว: ไม่มีความคืบหน้า"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Paused: not possible"
+msgstr "หยุดชั่วคราว: เป็นไปไม่ได้"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Paused: run failed"
+msgstr "หยุดชั่วคราว: การรันล้มเหลว"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Paused: stopped"
+msgstr "หยุดชั่วคราว: หยุดแล้ว"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Paused: turn limit"
+msgstr "หยุดชั่วคราว: ครบจำนวนรอบสูงสุด"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Paused: waiting on you"
+msgstr "หยุดชั่วคราว: รอคุณอยู่"
 
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
@@ -9068,6 +9343,10 @@ msgstr "รายการที่ตรงกันก่อนหน้า"
 msgid "Previous page"
 msgstr "หน้าก่อนหน้า"
 
+#: apps/mobile/components/media/image-artifact-viewer.tsx
+msgid "Previous picture"
+msgstr "รูปก่อนหน้า"
+
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "Previous settings sections"
 msgstr "ส่วนการตั้งค่าก่อนหน้า"
@@ -9086,6 +9365,7 @@ msgid "Priority support for $100 / month"
 msgstr "การสนับสนุนแบบเร่งด่วน $100 / เดือน"
 
 #: apps/mobile/app/paywall.tsx
+#: apps/web/src/pages/auth/Auth.tsx
 msgid "Privacy"
 msgstr "ความเป็นส่วนตัว"
 
@@ -9158,6 +9438,7 @@ msgstr "ข้อความจากผู้ให้บริการ"
 
 #: apps/mobile/components/models/model-providers.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 msgid "Providers"
 msgstr "ผู้ให้บริการ"
 
@@ -9204,25 +9485,6 @@ msgstr "อ้างถึง"
 msgid "Quote selection"
 msgstr "อ้างถึงส่วนที่เลือก"
 
-#: apps/mobile/app/(settings)/ai-data-sharing.tsx
-#: apps/mobile/app/(settings)/general.tsx
-#: apps/mobile/app/bot-settings.tsx
-#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
-#: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
-msgid "Bounce Bot"
-msgstr "Bounce Bot"
-
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/mobile/components/models/model-role-settings.tsx
-#: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
-#: apps/web/src/pages/onboarding/use-onboarding-model.ts
-msgid "Bounce Bot credits"
-msgstr "เครดิต Bounce Bot"
-
-#: apps/mobile/lib/billing/self-hosted-support.ts
-msgid "Bounce Bot is free to self-host. If you'd like to support it, subscribers can email support@rakazo.com for help."
-msgstr "Bounce Bot โฮสต์เองได้ฟรี หากคุณต้องการสนับสนุน ผู้สมัครสมาชิกสามารถส่งอีเมลไปที่ support@rakazo.com เพื่อขอความช่วยเหลือได้"
-
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "rakazo-shared and IDs starting with bot- are reserved for Bounce Bot."
 msgstr "rakazo-shared และ ID ที่ขึ้นต้นด้วย bot- สงวนไว้สำหรับ Bounce Bot"
@@ -9239,6 +9501,10 @@ msgstr "แสดงปฏิกิริยา"
 #: apps/web/src/pages/shell/chat/message-hover-actions.tsx
 msgid "Reactions"
 msgstr "ปฏิกิริยา"
+
+#: apps/web/src/pages/shell/chat/message-hover-actions.tsx
+msgid "Read aloud"
+msgstr "อ่านออกเสียง"
 
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
 msgid "Read calendar events?"
@@ -9426,6 +9692,14 @@ msgstr "กำลังสร้างคอมพิวเตอร์ใหม
 msgid "Recruiting & HR"
 msgstr "สรรหาบุคลากรและ HR"
 
+#: apps/web/src/pages/auth/Redeem.tsx
+msgid "Redeem"
+msgstr "แลก"
+
+#: apps/web/src/pages/auth/Redeem.tsx
+msgid "Redeem a code"
+msgstr "แลกโค้ด"
+
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Redirect URI"
 msgstr "URI เปลี่ยนเส้นทาง"
@@ -9510,6 +9784,7 @@ msgstr "เซิร์ฟเวอร์ MCP ระยะไกล"
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
 #: apps/web/src/pages/plugins/connector-detail.tsx
 #: apps/web/src/pages/plugins/manage-view.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/space/ScratchpadSection.tsx
 msgid "Remove"
 msgstr "นำออก"
@@ -9920,6 +10195,11 @@ msgstr "กำลังคืนค่าพื้นที่ทำงาน"
 msgid "Restoring…"
 msgstr "กำลังคืนค่า…"
 
+#: apps/mobile/components/thread/goal-bar.tsx
+#: apps/web/src/pages/shell/composer/goal-bar.tsx
+msgid "Resume goal"
+msgstr "ทำเป้าหมายต่อ"
+
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/inbox/chat-menu-items.ios.tsx
 msgid "Resume notifications"
@@ -9962,6 +10242,7 @@ msgstr "เปิดการแจ้งเตือนอีกครั้ง
 #: apps/web/src/pages/plugins/PluginsOverlay.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 msgid "Retry"
 msgstr "ลองอีกครั้ง"
@@ -9976,6 +10257,11 @@ msgstr "ลองอีกครั้งตอนนี้"
 msgid "Retry screen"
 msgstr "ลองหน้าจออีกครั้ง"
 
+#: apps/web/src/pages/integrations/McpOAuthCallback.tsx
+#: apps/web/src/pages/integrations/SlackInstallCallback.tsx
+msgid "Return to Bounce Bot"
+msgstr "กลับไปที่ Bounce Bot"
+
 #. placeholder {0}: call.botName
 #: apps/web/src/components/call/CallCard.tsx
 msgid "Return to call with {0}"
@@ -9984,11 +10270,6 @@ msgstr "กลับไปที่การโทรกับ {0}"
 #: apps/mobile/app/thread.tsx
 msgid "Return to inbox"
 msgstr "กลับไปที่กล่องจดหมาย"
-
-#: apps/web/src/pages/integrations/McpOAuthCallback.tsx
-#: apps/web/src/pages/integrations/SlackInstallCallback.tsx
-msgid "Return to Bounce Bot"
-msgstr "กลับไปที่ Bounce Bot"
 
 #: apps/mobile/app/page.tsx
 #: apps/web/src/components/pages/PageViewHost.tsx
@@ -10081,6 +10362,10 @@ msgstr "กฎ"
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 msgid "Run at"
 msgstr "เวลารัน"
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "run failed"
+msgstr "การรันล้มเหลว"
 
 #: apps/mobile/app/_layout.tsx
 #: apps/mobile/app/routine.tsx
@@ -10202,6 +10487,7 @@ msgstr "วันเสาร์"
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 #: apps/web/src/pages/space/Board.tsx
 #: apps/web/src/pages/space/GroupPanel.tsx
@@ -10309,6 +10595,7 @@ msgstr "กำลังบันทึก..."
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 #: apps/web/src/pages/space/GroupPanel.tsx
 msgid "Saving…"
@@ -10401,6 +10688,14 @@ msgstr "ค้นหาบอท การทำงาน และการต�
 msgid "Search by domain"
 msgstr "ค้นหาตามโดเมน"
 
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Search engine (optional)"
+msgstr "เสิร์ชเอนจิน (ไม่บังคับ)"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Search engine results via SerpAPI."
+msgstr "ผลลัพธ์จากเสิร์ชเอนจินผ่าน SerpAPI"
+
 #: apps/web/src/components/integrations/IntegrationSetup.tsx
 msgid "Search integrations.sh"
 msgstr "ค้นหา integrations.sh"
@@ -10412,6 +10707,10 @@ msgstr "ค้นหา integrations.sh"
 #: apps/web/src/pages/shell/chat/chat-model-picker.tsx
 msgid "Search models"
 msgstr "ค้นหาโมเดล"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Search Provider"
+msgstr "ผู้ให้บริการค้นหา"
 
 #: apps/mobile/components/integrations/integration-catalog-search.tsx
 msgid "Search public MCP directory"
@@ -10597,6 +10896,11 @@ msgstr "แยกจากแชทนี้"
 msgid "Server"
 msgstr "เซิร์ฟเวอร์"
 
+#. placeholder {0}: formatDefaultChain(data.deploymentDefault)
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Server default ({0})"
+msgstr "ค่าเริ่มต้นของเซิร์ฟเวอร์ ({0})"
+
 #: apps/mobile/app/(settings)/_layout.tsx
 msgid "Server integrations"
 msgstr "การเชื่อมต่อเซิร์ฟเวอร์"
@@ -10615,6 +10919,10 @@ msgstr "ชื่อเซิร์ฟเวอร์"
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Server URL"
 msgstr "URL ของเซิร์ฟเวอร์"
+
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Services your bots' tools use."
+msgstr "บริการที่เครื่องมือของบอทใช้"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
@@ -11139,6 +11447,11 @@ msgstr "เรียงตาม {column} จากมากไปน้อย"
 msgid "Sorts new email and drafts the replies"
 msgstr "คัดแยกอีเมลใหม่และสร้างฉบับร่างการตอบกลับ"
 
+#: apps/mobile/app/(settings)/general.tsx
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+msgid "Sound for alerts that need attention"
+msgstr "เสียงแจ้งเตือนเมื่อต้องดำเนินการ"
+
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 #: packages/i18n/src/identity-display.ts
@@ -11182,17 +11495,9 @@ msgstr "สเปซแยกงานออกจากกัน บอท แ�
 msgid "Spaces only they use pass to you."
 msgstr "สเปซที่มีแต่พวกเขาใช้จะถูกส่งต่อให้คุณ"
 
-#: apps/web/src/pages/shell/chat/message-view.tsx
-msgid "Speak"
-msgstr "อ่านออกเสียง"
-
 #: apps/mobile/components/thread/message-row.tsx
 msgid "Speak message"
 msgstr "อ่านข้อความออกเสียง"
-
-#: apps/web/src/pages/shell/chat/message-view.tsx
-msgid "Speak this reply"
-msgstr "อ่านการตอบกลับนี้ออกเสียง"
 
 #: apps/web/src/components/call/CallCard.tsx
 msgid "Speaking"
@@ -11318,6 +11623,17 @@ msgstr "จังหวัดหรือภูมิภาค"
 msgid "Status"
 msgstr "สถานะ"
 
+#. placeholder {0}: plan.done + 1
+#. placeholder {1}: plan.total
+#. placeholder {2}: plan.step
+#: apps/web/src/pages/shell/bots/bot-goals.tsx
+msgid "Step {0} of {1}: {2}"
+msgstr "ขั้นตอนที่ {0} จาก {1}: {2}"
+
+#: apps/mobile/app/bot-profile.tsx
+msgid "Step {step} of {total}: {name}"
+msgstr "ขั้นตอนที่ {step} จาก {total}: {name}"
+
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "Steps"
 msgstr "ขั้นตอน"
@@ -11326,7 +11642,6 @@ msgstr "ขั้นตอน"
 #: apps/mobile/components/thread/special-message-card.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
 #: apps/web/src/pages/routines/RoutineList.tsx
-#: apps/web/src/pages/shell/chat/message-view.tsx
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Stop"
@@ -11336,13 +11651,18 @@ msgstr "หยุด"
 msgid "Stop dictating"
 msgstr "หยุดพิมพ์ด้วยเสียง"
 
+#: apps/mobile/components/thread/goal-bar.tsx
+#: apps/web/src/pages/shell/composer/goal-bar.tsx
+msgid "Stop goal"
+msgstr "หยุดเป้าหมาย"
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
 msgid "Stop joining this series"
 msgstr "หยุดเข้าร่วมการประชุมชุดนี้"
 
-#: apps/web/src/pages/shell/chat/message-view.tsx
-msgid "Stop speaking"
+#: apps/web/src/pages/shell/chat/message-hover-actions.tsx
+msgid "Stop reading aloud"
 msgstr "หยุดอ่านออกเสียง"
 
 #: apps/web/src/components/teach/TeachRecordingChrome.tsx
@@ -11353,8 +11673,14 @@ msgstr "หยุดการสอน"
 msgid "Stop the computer first."
 msgstr "หยุดคอมพิวเตอร์ก่อน"
 
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "stopped"
+msgstr "หยุดแล้ว"
+
+#: apps/mobile/app/goal-activity.tsx
 #: apps/mobile/components/thread/special-message-card.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
+#: apps/web/src/pages/shell/bots/goal-activity-dialog.tsx
 msgid "Stopped"
 msgstr "หยุดแล้ว"
 
@@ -11371,6 +11697,11 @@ msgstr "จัดเก็บแบบเข้ารหัสแล้ว"
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Stream replies"
 msgstr "สตรีมการตอบกลับ"
+
+#: apps/mobile/lib/goals/goal-state-label.ts
+#: apps/web/src/pages/shell/bots/goal-state-label.ts
+msgid "Stuck"
+msgstr "ติดขัด"
 
 #: apps/mobile/components/thread/special-message-card.tsx
 #: packages/i18n/src/identity-display.ts
@@ -11435,14 +11766,14 @@ msgstr "บทสรุปและข้อเท็จจริง"
 msgid "Sunday"
 msgstr "วันอาทิตย์"
 
-#: apps/mobile/lib/billing/self-hosted-support.ts
-msgid "Support for $25 / month"
-msgstr "การสนับสนุน $25 / เดือน"
-
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Support Bounce Bot"
 msgstr "สนับสนุน Bounce Bot"
+
+#: apps/mobile/lib/billing/self-hosted-support.ts
+msgid "Support for $25 / month"
+msgstr "การสนับสนุน $25 / เดือน"
 
 #: apps/mobile/app/(settings)/model-settings.tsx
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
@@ -11567,6 +11898,7 @@ msgid "Templates"
 msgstr "เทมเพลต"
 
 #: apps/mobile/app/paywall.tsx
+#: apps/web/src/pages/auth/Auth.tsx
 msgid "Terms"
 msgstr "ข้อกำหนด"
 
@@ -12036,6 +12368,10 @@ msgstr "ข้อความทั้งหมดจะถูกลบและ
 msgid "This removes the connection from every space."
 msgstr "การเชื่อมต่อนี้จะถูกนำออกจากทุกสเปซ"
 
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "This removes the saved API key and takes this provider out of your fallback chain."
+msgstr "การดำเนินการนี้จะลบ API key ที่บันทึกไว้ และนำผู้ให้บริการนี้ออกจากลำดับสำรองของคุณ"
+
 #: apps/mobile/app/index.tsx
 msgid "This removes the space for everyone."
 msgstr "สเปซนี้จะถูกลบสำหรับทุกคน"
@@ -12216,6 +12552,7 @@ msgid "Tool permissions"
 msgstr "สิทธิ์ของเครื่องมือ"
 
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/shell/bots/bot-settings-sections.tsx
 msgid "Tools"
 msgstr "เครื่องมือ"
@@ -12363,8 +12700,10 @@ msgstr "ลองอีกครั้ง"
 #: apps/mobile/app/space-members.tsx
 #: apps/mobile/components/bots/bot-profile-menu.tsx
 #: apps/mobile/components/inbox/organization-menu.tsx
+#: apps/mobile/components/media/attachment-file.tsx
 #: apps/mobile/components/media/audio-attachment.tsx
 #: apps/mobile/components/media/image-artifact-viewer.tsx
+#: apps/mobile/components/thread/goal-bar.tsx
 #: apps/mobile/components/thread/message-bubble.tsx
 #: apps/mobile/components/thread/thread-header.tsx
 #: apps/mobile/lib/bots/bot-lifecycle.ts
@@ -12381,10 +12720,39 @@ msgstr "ลองอีกครั้ง"
 msgid "Tuesday"
 msgstr "วันอังคาร"
 
+#. placeholder {0}: entry.turn
+#: apps/web/src/pages/shell/bots/goal-activity-dialog.tsx
+msgid "Turn {0}"
+msgstr "รอบที่ {0}"
+
+#. placeholder {0}: goal.turns
+#. placeholder {0}: state.turns
+#. placeholder {1}: goal.maxTurns
+#. placeholder {1}: state.maxTurns
+#: apps/web/src/pages/shell/bots/bot-goals.tsx
+#: apps/web/src/pages/shell/bots/goal-activity-dialog.tsx
+#: apps/web/src/pages/shell/composer/goal-bar.tsx
+msgid "Turn {0} of {1}"
+msgstr "รอบที่ {0} จาก {1}"
+
 #. placeholder {0}: routine.name
 #: apps/web/src/pages/routines/RoutineList.tsx
 msgid "Turn {0} on or off"
 msgstr "เปิดหรือปิด {0}"
+
+#: apps/mobile/app/goal-activity.tsx
+msgid "Turn {turn}"
+msgstr "รอบที่ {turn}"
+
+#: apps/mobile/app/bot-profile.tsx
+#: apps/mobile/app/goal-activity.tsx
+#: apps/mobile/components/thread/goal-bar.tsx
+msgid "Turn {turns} of {maxTurns}"
+msgstr "รอบที่ {turns} จาก {maxTurns}"
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "turn limit"
+msgstr "ครบจำนวนรอบสูงสุด"
 
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Turn off"
@@ -12526,6 +12894,10 @@ msgstr "การประชุมที่กำลังจะมาถึง
 msgid "Update"
 msgstr "อัปเดต"
 
+#: apps/web/src/lib/integrations/meeting-calendar-connect.ts
+msgid "Update Bounce Bot to connect your calendar from the desktop app."
+msgstr "อัปเดต Bounce Bot เพื่อเชื่อมต่อปฏิทินจากแอปเดสก์ท็อป"
+
 #: apps/mobile/components/computers/computer-update-progress.tsx
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
 msgid "Update failed"
@@ -12547,10 +12919,6 @@ msgstr "อัปเดตคำสั่งไหม?"
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
 msgid "Update progress"
 msgstr "ความคืบหน้าการอัปเดต"
-
-#: apps/web/src/lib/integrations/meeting-calendar-connect.ts
-msgid "Update Bounce Bot to connect your calendar from the desktop app."
-msgstr "อัปเดต Bounce Bot เพื่อเชื่อมต่อปฏิทินจากแอปเดสก์ท็อป"
 
 #: apps/mobile/lib/api/client-update.ts
 #: apps/web/src/lib/platform/client-update.ts
@@ -12685,6 +13053,11 @@ msgstr "ใช้บัญชีที่มีอีเมลเดียวก
 msgid "Use an http or https URL"
 msgstr "ใช้ URL แบบ http หรือ https"
 
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/ModelCredits.tsx
+msgid "Use Bounce Bot credits"
+msgstr "ใช้เครดิต Bounce Bot"
+
 #: apps/mobile/app/server.tsx
 msgid "Use default server"
 msgstr "ใช้เซิร์ฟเวอร์ค่าเริ่มต้น"
@@ -12723,11 +13096,6 @@ msgstr "ใช้การสมัครใช้งานหรือ API key 
 #: apps/web/src/components/teach/TeachRecordingChrome.tsx
 msgid "Use Protected input for passwords."
 msgstr "ใช้การป้อนข้อมูลแบบป้องกันสำหรับรหัสผ่าน"
-
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/web/src/components/billing/ModelCredits.tsx
-msgid "Use Bounce Bot credits"
-msgstr "ใช้เครดิต Bounce Bot"
 
 #: apps/mobile/components/settings/space-bots-model.tsx
 msgid "Use space default"
@@ -12894,6 +13262,11 @@ msgstr "ไม่ได้รับอนุญาตให้แชร์ข้
 msgid "Voice request timed out."
 msgstr "คำขอเสียงหมดเวลา"
 
+#: apps/mobile/lib/goals/goal-state-label.ts
+#: apps/web/src/pages/shell/bots/goal-state-label.ts
+msgid "Waiting"
+msgstr "กำลังรอ"
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
 msgid "Waiting for admission"
@@ -12915,6 +13288,10 @@ msgstr "กำลังรอให้คุณเข้าสู่ระบบ
 msgid "Waiting in line…"
 msgstr "กำลังรอคิว…"
 
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "waiting on you"
+msgstr "รอคุณอยู่"
+
 #: apps/mobile/app/(settings)/voice.tsx
 msgid "Waiting sound"
 msgstr "เสียงระหว่างรอ"
@@ -12933,6 +13310,14 @@ msgstr "ปลุก"
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Wallet"
 msgstr "กระเป๋าเงิน"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Web search and markdown scraping via Firecrawl."
+msgstr "ค้นหาเว็บและดึงเนื้อหาเป็น Markdown ผ่าน Firecrawl"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Web search via Brave Search API."
+msgstr "ค้นหาเว็บผ่าน Brave Search API"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
 msgid "Web, desktop and mobile"
@@ -13135,6 +13520,8 @@ msgstr "งาน"
 
 #: apps/mobile/components/bots/bot-avatar.tsx
 #: apps/mobile/components/inbox/inbox-activity.tsx
+#: apps/mobile/lib/goals/goal-state-label.ts
+#: apps/web/src/pages/shell/bots/goal-state-label.ts
 #: apps/web/src/pages/space/ActivityList.tsx
 msgid "Working"
 msgstr "กำลังทำงาน"
@@ -13271,6 +13658,13 @@ msgstr "ระบบจะตัดส่วนต่างตามสัดส
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your card was not charged"
 msgstr "ยังไม่มีการตัดเงินจากบัตร"
+
+#: apps/mobile/app/page-review.tsx
+#: apps/mobile/app/page.tsx
+#: apps/web/src/components/pages/PageReviewHost.tsx
+#: apps/web/src/components/pages/PageViewHost.tsx
+msgid "Your changes aren't saved. Check your connection."
+msgstr "ยังไม่ได้บันทึกการเปลี่ยนแปลง ตรวจสอบการเชื่อมต่อ"
 
 #: apps/mobile/app/computer.tsx
 #: apps/web/src/pages/shell/computers/use-computer-controls.tsx

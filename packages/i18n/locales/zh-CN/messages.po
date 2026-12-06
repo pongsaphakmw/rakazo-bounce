@@ -37,6 +37,11 @@ msgstr "{0, plural, one {已获得 # 个月免费} other {已获得 # 个月免�
 msgid "{0, plural, one {# free month} other {# free months}}"
 msgstr "{0, plural, other {# 个月免费使用期}}"
 
+#. placeholder {0}: images.length
+#: apps/mobile/components/media/image-attachment-deck.tsx
+msgid "{0, plural, one {# image} other {# images}}"
+msgstr "{0, plural, other {# 张图片}}"
+
 #. placeholder {0}: skills.length - shownSkills.length
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 msgid "{0, plural, one {# more} other {# more}}"
@@ -58,6 +63,11 @@ msgstr "{0, plural, one {# 个空间} other {# 个空间}}"
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "{0, plural, one {# tool} other {# tools}}"
 msgstr "{0, plural, other {# 个工具}}"
+
+#. placeholder {0}: images.length
+#: apps/web/src/pages/shell/chat/image-gallery.tsx
+msgid "{0, plural, one {Show all # picture} other {Show all # pictures}}"
+msgstr "{0, plural, other {显示全部 # 张图片}}"
 
 #. placeholder {0}: Math.ceil(oauth.expiresInSeconds / 60)
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
@@ -101,6 +111,11 @@ msgstr "{0} GB"
 msgid "{0} handling"
 msgstr "如何处理 {0}"
 
+#. placeholder {0}: formatBillingAmount(added, "USD", i18n.locale)
+#: apps/web/src/pages/auth/Redeem.tsx
+msgid "{0} in credits added"
+msgstr "已添加 {0} 额度"
+
 #. placeholder {0}: bot.name
 #: apps/web/src/components/call/IncomingCall.tsx
 msgid "{0} is calling you"
@@ -141,6 +156,11 @@ msgstr "{0} 次"
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "{0} of {1} left"
 msgstr "剩余 {0}（共 {1}）"
+
+#. placeholder {0}: choiceLabel(choice)
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "{0} options"
+msgstr "{0} 选项"
 
 #. placeholder {0}: sender.name
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
@@ -751,6 +771,11 @@ msgstr "{title}，保存为 {savedAs}"
 msgid "{toolCount, plural, one {# tool} other {# tools}}"
 msgstr "{toolCount, plural, one {# 个工具} other {# 个工具}}"
 
+#: apps/mobile/lib/messages/goal-event-label.ts
+#: apps/web/src/pages/shell/chat/goal-event-row.tsx
+msgid "{turns, plural, one {Goal met after # turn} other {Goal met after # turns}}"
+msgstr "{turns, plural, other {目标已在 # 轮后达成}}"
+
 #: apps/mobile/app/(settings)/account.tsx
 msgid "{used}% used"
 msgstr "已用 {used}%"
@@ -978,7 +1003,7 @@ msgstr "访问令牌（可选）"
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/paywall.tsx
 #: apps/mobile/components/inbox/inbox-header.tsx
-#: apps/mobile/lib/inbox/use-inbox-header.ts
+#: apps/mobile/components/inbox/inbox-toolbar.tsx
 #: apps/web/src/components/account/AccountMenu.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Account"
@@ -1174,6 +1199,7 @@ msgstr "添加邮件触发器"
 
 #: apps/mobile/components/models/model-role-settings.tsx
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 msgid "Add fallback"
 msgstr "添加备用模型"
 
@@ -1324,6 +1350,7 @@ msgstr "管理员"
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 #: apps/web/src/pages/routines/routine-editor/model-settings.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 msgid "Advanced"
 msgstr "高级"
 
@@ -1425,6 +1452,10 @@ msgstr "允许"
 msgid "Allow {name} on mobile"
 msgstr "在手机上允许 {name}"
 
+#: apps/web/src/lib/calls/dictation.ts
+msgid "Allow Bounce Bot to use Speech Recognition and the microphone in System Settings."
+msgstr "请在系统设置中允许 Bounce Bot 使用语音识别和麦克风。"
+
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
 msgid "Allow cross-space bot communication"
@@ -1447,10 +1478,6 @@ msgstr "允许访问麦克风以进行听写。"
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Allow once"
 msgstr "允许一次"
-
-#: apps/web/src/lib/calls/dictation.ts
-msgid "Allow Bounce Bot to use Speech Recognition and the microphone in System Settings."
-msgstr "请在系统设置中允许 Bounce Bot 使用语音识别和麦克风。"
 
 #: apps/mobile/lib/calls/call-session.ts
 #: apps/mobile/lib/composer/composer-dictation.ts
@@ -1646,6 +1673,7 @@ msgstr "任何拥有链接的人"
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "API key"
 msgstr "API 密钥"
@@ -2088,6 +2116,7 @@ msgstr "Bot"
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
+#: apps/web/src/pages/shell/bots/bot-goals.tsx
 #: apps/web/src/pages/shell/chat/message-view.tsx
 #: apps/web/src/pages/shell/chat/transcript.tsx
 #: apps/web/src/pages/shell/composer/chat-composer-area.tsx
@@ -2196,6 +2225,25 @@ msgstr "每个 Bot 都有自己的电脑和浏览器"
 msgid "Bots with their own model"
 msgstr "使用自己模型的 Bot"
 
+#: apps/mobile/app/(settings)/ai-data-sharing.tsx
+#: apps/mobile/app/(settings)/general.tsx
+#: apps/mobile/app/bot-settings.tsx
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+#: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
+msgid "Bounce Bot"
+msgstr "Bounce Bot"
+
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/mobile/components/models/model-role-settings.tsx
+#: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
+#: apps/web/src/pages/onboarding/use-onboarding-model.ts
+msgid "Bounce Bot credits"
+msgstr "Bounce Bot 额度"
+
+#: apps/mobile/lib/billing/self-hosted-support.ts
+msgid "Bounce Bot is free to self-host. If you'd like to support it, subscribers can email support@rakazo.com for help."
+msgstr "Bounce Bot 可免费自托管。如果你想支持 Bounce Bot，订阅用户可发送邮件至 support@rakazo.com 获取帮助。"
+
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 msgid "Bound to bots"
 msgstr "已绑定 Bot"
@@ -2223,6 +2271,10 @@ msgstr "内置"
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Button “{button}” · read from the page, not checked"
 msgstr "按钮“{button}”· 读取自页面，未核实"
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "By continuing, you agree to our <0>Terms</0> and <1>Privacy Policy</1>."
+msgstr "继续即表示你同意我们的<0>条款</0>和<1>隐私政策</1>。"
 
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "Cached"
@@ -2376,6 +2428,7 @@ msgstr "无法读取图像"
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 #: apps/web/src/pages/settings/PaymentWalletSettingsPanel.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/shell/bots/create-bot-dialog.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
@@ -2583,6 +2636,10 @@ msgstr "报到。"
 msgid "Check this yourself"
 msgstr "请自行检查"
 
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "check unavailable"
+msgstr "无法检查"
+
 #: apps/web/src/components/pages/PageReviewHost.tsx
 #: apps/web/src/components/pages/PageView.tsx
 #: apps/web/src/components/pages/PageViewHost.tsx
@@ -2737,6 +2794,11 @@ msgstr "清除筛选 {label}"
 msgid "Clear filters"
 msgstr "清除筛选"
 
+#: apps/mobile/components/thread/goal-bar.tsx
+#: apps/web/src/pages/shell/composer/goal-bar.tsx
+msgid "Clear goal"
+msgstr "清除目标"
+
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "Clearing…"
 msgstr "正在清空…"
@@ -2756,6 +2818,7 @@ msgstr "正在清空…"
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 #: apps/web/src/pages/settings/PeerMessagesOverlay.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 #: apps/web/src/pages/shell/chat/chat-find-bar.tsx
@@ -2833,6 +2896,10 @@ msgid "Close table"
 msgstr "关闭表格"
 
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
+msgid "Close tools settings"
+msgstr "关闭工具设置"
+
+#: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "Close user settings"
 msgstr "关闭用户设置"
 
@@ -2859,6 +2926,7 @@ msgstr "云电脑"
 #: apps/mobile/components/vault/confirm-identity.tsx
 #: apps/web/src/components/account/ConfirmIdentityDialog.tsx
 #: apps/web/src/components/messages/SecretAskCard.tsx
+#: apps/web/src/pages/auth/Redeem.tsx
 msgid "Code"
 msgstr "代码"
 
@@ -3057,14 +3125,17 @@ msgstr "确认移除"
 #: apps/web/src/pages/model-settings/role-model-picker.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 #: apps/web/src/pages/settings/PaymentWalletSettingsPanel.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Connect"
 msgstr "连接"
 
 #. placeholder {0}: data.calendarLabel
+#. placeholder {0}: editingMeta.name
 #. placeholder {0}: list.data.calendarLabel
 #: apps/mobile/app/meeting-calendar.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
 msgid "Connect {0}"
 msgstr "连接{0}"
@@ -3099,6 +3170,10 @@ msgstr "连接模型"
 #: packages/i18n/src/run-error.ts
 msgid "Connect a model in Settings before running bots."
 msgstr "运行 Bot 前，请先在设置中连接模型。"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Connect a search provider below to choose it as primary or fallback."
+msgstr "请先连接下方的搜索提供商，再将其设为主要或备用。"
 
 #: apps/mobile/app/(settings)/voice.tsx
 msgid "Connect a voice provider first."
@@ -3178,6 +3253,7 @@ msgstr "已连接"
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Connected"
@@ -4092,7 +4168,7 @@ msgid "Could not open computer"
 msgstr "无法打开电脑"
 
 #: apps/mobile/app/peer-chat.tsx
-#: apps/mobile/components/thread/message-bubble.tsx
+#: apps/mobile/components/media/attachment-file.tsx
 msgid "Could not open file"
 msgstr "无法打开文件"
 
@@ -4178,6 +4254,10 @@ msgstr "无法连接到此模型服务器"
 #: apps/web/src/pages/shell/bots/use-agent-import-source.ts
 msgid "Could not read these files"
 msgstr "无法读取这些文件"
+
+#: apps/web/src/pages/auth/Redeem.tsx
+msgid "Could not redeem the code"
+msgstr "无法兑换该代码"
 
 #: apps/mobile/lib/board/board.ts
 msgid "Could not refresh the board. {detail}"
@@ -4603,6 +4683,11 @@ msgstr "无法更新聊天"
 msgid "Could not update computer"
 msgstr "无法更新电脑"
 
+#: apps/mobile/components/thread/goal-bar.tsx
+#: apps/web/src/pages/shell/composer/goal-bar.tsx
+msgid "Could not update goal"
+msgstr "无法更新目标"
+
 #: apps/mobile/app/meetings.tsx
 #: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
 msgid "Could not update meetings"
@@ -4629,6 +4714,10 @@ msgstr "无法更新反应"
 #: apps/mobile/app/routines.tsx
 msgid "Could not update routine"
 msgstr "无法更新例行任务"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Could not update search provider settings"
+msgstr "无法更新搜索提供商设置"
 
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 msgid "Could not update the default memory scope"
@@ -5336,9 +5425,15 @@ msgstr "已丢弃"
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 #: apps/web/src/pages/settings/PaymentWalletSettingsPanel.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Disconnect"
 msgstr "断开"
+
+#. placeholder {0}: confirmDisconnect ? choiceLabel(confirmDisconnect) : ""
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Disconnect {0}?"
+msgstr "断开 {0}？"
 
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
 msgid "Disconnect {disconnectName}?"
@@ -5382,6 +5477,7 @@ msgstr "正在断开日历…"
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Disconnecting…"
 msgstr "正在断开…"
@@ -5443,6 +5539,7 @@ msgstr "还没有账户？"
 
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/app/bot-settings.tsx
+#: apps/mobile/app/goal-activity.tsx
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/mobile/components/cards/ImportSetupCard.tsx
 #: apps/mobile/components/messages/select-text-sheet.tsx
@@ -5456,6 +5553,7 @@ msgstr "还没有账户？"
 #: apps/web/src/components/settings/AccountDataSettings.tsx
 #: apps/web/src/components/vault/VaultImport.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
+#: apps/web/src/pages/shell/bots/goal-activity-dialog.tsx
 #: apps/web/src/pages/shell/bots/import-setup-card.tsx
 #: apps/web/src/pages/space/ticket-status.ts
 #: packages/i18n/src/activity.ts
@@ -5538,6 +5636,7 @@ msgstr "早期版本"
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 msgid "Edit"
 msgstr "编辑"
 
@@ -5626,6 +5725,10 @@ msgstr "结束日期"
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "End user ID"
 msgstr "终端用户 ID"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Endpoint URL (optional)"
+msgstr "端点 URL（可选）"
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/routine.tsx
@@ -5883,8 +5986,10 @@ msgstr "超大（消耗 {rate} 倍时长）"
 msgid "failed"
 msgstr "失败"
 
+#: apps/mobile/app/goal-activity.tsx
 #: apps/mobile/components/thread/special-message-card.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
+#: apps/web/src/pages/shell/bots/goal-activity-dialog.tsx
 #: packages/i18n/src/activity.ts
 msgid "Failed"
 msgstr "失败"
@@ -5908,10 +6013,15 @@ msgstr "失败。"
 msgid "Failure handling"
 msgstr "失败处理"
 
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Fallback search provider"
+msgstr "备用搜索提供商"
+
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Fields to compare (optional)"
 msgstr "要比较的字段（可选）"
 
+#: apps/mobile/components/media/attachment-file.tsx
 #: apps/mobile/components/thread/message-bubble.tsx
 #: apps/mobile/lib/thread/send/thread-attachments.ts
 #: apps/web/src/pages/integrations/McpServerForm.tsx
@@ -6151,6 +6261,83 @@ msgstr "返回首页"
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Go to bot"
 msgstr "前往 Bot"
+
+#: apps/mobile/components/composer/thread-composer.tsx
+#: apps/web/src/pages/shell/composer/composer-mentions.tsx
+msgid "Goal"
+msgstr "目标"
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+#: apps/web/src/pages/shell/chat/goal-event-row.tsx
+msgid "Goal cleared"
+msgstr "目标已清除"
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+#: apps/web/src/pages/shell/chat/goal-event-row.tsx
+msgid "Goal met"
+msgstr "目标已达成"
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+#: apps/web/src/pages/shell/chat/goal-event-row.tsx
+msgid "Goal not possible"
+msgstr "目标无法实现"
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused"
+msgstr "目标已暂停"
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "Goal paused: {reason}"
+msgstr "目标已暂停：{reason}"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused: check unavailable"
+msgstr "目标已暂停：无法检查"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused: no progress"
+msgstr "目标已暂停：没有进展"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused: not possible"
+msgstr "目标已暂停：无法实现"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused: run failed"
+msgstr "目标已暂停：运行失败"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused: stopped"
+msgstr "目标已暂停：已停止"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused: turn limit"
+msgstr "目标已暂停：轮数上限"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused: waiting on you"
+msgstr "目标已暂停：等待你处理"
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+#: apps/web/src/pages/shell/chat/goal-event-row.tsx
+msgid "Goal resumed"
+msgstr "目标已恢复"
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+#: apps/web/src/pages/shell/chat/goal-event-row.tsx
+msgid "Goal set"
+msgstr "目标已设定"
+
+#: apps/mobile/components/thread/goal-bar.tsx
+msgid "Goal: {condition}. {status}"
+msgstr "目标：{condition}。{status}"
+
+#: apps/mobile/app/_layout.tsx
+#: apps/mobile/app/bot-profile.tsx
+#: apps/web/src/pages/shell/bots/bot-goals.tsx
+msgid "Goals"
+msgstr "目标"
 
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 msgid "Grant"
@@ -6620,6 +6807,7 @@ msgstr "集成域名"
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/components/inbox/inbox-toolbar.tsx
 #: apps/web/src/pages/plugins/PluginsOverlay.tsx
 msgid "Integrations"
 msgstr "集成"
@@ -6808,6 +6996,10 @@ msgstr "密钥选项"
 msgid "Keyboard shortcuts"
 msgstr "键盘快捷键"
 
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Keyless HTTP (Built-in)"
+msgstr "免密钥 HTTP（内置）"
+
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/web/src/components/vault/kinds.tsx
 msgid "Keys"
@@ -6889,6 +7081,10 @@ msgstr "要退出 {0} 吗？"
 #: apps/mobile/app/space-members.tsx
 msgid "Leave {name}?"
 msgstr "退出 {name}？"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Leave blank to keep saved key"
+msgstr "留空则保留已保存的密钥"
 
 #: apps/mobile/app/meetings.tsx
 #: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
@@ -6973,6 +7169,7 @@ msgid "Load earlier messages"
 msgstr "加载更早的消息"
 
 #: apps/web/src/components/audit/AuditLog.tsx
+#: apps/web/src/pages/shell/bots/goal-activity-dialog.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "Load more"
 msgstr "加载更多"
@@ -7000,6 +7197,7 @@ msgid "Loading calendar…"
 msgstr "正在加载日历…"
 
 #: apps/mobile/components/media/image-artifact-viewer.tsx
+#: apps/mobile/components/media/image-attachment-deck.tsx
 #: apps/mobile/components/media/inline-image-attachment.tsx
 msgid "Loading image…"
 msgstr "正在加载图片…"
@@ -7036,6 +7234,10 @@ msgstr "正在加载插件…"
 #: apps/web/src/components/messages/ArtifactFileCard.tsx
 msgid "Loading preview…"
 msgstr "正在加载预览…"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Loading search settings…"
+msgstr "正在加载搜索设置…"
 
 #: apps/mobile/components/integrations/integration-detail.tsx
 #: apps/web/src/pages/plugins/connector-detail.tsx
@@ -7148,6 +7350,10 @@ msgstr "由 Bot 创建"
 msgid "Main model"
 msgstr "主模型"
 
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Main search provider"
+msgstr "主搜索提供商"
+
 #: apps/mobile/app/routine.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 msgid "Make a copy"
@@ -7196,6 +7402,7 @@ msgstr "管理其他 Bot"
 
 #: apps/mobile/components/models/model-role-settings.tsx
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 msgid "Manage provider"
 msgstr "管理提供商"
 
@@ -7630,6 +7837,7 @@ msgstr "晨间简报"
 
 #: apps/mobile/components/models/model-role-settings.tsx
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 msgid "Move down"
 msgstr "下移"
 
@@ -7651,6 +7859,7 @@ msgstr "移动到"
 
 #: apps/mobile/components/models/model-role-settings.tsx
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 msgid "Move up"
 msgstr "上移"
 
@@ -7747,6 +7956,7 @@ msgid "Needs an OAuth client ID"
 msgstr "需要 OAuth 客户端 ID"
 
 #: apps/web/src/components/integrations/McpServerHealthLine.tsx
+#: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: packages/i18n/src/user-error.ts
 msgid "Needs an OAuth client ID"
 msgstr "需要 OAuth 客户端 ID"
@@ -7943,6 +8153,10 @@ msgstr "下一个或上一个 Bot"
 msgid "Next page"
 msgstr "下一页"
 
+#: apps/mobile/components/media/image-artifact-viewer.tsx
+msgid "Next picture"
+msgstr "下一张图片"
+
 #: apps/mobile/app/routine.tsx
 #: packages/i18n/src/routine-approval.ts
 msgid "Next run"
@@ -7987,6 +8201,10 @@ msgstr "无需身份验证"
 #: apps/web/src/pages/plugins/source-form.tsx
 msgid "No authentication"
 msgstr "无认证"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "No available providers"
+msgstr "没有可用的提供商"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
@@ -8097,6 +8315,10 @@ msgstr "没有密码"
 #: apps/mobile/components/media/video-preview.tsx
 msgid "No preview for this file type."
 msgstr "此文件类型无法预览。"
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "no progress"
+msgstr "没有进展"
 
 #: apps/web/src/components/integrations/IntegrationSetup.tsx
 msgid "No remote MCP servers found"
@@ -8259,6 +8481,10 @@ msgstr "暂不"
 msgid "Not on an HTTPS site"
 msgstr "不是 HTTPS 网站"
 
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "not possible"
+msgstr "无法实现"
+
 #: apps/web/src/pages/plugins/source-form.tsx
 msgid "Not reviewed by Bounce Bot. Only add it if you trust this address."
 msgstr "未经 Bounce Bot 审核。仅在你信任此地址时添加。"
@@ -8318,6 +8544,7 @@ msgstr "通知设置"
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/mobile/app/bot-profile.tsx
 #: apps/mobile/app/bot-settings.tsx
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
 msgid "Notifications"
 msgstr "通知"
@@ -8490,9 +8717,22 @@ msgstr "打开 {name}"
 msgid "Open {title}"
 msgstr "打开 {title}"
 
+#: apps/web/src/components/pages/PublicPageShell.tsx
+#: apps/web/src/pages/auth/Invite.tsx
+#: apps/web/src/pages/auth/JoinOrganization.tsx
+#: apps/web/src/pages/auth/Redeem.tsx
+#: apps/web/src/pages/SharedPage.tsx
+msgid "Open Bounce Bot"
+msgstr "打开 Bounce Bot"
+
 #: apps/web/src/pages/shell/chat/chat-header.tsx
 msgid "Open call"
 msgstr "打开通话"
+
+#: apps/mobile/app/goal-activity.tsx
+#: apps/web/src/pages/shell/bots/goal-activity-dialog.tsx
+msgid "Open chat"
+msgstr "打开聊天"
 
 #. placeholder {0}: call.botName
 #: apps/web/src/components/call/CallCard.tsx
@@ -8538,12 +8778,11 @@ msgstr "打开链接"
 msgid "Open navigation"
 msgstr "打开导航"
 
-#: apps/web/src/components/pages/PublicPageShell.tsx
-#: apps/web/src/pages/auth/Invite.tsx
-#: apps/web/src/pages/auth/JoinOrganization.tsx
-#: apps/web/src/pages/SharedPage.tsx
-msgid "Open Bounce Bot"
-msgstr "打开 Bounce Bot"
+#. placeholder {0}: index + 1
+#. placeholder {1}: images.length
+#: apps/mobile/components/media/image-attachment-deck.tsx
+msgid "Open photo {0} of {1}"
+msgstr "打开第 {0} 张照片，共 {1} 张"
 
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Open settings"
@@ -8856,13 +9095,49 @@ msgstr "暂停"
 msgid "Pause {name}"
 msgstr "暂停 {name}"
 
+#: apps/mobile/components/thread/goal-bar.tsx
 #: apps/mobile/lib/cards/import-setup.ts
+#: apps/mobile/lib/goals/goal-state-label.ts
 #: apps/mobile/lib/routines/routine.ts
 #: apps/web/src/pages/routines/RoutineList.tsx
 #: apps/web/src/pages/shell/bots/import-status.ts
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
 #: packages/i18n/src/routine-approval.ts
 msgid "Paused"
 msgstr "已暂停"
+
+#: apps/mobile/components/thread/goal-bar.tsx
+#: apps/mobile/lib/goals/goal-state-label.ts
+msgid "Paused: {reason}"
+msgstr "已暂停：{reason}"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Paused: check unavailable"
+msgstr "已暂停：无法检查"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Paused: no progress"
+msgstr "已暂停：没有进展"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Paused: not possible"
+msgstr "已暂停：无法实现"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Paused: run failed"
+msgstr "已暂停：运行失败"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Paused: stopped"
+msgstr "已暂停：已停止"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Paused: turn limit"
+msgstr "已暂停：轮数上限"
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Paused: waiting on you"
+msgstr "已暂停：等待你处理"
 
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
@@ -9074,6 +9349,10 @@ msgstr "上一个匹配项"
 msgid "Previous page"
 msgstr "上一页"
 
+#: apps/mobile/components/media/image-artifact-viewer.tsx
+msgid "Previous picture"
+msgstr "上一张图片"
+
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "Previous settings sections"
 msgstr "上一组设置项"
@@ -9092,6 +9371,7 @@ msgid "Priority support for $100 / month"
 msgstr "优先支持，每月 $100"
 
 #: apps/mobile/app/paywall.tsx
+#: apps/web/src/pages/auth/Auth.tsx
 msgid "Privacy"
 msgstr "隐私"
 
@@ -9164,6 +9444,7 @@ msgstr "提供商消息"
 
 #: apps/mobile/components/models/model-providers.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 msgid "Providers"
 msgstr "提供商"
 
@@ -9210,25 +9491,6 @@ msgstr "引用"
 msgid "Quote selection"
 msgstr "引用所选内容"
 
-#: apps/mobile/app/(settings)/ai-data-sharing.tsx
-#: apps/mobile/app/(settings)/general.tsx
-#: apps/mobile/app/bot-settings.tsx
-#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
-#: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
-msgid "Bounce Bot"
-msgstr "Bounce Bot"
-
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/mobile/components/models/model-role-settings.tsx
-#: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
-#: apps/web/src/pages/onboarding/use-onboarding-model.ts
-msgid "Bounce Bot credits"
-msgstr "Bounce Bot 额度"
-
-#: apps/mobile/lib/billing/self-hosted-support.ts
-msgid "Bounce Bot is free to self-host. If you'd like to support it, subscribers can email support@rakazo.com for help."
-msgstr "Bounce Bot 可免费自托管。如果你想支持 Bounce Bot，订阅用户可发送邮件至 support@rakazo.com 获取帮助。"
-
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "rakazo-shared and IDs starting with bot- are reserved for Bounce Bot."
 msgstr "rakazo-shared 和以 bot- 开头的 ID 保留给 Bounce Bot 使用。"
@@ -9245,6 +9507,10 @@ msgstr "回应"
 #: apps/web/src/pages/shell/chat/message-hover-actions.tsx
 msgid "Reactions"
 msgstr "表情回应"
+
+#: apps/web/src/pages/shell/chat/message-hover-actions.tsx
+msgid "Read aloud"
+msgstr "朗读"
 
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
 msgid "Read calendar events?"
@@ -9432,6 +9698,14 @@ msgstr "正在重建电脑"
 msgid "Recruiting & HR"
 msgstr "招聘与人力资源"
 
+#: apps/web/src/pages/auth/Redeem.tsx
+msgid "Redeem"
+msgstr "兑换"
+
+#: apps/web/src/pages/auth/Redeem.tsx
+msgid "Redeem a code"
+msgstr "兑换代码"
+
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Redirect URI"
 msgstr "重定向 URI"
@@ -9516,6 +9790,7 @@ msgstr "远程 MCP 服务器"
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
 #: apps/web/src/pages/plugins/connector-detail.tsx
 #: apps/web/src/pages/plugins/manage-view.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/space/ScratchpadSection.tsx
 msgid "Remove"
 msgstr "移除"
@@ -9926,6 +10201,11 @@ msgstr "正在恢复工作区"
 msgid "Restoring…"
 msgstr "正在恢复…"
 
+#: apps/mobile/components/thread/goal-bar.tsx
+#: apps/web/src/pages/shell/composer/goal-bar.tsx
+msgid "Resume goal"
+msgstr "恢复目标"
+
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/inbox/chat-menu-items.ios.tsx
 msgid "Resume notifications"
@@ -9968,6 +10248,7 @@ msgstr "恢复通知"
 #: apps/web/src/pages/plugins/PluginsOverlay.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 msgid "Retry"
 msgstr "重试"
@@ -9982,6 +10263,11 @@ msgstr "立即重试"
 msgid "Retry screen"
 msgstr "重新连接屏幕"
 
+#: apps/web/src/pages/integrations/McpOAuthCallback.tsx
+#: apps/web/src/pages/integrations/SlackInstallCallback.tsx
+msgid "Return to Bounce Bot"
+msgstr "返回 Bounce Bot"
+
 #. placeholder {0}: call.botName
 #: apps/web/src/components/call/CallCard.tsx
 msgid "Return to call with {0}"
@@ -9990,11 +10276,6 @@ msgstr "返回与 {0} 的通话"
 #: apps/mobile/app/thread.tsx
 msgid "Return to inbox"
 msgstr "返回收件箱"
-
-#: apps/web/src/pages/integrations/McpOAuthCallback.tsx
-#: apps/web/src/pages/integrations/SlackInstallCallback.tsx
-msgid "Return to Bounce Bot"
-msgstr "返回 Bounce Bot"
 
 #: apps/mobile/app/page.tsx
 #: apps/web/src/components/pages/PageViewHost.tsx
@@ -10087,6 +10368,10 @@ msgstr "规则"
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 msgid "Run at"
 msgstr "运行时间"
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "run failed"
+msgstr "运行失败"
 
 #: apps/mobile/app/_layout.tsx
 #: apps/mobile/app/routine.tsx
@@ -10208,6 +10493,7 @@ msgstr "周六"
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 #: apps/web/src/pages/space/Board.tsx
 #: apps/web/src/pages/space/GroupPanel.tsx
@@ -10315,6 +10601,7 @@ msgstr "正在保存…"
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 #: apps/web/src/pages/space/GroupPanel.tsx
 msgid "Saving…"
@@ -10407,6 +10694,14 @@ msgstr "搜索 Bot、操作和设置"
 msgid "Search by domain"
 msgstr "按域名搜索"
 
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Search engine (optional)"
+msgstr "搜索引擎（可选）"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Search engine results via SerpAPI."
+msgstr "通过 SerpAPI 获取搜索引擎结果。"
+
 #: apps/web/src/components/integrations/IntegrationSetup.tsx
 msgid "Search integrations.sh"
 msgstr "搜索 integrations.sh"
@@ -10418,6 +10713,10 @@ msgstr "搜索 integrations.sh"
 #: apps/web/src/pages/shell/chat/chat-model-picker.tsx
 msgid "Search models"
 msgstr "搜索模型"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Search Provider"
+msgstr "搜索提供商"
 
 #: apps/mobile/components/integrations/integration-catalog-search.tsx
 msgid "Search public MCP directory"
@@ -10603,6 +10902,11 @@ msgstr "独立于此聊天"
 msgid "Server"
 msgstr "服务器"
 
+#. placeholder {0}: formatDefaultChain(data.deploymentDefault)
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Server default ({0})"
+msgstr "服务器默认（{0}）"
+
 #: apps/mobile/app/(settings)/_layout.tsx
 msgid "Server integrations"
 msgstr "服务器集成"
@@ -10621,6 +10925,10 @@ msgstr "服务器名称"
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Server URL"
 msgstr "服务器 URL"
+
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Services your bots' tools use."
+msgstr "Bot 的工具所使用的服务。"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
@@ -11145,6 +11453,11 @@ msgstr "按 {column} 排序，降序"
 msgid "Sorts new email and drafts the replies"
 msgstr "分拣新邮件并起草回复"
 
+#: apps/mobile/app/(settings)/general.tsx
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+msgid "Sound for alerts that need attention"
+msgstr "需要处理的提醒提示音"
+
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 #: packages/i18n/src/identity-display.ts
@@ -11188,17 +11501,9 @@ msgstr "空间将工作彼此隔开。Bot、聊天、记忆和电脑永远不会
 msgid "Spaces only they use pass to you."
 msgstr "仅由其使用的空间将转交给你。"
 
-#: apps/web/src/pages/shell/chat/message-view.tsx
-msgid "Speak"
-msgstr "朗读"
-
 #: apps/mobile/components/thread/message-row.tsx
 msgid "Speak message"
 msgstr "朗读消息"
-
-#: apps/web/src/pages/shell/chat/message-view.tsx
-msgid "Speak this reply"
-msgstr "朗读这条回复"
 
 #: apps/web/src/components/call/CallCard.tsx
 msgid "Speaking"
@@ -11324,6 +11629,17 @@ msgstr "州/省/地区"
 msgid "Status"
 msgstr "状态"
 
+#. placeholder {0}: plan.done + 1
+#. placeholder {1}: plan.total
+#. placeholder {2}: plan.step
+#: apps/web/src/pages/shell/bots/bot-goals.tsx
+msgid "Step {0} of {1}: {2}"
+msgstr "第 {0} 步，共 {1} 步：{2}"
+
+#: apps/mobile/app/bot-profile.tsx
+msgid "Step {step} of {total}: {name}"
+msgstr "第 {step} 步，共 {total} 步：{name}"
+
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "Steps"
 msgstr "步骤"
@@ -11332,7 +11648,6 @@ msgstr "步骤"
 #: apps/mobile/components/thread/special-message-card.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
 #: apps/web/src/pages/routines/RoutineList.tsx
-#: apps/web/src/pages/shell/chat/message-view.tsx
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Stop"
@@ -11342,13 +11657,18 @@ msgstr "停止"
 msgid "Stop dictating"
 msgstr "停止听写"
 
+#: apps/mobile/components/thread/goal-bar.tsx
+#: apps/web/src/pages/shell/composer/goal-bar.tsx
+msgid "Stop goal"
+msgstr "停止目标"
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
 msgid "Stop joining this series"
 msgstr "停止加入此系列"
 
-#: apps/web/src/pages/shell/chat/message-view.tsx
-msgid "Stop speaking"
+#: apps/web/src/pages/shell/chat/message-hover-actions.tsx
+msgid "Stop reading aloud"
 msgstr "停止朗读"
 
 #: apps/web/src/components/teach/TeachRecordingChrome.tsx
@@ -11359,8 +11679,14 @@ msgstr "停止示范"
 msgid "Stop the computer first."
 msgstr "请先停止电脑。"
 
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "stopped"
+msgstr "已停止"
+
+#: apps/mobile/app/goal-activity.tsx
 #: apps/mobile/components/thread/special-message-card.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
+#: apps/web/src/pages/shell/bots/goal-activity-dialog.tsx
 msgid "Stopped"
 msgstr "已停止"
 
@@ -11377,6 +11703,11 @@ msgstr "已加密存储"
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Stream replies"
 msgstr "流式回复"
+
+#: apps/mobile/lib/goals/goal-state-label.ts
+#: apps/web/src/pages/shell/bots/goal-state-label.ts
+msgid "Stuck"
+msgstr "卡住了"
 
 #: apps/mobile/components/thread/special-message-card.tsx
 #: packages/i18n/src/identity-display.ts
@@ -11441,14 +11772,14 @@ msgstr "摘要和事实"
 msgid "Sunday"
 msgstr "周日"
 
-#: apps/mobile/lib/billing/self-hosted-support.ts
-msgid "Support for $25 / month"
-msgstr "支持，每月 $25"
-
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Support Bounce Bot"
 msgstr "支持 Bounce Bot"
+
+#: apps/mobile/lib/billing/self-hosted-support.ts
+msgid "Support for $25 / month"
+msgstr "支持，每月 $25"
 
 #: apps/mobile/app/(settings)/model-settings.tsx
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
@@ -11573,6 +11904,7 @@ msgid "Templates"
 msgstr "模板"
 
 #: apps/mobile/app/paywall.tsx
+#: apps/web/src/pages/auth/Auth.tsx
 msgid "Terms"
 msgstr "条款"
 
@@ -12042,6 +12374,10 @@ msgstr "这将删除所有消息并停止当前工作。Bot、电脑、记忆和
 msgid "This removes the connection from every space."
 msgstr "这会从所有空间移除这个连接。"
 
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "This removes the saved API key and takes this provider out of your fallback chain."
+msgstr "这会删除已保存的 API 密钥，并将此提供商从你的备用链中移除。"
+
 #: apps/mobile/app/index.tsx
 msgid "This removes the space for everyone."
 msgstr "这将为所有人删除此空间。"
@@ -12222,6 +12558,7 @@ msgid "Tool permissions"
 msgstr "工具权限"
 
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/shell/bots/bot-settings-sections.tsx
 msgid "Tools"
 msgstr "工具"
@@ -12369,8 +12706,10 @@ msgstr "重试"
 #: apps/mobile/app/space-members.tsx
 #: apps/mobile/components/bots/bot-profile-menu.tsx
 #: apps/mobile/components/inbox/organization-menu.tsx
+#: apps/mobile/components/media/attachment-file.tsx
 #: apps/mobile/components/media/audio-attachment.tsx
 #: apps/mobile/components/media/image-artifact-viewer.tsx
+#: apps/mobile/components/thread/goal-bar.tsx
 #: apps/mobile/components/thread/message-bubble.tsx
 #: apps/mobile/components/thread/thread-header.tsx
 #: apps/mobile/lib/bots/bot-lifecycle.ts
@@ -12387,10 +12726,39 @@ msgstr "请重试。"
 msgid "Tuesday"
 msgstr "周二"
 
+#. placeholder {0}: entry.turn
+#: apps/web/src/pages/shell/bots/goal-activity-dialog.tsx
+msgid "Turn {0}"
+msgstr "第 {0} 轮"
+
+#. placeholder {0}: goal.turns
+#. placeholder {0}: state.turns
+#. placeholder {1}: goal.maxTurns
+#. placeholder {1}: state.maxTurns
+#: apps/web/src/pages/shell/bots/bot-goals.tsx
+#: apps/web/src/pages/shell/bots/goal-activity-dialog.tsx
+#: apps/web/src/pages/shell/composer/goal-bar.tsx
+msgid "Turn {0} of {1}"
+msgstr "第 {0} 轮，共 {1} 轮"
+
 #. placeholder {0}: routine.name
 #: apps/web/src/pages/routines/RoutineList.tsx
 msgid "Turn {0} on or off"
 msgstr "开启或关闭 {0}"
+
+#: apps/mobile/app/goal-activity.tsx
+msgid "Turn {turn}"
+msgstr "第 {turn} 轮"
+
+#: apps/mobile/app/bot-profile.tsx
+#: apps/mobile/app/goal-activity.tsx
+#: apps/mobile/components/thread/goal-bar.tsx
+msgid "Turn {turns} of {maxTurns}"
+msgstr "第 {turns} 轮，共 {maxTurns} 轮"
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "turn limit"
+msgstr "轮数上限"
 
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Turn off"
@@ -12532,6 +12900,10 @@ msgstr "即将举行的会议"
 msgid "Update"
 msgstr "更新"
 
+#: apps/web/src/lib/integrations/meeting-calendar-connect.ts
+msgid "Update Bounce Bot to connect your calendar from the desktop app."
+msgstr "请更新 Bounce Bot，以便从桌面应用连接日历。"
+
 #: apps/mobile/components/computers/computer-update-progress.tsx
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
 msgid "Update failed"
@@ -12553,10 +12925,6 @@ msgstr "更新指令？"
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
 msgid "Update progress"
 msgstr "更新进度"
-
-#: apps/web/src/lib/integrations/meeting-calendar-connect.ts
-msgid "Update Bounce Bot to connect your calendar from the desktop app."
-msgstr "请更新 Bounce Bot，以便从桌面应用连接日历。"
 
 #: apps/mobile/lib/api/client-update.ts
 #: apps/web/src/lib/platform/client-update.ts
@@ -12691,6 +13059,11 @@ msgstr "请使用相同邮箱地址的账户"
 msgid "Use an http or https URL"
 msgstr "请使用 http 或 https 地址"
 
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/ModelCredits.tsx
+msgid "Use Bounce Bot credits"
+msgstr "使用 Bounce Bot 额度"
+
 #: apps/mobile/app/server.tsx
 msgid "Use default server"
 msgstr "使用默认服务器"
@@ -12729,11 +13102,6 @@ msgstr "使用我的订阅或 API 密钥"
 #: apps/web/src/components/teach/TeachRecordingChrome.tsx
 msgid "Use Protected input for passwords."
 msgstr "输入密码时请用受保护输入。"
-
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/web/src/components/billing/ModelCredits.tsx
-msgid "Use Bounce Bot credits"
-msgstr "使用 Bounce Bot 额度"
 
 #: apps/mobile/components/settings/space-bots-model.tsx
 msgid "Use space default"
@@ -12900,6 +13268,11 @@ msgstr "未允许共享语音数据。"
 msgid "Voice request timed out."
 msgstr "语音请求超时。"
 
+#: apps/mobile/lib/goals/goal-state-label.ts
+#: apps/web/src/pages/shell/bots/goal-state-label.ts
+msgid "Waiting"
+msgstr "等待中"
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
 msgid "Waiting for admission"
@@ -12921,6 +13294,10 @@ msgstr "等待你登录。验证码约 {minutes} 分钟后过期。"
 msgid "Waiting in line…"
 msgstr "排队等候…"
 
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "waiting on you"
+msgstr "等待你处理"
+
 #: apps/mobile/app/(settings)/voice.tsx
 msgid "Waiting sound"
 msgstr "等待提示音"
@@ -12939,6 +13316,14 @@ msgstr "唤醒"
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Wallet"
 msgstr "钱包"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Web search and markdown scraping via Firecrawl."
+msgstr "通过 Firecrawl 进行网页搜索和 Markdown 抓取。"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Web search via Brave Search API."
+msgstr "通过 Brave Search API 进行网页搜索。"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
 msgid "Web, desktop and mobile"
@@ -13141,6 +13526,8 @@ msgstr "工作"
 
 #: apps/mobile/components/bots/bot-avatar.tsx
 #: apps/mobile/components/inbox/inbox-activity.tsx
+#: apps/mobile/lib/goals/goal-state-label.ts
+#: apps/web/src/pages/shell/bots/goal-state-label.ts
 #: apps/web/src/pages/space/ActivityList.tsx
 msgid "Working"
 msgstr "工作中"
@@ -13277,6 +13664,13 @@ msgstr "今天将从你的卡中扣除按比例计算的差额。"
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your card was not charged"
 msgstr "你的银行卡未被扣款"
+
+#: apps/mobile/app/page-review.tsx
+#: apps/mobile/app/page.tsx
+#: apps/web/src/components/pages/PageReviewHost.tsx
+#: apps/web/src/components/pages/PageViewHost.tsx
+msgid "Your changes aren't saved. Check your connection."
+msgstr "你的更改尚未保存。请检查网络连接。"
 
 #: apps/mobile/app/computer.tsx
 #: apps/web/src/pages/shell/computers/use-computer-controls.tsx

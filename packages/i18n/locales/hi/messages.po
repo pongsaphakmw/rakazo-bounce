@@ -37,6 +37,11 @@ msgstr "{0, plural, one {# मुफ़्त महीना मिला} othe
 msgid "{0, plural, one {# free month} other {# free months}}"
 msgstr "{0, plural, one {# मुफ़्त महीना} other {# मुफ़्त महीने}}"
 
+#. placeholder {0}: images.length
+#: apps/mobile/components/media/image-attachment-deck.tsx
+msgid "{0, plural, one {# image} other {# images}}"
+msgstr ""
+
 #. placeholder {0}: skills.length - shownSkills.length
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 msgid "{0, plural, one {# more} other {# more}}"
@@ -58,6 +63,11 @@ msgstr "{0, plural, one {# स्पेस} other {# स्पेस}}"
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "{0, plural, one {# tool} other {# tools}}"
 msgstr "{0, plural, one {# टूल} other {# टूल}}"
+
+#. placeholder {0}: images.length
+#: apps/web/src/pages/shell/chat/image-gallery.tsx
+msgid "{0, plural, one {Show all # picture} other {Show all # pictures}}"
+msgstr ""
 
 #. placeholder {0}: Math.ceil(oauth.expiresInSeconds / 60)
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
@@ -101,6 +111,11 @@ msgstr "{0} GB"
 msgid "{0} handling"
 msgstr "{0} का प्रबंधन"
 
+#. placeholder {0}: formatBillingAmount(added, "USD", i18n.locale)
+#: apps/web/src/pages/auth/Redeem.tsx
+msgid "{0} in credits added"
+msgstr ""
+
 #. placeholder {0}: bot.name
 #: apps/web/src/components/call/IncomingCall.tsx
 msgid "{0} is calling you"
@@ -141,6 +156,11 @@ msgstr "{0} बार"
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "{0} of {1} left"
 msgstr "{1} में से {0} शेष"
+
+#. placeholder {0}: choiceLabel(choice)
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "{0} options"
+msgstr ""
 
 #. placeholder {0}: sender.name
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
@@ -751,6 +771,11 @@ msgstr "{title}, {savedAs} नाम से सेव होगा"
 msgid "{toolCount, plural, one {# tool} other {# tools}}"
 msgstr "{toolCount, plural, one {# टूल} other {# टूल}}"
 
+#: apps/mobile/lib/messages/goal-event-label.ts
+#: apps/web/src/pages/shell/chat/goal-event-row.tsx
+msgid "{turns, plural, one {Goal met after # turn} other {Goal met after # turns}}"
+msgstr ""
+
 #: apps/mobile/app/(settings)/account.tsx
 msgid "{used}% used"
 msgstr "{used}% उपयोग हुआ"
@@ -978,7 +1003,7 @@ msgstr "एक्सेस टोकन (वैकल्पिक)"
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/paywall.tsx
 #: apps/mobile/components/inbox/inbox-header.tsx
-#: apps/mobile/lib/inbox/use-inbox-header.ts
+#: apps/mobile/components/inbox/inbox-toolbar.tsx
 #: apps/web/src/components/account/AccountMenu.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Account"
@@ -1174,6 +1199,7 @@ msgstr "ईमेल ट्रिगर जोड़ें"
 
 #: apps/mobile/components/models/model-role-settings.tsx
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 msgid "Add fallback"
 msgstr "फ़ॉलबैक जोड़ें"
 
@@ -1324,6 +1350,7 @@ msgstr "एडमिन"
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 #: apps/web/src/pages/routines/routine-editor/model-settings.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 msgid "Advanced"
 msgstr "उन्नत"
 
@@ -1425,6 +1452,10 @@ msgstr "अनुमति दें"
 msgid "Allow {name} on mobile"
 msgstr "मोबाइल पर {name} की अनुमति दें"
 
+#: apps/web/src/lib/calls/dictation.ts
+msgid "Allow Bounce Bot to use Speech Recognition and the microphone in System Settings."
+msgstr "सिस्टम सेटिंग्स में Bounce Bot को स्पीच रिकग्निशन और माइक्रोफ़ोन उपयोग करने की अनुमति दें।"
+
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
 msgid "Allow cross-space bot communication"
@@ -1447,10 +1478,6 @@ msgstr "बोलकर लिखने के लिए माइक्रो�
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Allow once"
 msgstr "एक बार अनुमति दें"
-
-#: apps/web/src/lib/calls/dictation.ts
-msgid "Allow Bounce Bot to use Speech Recognition and the microphone in System Settings."
-msgstr "सिस्टम सेटिंग्स में Bounce Bot को स्पीच रिकग्निशन और माइक्रोफ़ोन उपयोग करने की अनुमति दें।"
 
 #: apps/mobile/lib/calls/call-session.ts
 #: apps/mobile/lib/composer/composer-dictation.ts
@@ -1646,6 +1673,7 @@ msgstr "लिंक वाला कोई भी"
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "API key"
 msgstr "API कुंजी"
@@ -2088,6 +2116,7 @@ msgstr "बॉट"
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
+#: apps/web/src/pages/shell/bots/bot-goals.tsx
 #: apps/web/src/pages/shell/chat/message-view.tsx
 #: apps/web/src/pages/shell/chat/transcript.tsx
 #: apps/web/src/pages/shell/composer/chat-composer-area.tsx
@@ -2196,6 +2225,25 @@ msgstr "अपने कंप्यूटर और ब्राउज़र �
 msgid "Bots with their own model"
 msgstr "अपने मॉडल वाले बॉट"
 
+#: apps/mobile/app/(settings)/ai-data-sharing.tsx
+#: apps/mobile/app/(settings)/general.tsx
+#: apps/mobile/app/bot-settings.tsx
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+#: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
+msgid "Bounce Bot"
+msgstr "Bounce Bot"
+
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/mobile/components/models/model-role-settings.tsx
+#: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
+#: apps/web/src/pages/onboarding/use-onboarding-model.ts
+msgid "Bounce Bot credits"
+msgstr "Bounce Bot क्रेडिट"
+
+#: apps/mobile/lib/billing/self-hosted-support.ts
+msgid "Bounce Bot is free to self-host. If you'd like to support it, subscribers can email support@rakazo.com for help."
+msgstr "Bounce Bot को सेल्फ़-होस्ट करना मुफ़्त है। अगर आप इसका समर्थन करना चाहते हैं, तो सब्सक्राइबर मदद के लिए support@rakazo.com पर ईमेल कर सकते हैं।"
+
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 msgid "Bound to bots"
 msgstr "बॉट्स से जुड़ा"
@@ -2223,6 +2271,10 @@ msgstr "अंतर्निहित"
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Button “{button}” · read from the page, not checked"
 msgstr "बटन “{button}” · पेज से पढ़ा गया, जाँचा नहीं गया"
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "By continuing, you agree to our <0>Terms</0> and <1>Privacy Policy</1>."
+msgstr ""
 
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "Cached"
@@ -2376,6 +2428,7 @@ msgstr "तस्वीरें नहीं पढ़ सकता"
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 #: apps/web/src/pages/settings/PaymentWalletSettingsPanel.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/shell/bots/create-bot-dialog.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
@@ -2583,6 +2636,10 @@ msgstr "जांच करें।"
 msgid "Check this yourself"
 msgstr "इसे खुद जाँचें"
 
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "check unavailable"
+msgstr ""
+
 #: apps/web/src/components/pages/PageReviewHost.tsx
 #: apps/web/src/components/pages/PageView.tsx
 #: apps/web/src/components/pages/PageViewHost.tsx
@@ -2737,6 +2794,11 @@ msgstr "फ़िल्टर {label} हटाएँ"
 msgid "Clear filters"
 msgstr "फ़िल्टर हटाएँ"
 
+#: apps/mobile/components/thread/goal-bar.tsx
+#: apps/web/src/pages/shell/composer/goal-bar.tsx
+msgid "Clear goal"
+msgstr ""
+
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "Clearing…"
 msgstr "साफ़ किया जा रहा है…"
@@ -2756,6 +2818,7 @@ msgstr "साफ़ किया जा रहा है…"
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 #: apps/web/src/pages/settings/PeerMessagesOverlay.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 #: apps/web/src/pages/shell/chat/chat-find-bar.tsx
@@ -2833,6 +2896,10 @@ msgid "Close table"
 msgstr "तालिका बंद करें"
 
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
+msgid "Close tools settings"
+msgstr ""
+
+#: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "Close user settings"
 msgstr "उपयोगकर्ता सेटिंग्स बंद करें"
 
@@ -2859,6 +2926,7 @@ msgstr "क्लाउड कंप्यूटर"
 #: apps/mobile/components/vault/confirm-identity.tsx
 #: apps/web/src/components/account/ConfirmIdentityDialog.tsx
 #: apps/web/src/components/messages/SecretAskCard.tsx
+#: apps/web/src/pages/auth/Redeem.tsx
 msgid "Code"
 msgstr "कोड"
 
@@ -3057,14 +3125,17 @@ msgstr "हटाने की पुष्टि करें"
 #: apps/web/src/pages/model-settings/role-model-picker.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 #: apps/web/src/pages/settings/PaymentWalletSettingsPanel.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Connect"
 msgstr "कनेक्ट करें"
 
 #. placeholder {0}: data.calendarLabel
+#. placeholder {0}: editingMeta.name
 #. placeholder {0}: list.data.calendarLabel
 #: apps/mobile/app/meeting-calendar.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
 msgid "Connect {0}"
 msgstr "{0} कनेक्ट करें"
@@ -3099,6 +3170,10 @@ msgstr "एक मॉडल कनेक्ट करें"
 #: packages/i18n/src/run-error.ts
 msgid "Connect a model in Settings before running bots."
 msgstr "बॉट चलाने से पहले सेटिंग्स में एक मॉडल कनेक्ट करें।"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Connect a search provider below to choose it as primary or fallback."
+msgstr ""
 
 #: apps/mobile/app/(settings)/voice.tsx
 msgid "Connect a voice provider first."
@@ -3178,6 +3253,7 @@ msgstr "कनेक्टेड"
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Connected"
@@ -4092,7 +4168,7 @@ msgid "Could not open computer"
 msgstr "कंप्यूटर नहीं खोला जा सका"
 
 #: apps/mobile/app/peer-chat.tsx
-#: apps/mobile/components/thread/message-bubble.tsx
+#: apps/mobile/components/media/attachment-file.tsx
 msgid "Could not open file"
 msgstr "फ़ाइल नहीं खोली जा सकी"
 
@@ -4178,6 +4254,10 @@ msgstr "इस मॉडल सर्वर तक नहीं पहुँच�
 #: apps/web/src/pages/shell/bots/use-agent-import-source.ts
 msgid "Could not read these files"
 msgstr "ये फ़ाइलें पढ़ी नहीं जा सकीं"
+
+#: apps/web/src/pages/auth/Redeem.tsx
+msgid "Could not redeem the code"
+msgstr ""
 
 #: apps/mobile/lib/board/board.ts
 msgid "Could not refresh the board. {detail}"
@@ -4603,6 +4683,11 @@ msgstr "चैट अपडेट नहीं हो सकी"
 msgid "Could not update computer"
 msgstr "कंप्यूटर अपडेट नहीं हो सका"
 
+#: apps/mobile/components/thread/goal-bar.tsx
+#: apps/web/src/pages/shell/composer/goal-bar.tsx
+msgid "Could not update goal"
+msgstr ""
+
 #: apps/mobile/app/meetings.tsx
 #: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
 msgid "Could not update meetings"
@@ -4629,6 +4714,10 @@ msgstr "प्रतिक्रिया अपडेट नहीं हो �
 #: apps/mobile/app/routines.tsx
 msgid "Could not update routine"
 msgstr "रूटीन अपडेट नहीं हो सका"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Could not update search provider settings"
+msgstr ""
 
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 msgid "Could not update the default memory scope"
@@ -5336,9 +5425,15 @@ msgstr "छोड़ दिया गया"
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 #: apps/web/src/pages/settings/PaymentWalletSettingsPanel.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Disconnect"
 msgstr "डिस्कनेक्ट करें"
+
+#. placeholder {0}: confirmDisconnect ? choiceLabel(confirmDisconnect) : ""
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Disconnect {0}?"
+msgstr ""
 
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
 msgid "Disconnect {disconnectName}?"
@@ -5382,6 +5477,7 @@ msgstr "कैलेंडर डिस्कनेक्ट हो रहा �
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Disconnecting…"
 msgstr "डिस्कनेक्ट हो रहा है…"
@@ -5443,6 +5539,7 @@ msgstr "खाता नहीं है?"
 
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/app/bot-settings.tsx
+#: apps/mobile/app/goal-activity.tsx
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/mobile/components/cards/ImportSetupCard.tsx
 #: apps/mobile/components/messages/select-text-sheet.tsx
@@ -5456,6 +5553,7 @@ msgstr "खाता नहीं है?"
 #: apps/web/src/components/settings/AccountDataSettings.tsx
 #: apps/web/src/components/vault/VaultImport.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
+#: apps/web/src/pages/shell/bots/goal-activity-dialog.tsx
 #: apps/web/src/pages/shell/bots/import-setup-card.tsx
 #: apps/web/src/pages/space/ticket-status.ts
 #: packages/i18n/src/activity.ts
@@ -5538,6 +5636,7 @@ msgstr "पिछला संशोधन"
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 msgid "Edit"
 msgstr "संपादित करें"
 
@@ -5626,6 +5725,10 @@ msgstr "समाप्ति तिथि"
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "End user ID"
 msgstr "एंड यूज़र ID"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Endpoint URL (optional)"
+msgstr ""
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/routine.tsx
@@ -5883,8 +5986,10 @@ msgstr "एक्स्ट्रा लार्ज ({rate}× घंटे इ�
 msgid "failed"
 msgstr "असफल"
 
+#: apps/mobile/app/goal-activity.tsx
 #: apps/mobile/components/thread/special-message-card.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
+#: apps/web/src/pages/shell/bots/goal-activity-dialog.tsx
 #: packages/i18n/src/activity.ts
 msgid "Failed"
 msgstr "विफल"
@@ -5908,10 +6013,15 @@ msgstr "विफल।"
 msgid "Failure handling"
 msgstr "विफलता प्रबंधन"
 
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Fallback search provider"
+msgstr ""
+
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Fields to compare (optional)"
 msgstr "तुलना के लिए फ़ील्ड (वैकल्पिक)"
 
+#: apps/mobile/components/media/attachment-file.tsx
 #: apps/mobile/components/thread/message-bubble.tsx
 #: apps/mobile/lib/thread/send/thread-attachments.ts
 #: apps/web/src/pages/integrations/McpServerForm.tsx
@@ -6151,6 +6261,83 @@ msgstr "होम पर जाएँ"
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Go to bot"
 msgstr "बॉट पर जाएं"
+
+#: apps/mobile/components/composer/thread-composer.tsx
+#: apps/web/src/pages/shell/composer/composer-mentions.tsx
+msgid "Goal"
+msgstr ""
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+#: apps/web/src/pages/shell/chat/goal-event-row.tsx
+msgid "Goal cleared"
+msgstr ""
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+#: apps/web/src/pages/shell/chat/goal-event-row.tsx
+msgid "Goal met"
+msgstr ""
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+#: apps/web/src/pages/shell/chat/goal-event-row.tsx
+msgid "Goal not possible"
+msgstr ""
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused"
+msgstr ""
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "Goal paused: {reason}"
+msgstr ""
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused: check unavailable"
+msgstr ""
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused: no progress"
+msgstr ""
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused: not possible"
+msgstr ""
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused: run failed"
+msgstr ""
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused: stopped"
+msgstr ""
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused: turn limit"
+msgstr ""
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Goal paused: waiting on you"
+msgstr ""
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+#: apps/web/src/pages/shell/chat/goal-event-row.tsx
+msgid "Goal resumed"
+msgstr ""
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+#: apps/web/src/pages/shell/chat/goal-event-row.tsx
+msgid "Goal set"
+msgstr ""
+
+#: apps/mobile/components/thread/goal-bar.tsx
+msgid "Goal: {condition}. {status}"
+msgstr ""
+
+#: apps/mobile/app/_layout.tsx
+#: apps/mobile/app/bot-profile.tsx
+#: apps/web/src/pages/shell/bots/bot-goals.tsx
+msgid "Goals"
+msgstr ""
 
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 msgid "Grant"
@@ -6620,6 +6807,7 @@ msgstr "इंटीग्रेशन डोमेन"
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/components/inbox/inbox-toolbar.tsx
 #: apps/web/src/pages/plugins/PluginsOverlay.tsx
 msgid "Integrations"
 msgstr "इंटीग्रेशन"
@@ -6808,6 +6996,10 @@ msgstr "कुंजी विकल्प"
 msgid "Keyboard shortcuts"
 msgstr "कीबोर्ड शॉर्टकट"
 
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Keyless HTTP (Built-in)"
+msgstr ""
+
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/web/src/components/vault/kinds.tsx
 msgid "Keys"
@@ -6889,6 +7081,10 @@ msgstr "{0} छोड़ें?"
 #: apps/mobile/app/space-members.tsx
 msgid "Leave {name}?"
 msgstr "{name} छोड़ें?"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Leave blank to keep saved key"
+msgstr ""
 
 #: apps/mobile/app/meetings.tsx
 #: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
@@ -6973,6 +7169,7 @@ msgid "Load earlier messages"
 msgstr "पुराने संदेश लोड करें"
 
 #: apps/web/src/components/audit/AuditLog.tsx
+#: apps/web/src/pages/shell/bots/goal-activity-dialog.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "Load more"
 msgstr "और लोड करें"
@@ -7000,6 +7197,7 @@ msgid "Loading calendar…"
 msgstr "कैलेंडर लोड हो रहा है…"
 
 #: apps/mobile/components/media/image-artifact-viewer.tsx
+#: apps/mobile/components/media/image-attachment-deck.tsx
 #: apps/mobile/components/media/inline-image-attachment.tsx
 msgid "Loading image…"
 msgstr "इमेज लोड हो रही है…"
@@ -7036,6 +7234,10 @@ msgstr "प्लगइन लोड हो रहे हैं…"
 #: apps/web/src/components/messages/ArtifactFileCard.tsx
 msgid "Loading preview…"
 msgstr "प्रीव्यू लोड हो रहा है…"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Loading search settings…"
+msgstr ""
 
 #: apps/mobile/components/integrations/integration-detail.tsx
 #: apps/web/src/pages/plugins/connector-detail.tsx
@@ -7148,6 +7350,10 @@ msgstr "बॉट्स ने बनाई"
 msgid "Main model"
 msgstr "मुख्य मॉडल"
 
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Main search provider"
+msgstr ""
+
 #: apps/mobile/app/routine.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 msgid "Make a copy"
@@ -7196,6 +7402,7 @@ msgstr "अन्य बॉट प्रबंधित करें"
 
 #: apps/mobile/components/models/model-role-settings.tsx
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 msgid "Manage provider"
 msgstr "प्रोवाइडर प्रबंधित करें"
 
@@ -7630,6 +7837,7 @@ msgstr "सुबह की ब्रीफ़िंग"
 
 #: apps/mobile/components/models/model-role-settings.tsx
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 msgid "Move down"
 msgstr "नीचे ले जाएँ"
 
@@ -7651,6 +7859,7 @@ msgstr "यहां ले जाएं"
 
 #: apps/mobile/components/models/model-role-settings.tsx
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 msgid "Move up"
 msgstr "ऊपर ले जाएँ"
 
@@ -7747,6 +7956,7 @@ msgid "Needs an OAuth client ID"
 msgstr "OAuth क्लाइंट ID चाहिए"
 
 #: apps/web/src/components/integrations/McpServerHealthLine.tsx
+#: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: packages/i18n/src/user-error.ts
 msgid "Needs an OAuth client ID"
 msgstr "OAuth क्लाइंट ID चाहिए"
@@ -7943,6 +8153,10 @@ msgstr "अगला या पिछला बॉट"
 msgid "Next page"
 msgstr "अगला पृष्ठ"
 
+#: apps/mobile/components/media/image-artifact-viewer.tsx
+msgid "Next picture"
+msgstr ""
+
 #: apps/mobile/app/routine.tsx
 #: packages/i18n/src/routine-approval.ts
 msgid "Next run"
@@ -7987,6 +8201,10 @@ msgstr "कोई ऑथ नहीं"
 #: apps/web/src/pages/plugins/source-form.tsx
 msgid "No authentication"
 msgstr "कोई प्रमाणीकरण नहीं"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "No available providers"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
@@ -8097,6 +8315,10 @@ msgstr "कोई पासवर्ड नहीं"
 #: apps/mobile/components/media/video-preview.tsx
 msgid "No preview for this file type."
 msgstr "इस फ़ाइल प्रकार का प्रीव्यू उपलब्ध नहीं है।"
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "no progress"
+msgstr ""
 
 #: apps/web/src/components/integrations/IntegrationSetup.tsx
 msgid "No remote MCP servers found"
@@ -8259,6 +8481,10 @@ msgstr "अभी नहीं"
 msgid "Not on an HTTPS site"
 msgstr "HTTPS साइट पर नहीं"
 
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "not possible"
+msgstr ""
+
 #: apps/web/src/pages/plugins/source-form.tsx
 msgid "Not reviewed by Bounce Bot. Only add it if you trust this address."
 msgstr "Bounce Bot द्वारा समीक्षा नहीं की गई। इसे तभी जोड़ें जब आपको इस पते पर भरोसा हो।"
@@ -8318,6 +8544,7 @@ msgstr "सूचना सेटिंग्स"
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/mobile/app/bot-profile.tsx
 #: apps/mobile/app/bot-settings.tsx
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
 msgid "Notifications"
 msgstr "सूचनाएं"
@@ -8490,9 +8717,22 @@ msgstr "{name} खोलें"
 msgid "Open {title}"
 msgstr "{title} खोलें"
 
+#: apps/web/src/components/pages/PublicPageShell.tsx
+#: apps/web/src/pages/auth/Invite.tsx
+#: apps/web/src/pages/auth/JoinOrganization.tsx
+#: apps/web/src/pages/auth/Redeem.tsx
+#: apps/web/src/pages/SharedPage.tsx
+msgid "Open Bounce Bot"
+msgstr "Bounce Bot खोलें"
+
 #: apps/web/src/pages/shell/chat/chat-header.tsx
 msgid "Open call"
 msgstr "कॉल खोलें"
+
+#: apps/mobile/app/goal-activity.tsx
+#: apps/web/src/pages/shell/bots/goal-activity-dialog.tsx
+msgid "Open chat"
+msgstr ""
 
 #. placeholder {0}: call.botName
 #: apps/web/src/components/call/CallCard.tsx
@@ -8538,12 +8778,11 @@ msgstr "लिंक खोलें"
 msgid "Open navigation"
 msgstr "नेविगेशन खोलें"
 
-#: apps/web/src/components/pages/PublicPageShell.tsx
-#: apps/web/src/pages/auth/Invite.tsx
-#: apps/web/src/pages/auth/JoinOrganization.tsx
-#: apps/web/src/pages/SharedPage.tsx
-msgid "Open Bounce Bot"
-msgstr "Bounce Bot खोलें"
+#. placeholder {0}: index + 1
+#. placeholder {1}: images.length
+#: apps/mobile/components/media/image-attachment-deck.tsx
+msgid "Open photo {0} of {1}"
+msgstr ""
 
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Open settings"
@@ -8856,13 +9095,49 @@ msgstr "रोकें"
 msgid "Pause {name}"
 msgstr "{name} रोकें"
 
+#: apps/mobile/components/thread/goal-bar.tsx
 #: apps/mobile/lib/cards/import-setup.ts
+#: apps/mobile/lib/goals/goal-state-label.ts
 #: apps/mobile/lib/routines/routine.ts
 #: apps/web/src/pages/routines/RoutineList.tsx
 #: apps/web/src/pages/shell/bots/import-status.ts
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
 #: packages/i18n/src/routine-approval.ts
 msgid "Paused"
 msgstr "रोका गया"
+
+#: apps/mobile/components/thread/goal-bar.tsx
+#: apps/mobile/lib/goals/goal-state-label.ts
+msgid "Paused: {reason}"
+msgstr ""
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Paused: check unavailable"
+msgstr ""
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Paused: no progress"
+msgstr ""
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Paused: not possible"
+msgstr ""
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Paused: run failed"
+msgstr ""
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Paused: stopped"
+msgstr ""
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Paused: turn limit"
+msgstr ""
+
+#: apps/web/src/pages/shell/chat/goal-pause-label.ts
+msgid "Paused: waiting on you"
+msgstr ""
 
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
@@ -9074,6 +9349,10 @@ msgstr "पिछला मिलान"
 msgid "Previous page"
 msgstr "पिछला पृष्ठ"
 
+#: apps/mobile/components/media/image-artifact-viewer.tsx
+msgid "Previous picture"
+msgstr ""
+
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "Previous settings sections"
 msgstr "पिछले सेटिंग्स अनुभाग"
@@ -9092,6 +9371,7 @@ msgid "Priority support for $100 / month"
 msgstr "$100 / महीना में प्राथमिकता सहायता"
 
 #: apps/mobile/app/paywall.tsx
+#: apps/web/src/pages/auth/Auth.tsx
 msgid "Privacy"
 msgstr "गोपनीयता"
 
@@ -9164,6 +9444,7 @@ msgstr "प्रोवाइडर संदेश"
 
 #: apps/mobile/components/models/model-providers.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 msgid "Providers"
 msgstr "प्रोवाइडर"
 
@@ -9210,25 +9491,6 @@ msgstr "उद्धरण"
 msgid "Quote selection"
 msgstr "चयन उद्धृत करें"
 
-#: apps/mobile/app/(settings)/ai-data-sharing.tsx
-#: apps/mobile/app/(settings)/general.tsx
-#: apps/mobile/app/bot-settings.tsx
-#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
-#: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
-msgid "Bounce Bot"
-msgstr "Bounce Bot"
-
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/mobile/components/models/model-role-settings.tsx
-#: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
-#: apps/web/src/pages/onboarding/use-onboarding-model.ts
-msgid "Bounce Bot credits"
-msgstr "Bounce Bot क्रेडिट"
-
-#: apps/mobile/lib/billing/self-hosted-support.ts
-msgid "Bounce Bot is free to self-host. If you'd like to support it, subscribers can email support@rakazo.com for help."
-msgstr "Bounce Bot को सेल्फ़-होस्ट करना मुफ़्त है। अगर आप इसका समर्थन करना चाहते हैं, तो सब्सक्राइबर मदद के लिए support@rakazo.com पर ईमेल कर सकते हैं।"
-
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "rakazo-shared and IDs starting with bot- are reserved for Bounce Bot."
 msgstr "rakazo-shared और bot- से शुरू होने वाली ID, Bounce Bot के लिए आरक्षित हैं।"
@@ -9245,6 +9507,10 @@ msgstr "प्रतिक्रिया दें"
 #: apps/web/src/pages/shell/chat/message-hover-actions.tsx
 msgid "Reactions"
 msgstr "प्रतिक्रियाएँ"
+
+#: apps/web/src/pages/shell/chat/message-hover-actions.tsx
+msgid "Read aloud"
+msgstr ""
 
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
 msgid "Read calendar events?"
@@ -9432,6 +9698,14 @@ msgstr "कंप्यूटर फिर से बनाया जा रह�
 msgid "Recruiting & HR"
 msgstr "भर्ती और HR"
 
+#: apps/web/src/pages/auth/Redeem.tsx
+msgid "Redeem"
+msgstr ""
+
+#: apps/web/src/pages/auth/Redeem.tsx
+msgid "Redeem a code"
+msgstr ""
+
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Redirect URI"
 msgstr "रीडायरेक्ट URI"
@@ -9516,6 +9790,7 @@ msgstr "रिमोट MCP सर्वर"
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
 #: apps/web/src/pages/plugins/connector-detail.tsx
 #: apps/web/src/pages/plugins/manage-view.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/space/ScratchpadSection.tsx
 msgid "Remove"
 msgstr "हटाएं"
@@ -9926,6 +10201,11 @@ msgstr "आपका वर्कस्पेस बहाल हो रहा �
 msgid "Restoring…"
 msgstr "बहाल हो रहा है…"
 
+#: apps/mobile/components/thread/goal-bar.tsx
+#: apps/web/src/pages/shell/composer/goal-bar.tsx
+msgid "Resume goal"
+msgstr ""
+
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/inbox/chat-menu-items.ios.tsx
 msgid "Resume notifications"
@@ -9968,6 +10248,7 @@ msgstr "सूचनाएँ फिर शुरू करें"
 #: apps/web/src/pages/plugins/PluginsOverlay.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 msgid "Retry"
 msgstr "फिर कोशिश करें"
@@ -9982,6 +10263,11 @@ msgstr "अभी पुनः प्रयास करें"
 msgid "Retry screen"
 msgstr "स्क्रीन फिर से लोड करें"
 
+#: apps/web/src/pages/integrations/McpOAuthCallback.tsx
+#: apps/web/src/pages/integrations/SlackInstallCallback.tsx
+msgid "Return to Bounce Bot"
+msgstr "Bounce Bot पर लौटें"
+
 #. placeholder {0}: call.botName
 #: apps/web/src/components/call/CallCard.tsx
 msgid "Return to call with {0}"
@@ -9990,11 +10276,6 @@ msgstr "{0} के साथ कॉल पर लौटें"
 #: apps/mobile/app/thread.tsx
 msgid "Return to inbox"
 msgstr "इनबॉक्स पर लौटें"
-
-#: apps/web/src/pages/integrations/McpOAuthCallback.tsx
-#: apps/web/src/pages/integrations/SlackInstallCallback.tsx
-msgid "Return to Bounce Bot"
-msgstr "Bounce Bot पर लौटें"
 
 #: apps/mobile/app/page.tsx
 #: apps/web/src/components/pages/PageViewHost.tsx
@@ -10087,6 +10368,10 @@ msgstr "नियम"
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 msgid "Run at"
 msgstr "चलाने का समय"
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "run failed"
+msgstr ""
 
 #: apps/mobile/app/_layout.tsx
 #: apps/mobile/app/routine.tsx
@@ -10208,6 +10493,7 @@ msgstr "शनिवार"
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 #: apps/web/src/pages/space/Board.tsx
 #: apps/web/src/pages/space/GroupPanel.tsx
@@ -10315,6 +10601,7 @@ msgstr "सहेजा जा रहा है..."
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 #: apps/web/src/pages/space/GroupPanel.tsx
 msgid "Saving…"
@@ -10407,6 +10694,14 @@ msgstr "बॉट, कार्रवाइयाँ और सेटिंग�
 msgid "Search by domain"
 msgstr "डोमेन से खोजें"
 
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Search engine (optional)"
+msgstr ""
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Search engine results via SerpAPI."
+msgstr ""
+
 #: apps/web/src/components/integrations/IntegrationSetup.tsx
 msgid "Search integrations.sh"
 msgstr "integrations.sh खोजें"
@@ -10418,6 +10713,10 @@ msgstr "integrations.sh खोजें"
 #: apps/web/src/pages/shell/chat/chat-model-picker.tsx
 msgid "Search models"
 msgstr "मॉडल खोजें"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Search Provider"
+msgstr ""
 
 #: apps/mobile/components/integrations/integration-catalog-search.tsx
 msgid "Search public MCP directory"
@@ -10603,6 +10902,11 @@ msgstr "इस चैट से अलग"
 msgid "Server"
 msgstr "सर्वर"
 
+#. placeholder {0}: formatDefaultChain(data.deploymentDefault)
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Server default ({0})"
+msgstr ""
+
 #: apps/mobile/app/(settings)/_layout.tsx
 msgid "Server integrations"
 msgstr "सर्वर इंटीग्रेशन"
@@ -10621,6 +10925,10 @@ msgstr "सर्वर का नाम"
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Server URL"
 msgstr "सर्वर URL"
+
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Services your bots' tools use."
+msgstr ""
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
@@ -11145,6 +11453,11 @@ msgstr "{column} के अनुसार क्रमबद्ध, अवर�
 msgid "Sorts new email and drafts the replies"
 msgstr "नए ईमेल छांटता है और जवाबों के ड्राफ़्ट बनाता है"
 
+#: apps/mobile/app/(settings)/general.tsx
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+msgid "Sound for alerts that need attention"
+msgstr ""
+
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 #: packages/i18n/src/identity-display.ts
@@ -11188,17 +11501,9 @@ msgstr "कार्यस्थान काम को अलग रखते �
 msgid "Spaces only they use pass to you."
 msgstr "जिन कार्यस्थानों का इस्तेमाल सिर्फ़ वे करते हैं, वे आपको मिल जाएँगे।"
 
-#: apps/web/src/pages/shell/chat/message-view.tsx
-msgid "Speak"
-msgstr "बोलें"
-
 #: apps/mobile/components/thread/message-row.tsx
 msgid "Speak message"
 msgstr "संदेश बोलें"
-
-#: apps/web/src/pages/shell/chat/message-view.tsx
-msgid "Speak this reply"
-msgstr "यह उत्तर बोलकर सुनाएं"
 
 #: apps/web/src/components/call/CallCard.tsx
 msgid "Speaking"
@@ -11324,6 +11629,17 @@ msgstr "राज्य या क्षेत्र"
 msgid "Status"
 msgstr "स्थिति"
 
+#. placeholder {0}: plan.done + 1
+#. placeholder {1}: plan.total
+#. placeholder {2}: plan.step
+#: apps/web/src/pages/shell/bots/bot-goals.tsx
+msgid "Step {0} of {1}: {2}"
+msgstr ""
+
+#: apps/mobile/app/bot-profile.tsx
+msgid "Step {step} of {total}: {name}"
+msgstr ""
+
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "Steps"
 msgstr "चरण"
@@ -11332,7 +11648,6 @@ msgstr "चरण"
 #: apps/mobile/components/thread/special-message-card.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
 #: apps/web/src/pages/routines/RoutineList.tsx
-#: apps/web/src/pages/shell/chat/message-view.tsx
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Stop"
@@ -11342,14 +11657,19 @@ msgstr "रोकें"
 msgid "Stop dictating"
 msgstr "बोलकर लिखना बंद करें"
 
+#: apps/mobile/components/thread/goal-bar.tsx
+#: apps/web/src/pages/shell/composer/goal-bar.tsx
+msgid "Stop goal"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
 msgid "Stop joining this series"
 msgstr "इस सीरीज़ में जुड़ना बंद करें"
 
-#: apps/web/src/pages/shell/chat/message-view.tsx
-msgid "Stop speaking"
-msgstr "बोलना रोकें"
+#: apps/web/src/pages/shell/chat/message-hover-actions.tsx
+msgid "Stop reading aloud"
+msgstr ""
 
 #: apps/web/src/components/teach/TeachRecordingChrome.tsx
 msgid "Stop teaching"
@@ -11359,8 +11679,14 @@ msgstr "सिखाना रोकें"
 msgid "Stop the computer first."
 msgstr "पहले कंप्यूटर रोकें।"
 
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "stopped"
+msgstr ""
+
+#: apps/mobile/app/goal-activity.tsx
 #: apps/mobile/components/thread/special-message-card.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
+#: apps/web/src/pages/shell/bots/goal-activity-dialog.tsx
 msgid "Stopped"
 msgstr "रोका गया"
 
@@ -11377,6 +11703,11 @@ msgstr "एन्क्रिप्टेड रूप में संग्र
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Stream replies"
 msgstr "जवाब स्ट्रीम करें"
+
+#: apps/mobile/lib/goals/goal-state-label.ts
+#: apps/web/src/pages/shell/bots/goal-state-label.ts
+msgid "Stuck"
+msgstr ""
 
 #: apps/mobile/components/thread/special-message-card.tsx
 #: packages/i18n/src/identity-display.ts
@@ -11441,14 +11772,14 @@ msgstr "सारांश और तथ्य"
 msgid "Sunday"
 msgstr "रविवार"
 
-#: apps/mobile/lib/billing/self-hosted-support.ts
-msgid "Support for $25 / month"
-msgstr "$25 / महीना में सहायता"
-
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Support Bounce Bot"
 msgstr "Bounce Bot का समर्थन करें"
+
+#: apps/mobile/lib/billing/self-hosted-support.ts
+msgid "Support for $25 / month"
+msgstr "$25 / महीना में सहायता"
 
 #: apps/mobile/app/(settings)/model-settings.tsx
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
@@ -11573,6 +11904,7 @@ msgid "Templates"
 msgstr "टेम्पलेट"
 
 #: apps/mobile/app/paywall.tsx
+#: apps/web/src/pages/auth/Auth.tsx
 msgid "Terms"
 msgstr "शर्तें"
 
@@ -12042,6 +12374,10 @@ msgstr "इससे हर संदेश हट जाता है और �
 msgid "This removes the connection from every space."
 msgstr "इससे कनेक्शन हर स्पेस से हट जाएगा।"
 
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "This removes the saved API key and takes this provider out of your fallback chain."
+msgstr ""
+
 #: apps/mobile/app/index.tsx
 msgid "This removes the space for everyone."
 msgstr "इससे स्पेस सभी के लिए हट जाता है।"
@@ -12222,6 +12558,7 @@ msgid "Tool permissions"
 msgstr "टूल अनुमतियाँ"
 
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/shell/bots/bot-settings-sections.tsx
 msgid "Tools"
 msgstr "टूल"
@@ -12369,8 +12706,10 @@ msgstr "फिर से कोशिश करें"
 #: apps/mobile/app/space-members.tsx
 #: apps/mobile/components/bots/bot-profile-menu.tsx
 #: apps/mobile/components/inbox/organization-menu.tsx
+#: apps/mobile/components/media/attachment-file.tsx
 #: apps/mobile/components/media/audio-attachment.tsx
 #: apps/mobile/components/media/image-artifact-viewer.tsx
+#: apps/mobile/components/thread/goal-bar.tsx
 #: apps/mobile/components/thread/message-bubble.tsx
 #: apps/mobile/components/thread/thread-header.tsx
 #: apps/mobile/lib/bots/bot-lifecycle.ts
@@ -12387,10 +12726,39 @@ msgstr "फिर कोशिश करें।"
 msgid "Tuesday"
 msgstr "मंगलवार"
 
+#. placeholder {0}: entry.turn
+#: apps/web/src/pages/shell/bots/goal-activity-dialog.tsx
+msgid "Turn {0}"
+msgstr ""
+
+#. placeholder {0}: goal.turns
+#. placeholder {0}: state.turns
+#. placeholder {1}: goal.maxTurns
+#. placeholder {1}: state.maxTurns
+#: apps/web/src/pages/shell/bots/bot-goals.tsx
+#: apps/web/src/pages/shell/bots/goal-activity-dialog.tsx
+#: apps/web/src/pages/shell/composer/goal-bar.tsx
+msgid "Turn {0} of {1}"
+msgstr ""
+
 #. placeholder {0}: routine.name
 #: apps/web/src/pages/routines/RoutineList.tsx
 msgid "Turn {0} on or off"
 msgstr "{0} चालू या बंद करें"
+
+#: apps/mobile/app/goal-activity.tsx
+msgid "Turn {turn}"
+msgstr ""
+
+#: apps/mobile/app/bot-profile.tsx
+#: apps/mobile/app/goal-activity.tsx
+#: apps/mobile/components/thread/goal-bar.tsx
+msgid "Turn {turns} of {maxTurns}"
+msgstr ""
+
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "turn limit"
+msgstr ""
 
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Turn off"
@@ -12532,6 +12900,10 @@ msgstr "आगामी मीटिंग"
 msgid "Update"
 msgstr "अपडेट करें"
 
+#: apps/web/src/lib/integrations/meeting-calendar-connect.ts
+msgid "Update Bounce Bot to connect your calendar from the desktop app."
+msgstr "डेस्कटॉप ऐप से अपना कैलेंडर कनेक्ट करने के लिए Bounce Bot अपडेट करें।"
+
 #: apps/mobile/components/computers/computer-update-progress.tsx
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
 msgid "Update failed"
@@ -12553,10 +12925,6 @@ msgstr "निर्देश अपडेट करें?"
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
 msgid "Update progress"
 msgstr "अपडेट की प्रगति"
-
-#: apps/web/src/lib/integrations/meeting-calendar-connect.ts
-msgid "Update Bounce Bot to connect your calendar from the desktop app."
-msgstr "डेस्कटॉप ऐप से अपना कैलेंडर कनेक्ट करने के लिए Bounce Bot अपडेट करें।"
 
 #: apps/mobile/lib/api/client-update.ts
 #: apps/web/src/lib/platform/client-update.ts
@@ -12691,6 +13059,11 @@ msgstr "उसी ईमेल पते वाला खाता इस्त�
 msgid "Use an http or https URL"
 msgstr "http या https URL उपयोग करें"
 
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/ModelCredits.tsx
+msgid "Use Bounce Bot credits"
+msgstr "Bounce Bot क्रेडिट उपयोग करें"
+
 #: apps/mobile/app/server.tsx
 msgid "Use default server"
 msgstr "डिफ़ॉल्ट सर्वर उपयोग करें"
@@ -12729,11 +13102,6 @@ msgstr "मेरा सब्सक्रिप्शन या API कुं�
 #: apps/web/src/components/teach/TeachRecordingChrome.tsx
 msgid "Use Protected input for passwords."
 msgstr "पासवर्ड के लिए सुरक्षित इनपुट का उपयोग करें।"
-
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/web/src/components/billing/ModelCredits.tsx
-msgid "Use Bounce Bot credits"
-msgstr "Bounce Bot क्रेडिट उपयोग करें"
 
 #: apps/mobile/components/settings/space-bots-model.tsx
 msgid "Use space default"
@@ -12900,6 +13268,11 @@ msgstr "आवाज़ का डेटा साझा करने की अ
 msgid "Voice request timed out."
 msgstr "आवाज़ अनुरोध का समय समाप्त हो गया।"
 
+#: apps/mobile/lib/goals/goal-state-label.ts
+#: apps/web/src/pages/shell/bots/goal-state-label.ts
+msgid "Waiting"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
 msgid "Waiting for admission"
@@ -12921,6 +13294,10 @@ msgstr "आपके साइन इन करने की प्रतीक�
 msgid "Waiting in line…"
 msgstr "कतार में प्रतीक्षा…"
 
+#: apps/mobile/lib/messages/goal-event-label.ts
+msgid "waiting on you"
+msgstr ""
+
 #: apps/mobile/app/(settings)/voice.tsx
 msgid "Waiting sound"
 msgstr "प्रतीक्षा ध्वनि"
@@ -12939,6 +13316,14 @@ msgstr "जगाएँ"
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Wallet"
 msgstr "वॉलेट"
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Web search and markdown scraping via Firecrawl."
+msgstr ""
+
+#: apps/web/src/pages/settings/SearchProviderSettingsPanel.tsx
+msgid "Web search via Brave Search API."
+msgstr ""
 
 #: apps/web/src/components/billing/CreditChoice.tsx
 msgid "Web, desktop and mobile"
@@ -13141,6 +13526,8 @@ msgstr "काम"
 
 #: apps/mobile/components/bots/bot-avatar.tsx
 #: apps/mobile/components/inbox/inbox-activity.tsx
+#: apps/mobile/lib/goals/goal-state-label.ts
+#: apps/web/src/pages/shell/bots/goal-state-label.ts
 #: apps/web/src/pages/space/ActivityList.tsx
 msgid "Working"
 msgstr "काम जारी"
@@ -13277,6 +13664,13 @@ msgstr "आपके कार्ड से आज आनुपातिक अ�
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your card was not charged"
 msgstr "आपके कार्ड से शुल्क नहीं लिया गया"
+
+#: apps/mobile/app/page-review.tsx
+#: apps/mobile/app/page.tsx
+#: apps/web/src/components/pages/PageReviewHost.tsx
+#: apps/web/src/components/pages/PageViewHost.tsx
+msgid "Your changes aren't saved. Check your connection."
+msgstr ""
 
 #: apps/mobile/app/computer.tsx
 #: apps/web/src/pages/shell/computers/use-computer-controls.tsx
