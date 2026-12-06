@@ -38,6 +38,9 @@ export async function afterSpaceDeparture(
   await Promise.all(departure.events.map(({ threadId, seq }) => deps.events.notify(threadId, seq)));
   // Their routines pass to the owner, paused.
   await deps.events.publishSpaceChange?.(actor.spaceId, "routines");
+  // Cancelling their runs paused the goals those runs worked on.
+  if (departure.cancelledRunIds.length > 0)
+    await deps.events.publishSpaceChange?.(actor.spaceId, "goals");
   await stopCancelledGroupRuns(deps, actor, departure).catch((error) => {
     getLogger().error("space departure run teardown", error);
   });

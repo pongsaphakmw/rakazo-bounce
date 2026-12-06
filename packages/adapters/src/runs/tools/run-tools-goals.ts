@@ -66,6 +66,7 @@ export const goalTools: ToolHandlers = {
     }, THREAD_LOCK_TRANSACTION_OPTIONS);
     if ("error" in result) return call.finish(result);
     await deps.events.notify(thread.id, result.seq);
+    await deps.events.publishSpaceChange?.(run.spaceId, "goals");
     return call.finish({
       set: true,
       note: "After each of your turns a separate check decides whether the goal is met. Keep working toward it now.",
@@ -83,6 +84,7 @@ export const goalTools: ToolHandlers = {
     }, THREAD_LOCK_TRANSACTION_OPTIONS);
     if (seq === null) return call.finish({ error: "This chat has no goal of yours to clear." });
     await deps.events.notify(thread.id, seq);
+    await deps.events.publishSpaceChange?.(run.spaceId, "goals");
     return call.finish({ cleared: true });
   },
 };

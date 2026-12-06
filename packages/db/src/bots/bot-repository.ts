@@ -166,6 +166,14 @@ function botHistory(bot: { instructionHistory?: unknown }) {
   };
 }
 
+/** The bots a member may open, and with them their chats: their Space's, archived ones on request. */
+export function readableBotWhere(
+  actor: Pick<Actor, "spaceId">,
+  options: { includeArchived?: boolean } = {},
+): Prisma.BotWhereInput {
+  return { spaceId: actor.spaceId, ...(options.includeArchived ? {} : { archivedAt: null }) };
+}
+
 export function createRepos(
   prisma: PrismaClient,
   capabilities: { phoneCallsEnabled?: boolean; phoneCallRingSeconds?: number } = {},
@@ -437,11 +445,7 @@ export function createRepos(
 
     async getBot(actor: Actor, botId: string, options: { includeArchived?: boolean } = {}) {
       const bot = await prisma.bot.findFirst({
-        where: {
-          id: botId,
-          spaceId: actor.spaceId,
-          ...(options.includeArchived ? {} : { archivedAt: null }),
-        },
+        where: { id: botId, ...readableBotWhere(actor, options) },
         include: { thread: true, computer: true },
       });
       if (!bot) throw new IsolationError();

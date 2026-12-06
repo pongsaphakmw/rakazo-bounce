@@ -460,6 +460,8 @@ async function cancelRunOfFormerMember(
   });
   if (!cancelled) return true;
   await deps.events.notify(run.threadId, cancelled.seq);
+  // The cancel paused the chat's goal, if it had one.
+  await deps.events.publishSpaceChange?.(run.spaceId, "goals");
   if (cancelled.continuationId) await wakeRun(deps.jobs, cancelled.continuationId);
   return true;
 }

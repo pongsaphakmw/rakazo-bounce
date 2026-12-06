@@ -96,6 +96,8 @@ export function SettingsInputRow(props: Omit<TextInputProps, "style">) {
 
 type SettingsRowProps = Omit<PressableProps, "children" | "style"> & {
   title: string;
+  /** Lines the title may take before it is cut short; all it needs when unset. */
+  titleLines?: number;
   detail?: string;
   value?: string;
   chevron?: "right" | "down";
@@ -109,6 +111,7 @@ type SettingsRowProps = Omit<PressableProps, "children" | "style"> & {
 
 export function SettingsRow({
   title,
+  titleLines,
   detail,
   value,
   chevron,
@@ -140,6 +143,7 @@ export function SettingsRow({
       {leading}
       <View style={styles.titleColumn}>
         <Text
+          numberOfLines={titleLines}
           style={[
             styles.title,
             prominent && styles.prominent,

@@ -112,10 +112,10 @@ export const ENCRYPTED_MODELS: Record<string, ModelSpec> = {
     space: { column: "spaceId" },
     ownerRelation: "thread",
   },
-  /** A goal is the person's own words, and the check's note is drawn from the chat. */
+  /** A goal is the person's own words; the check's note and the plan step are drawn from the chat. */
   Goal: {
     table: "goals",
-    fields: { condition: {}, verifyCommand: {}, lastReason: {} },
+    fields: { condition: {}, verifyCommand: {}, lastReason: {}, planStep: {} },
     space: { column: "spaceId" },
     ownerRelation: "thread",
   },

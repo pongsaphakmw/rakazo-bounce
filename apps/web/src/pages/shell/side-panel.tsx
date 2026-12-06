@@ -155,6 +155,10 @@ export function ShellSidePanel({
               view={botView}
               onViewChange={setPanel}
               onClose={() => setPanel(null)}
+              onOpenChat={(botId) => {
+                setPanel(null);
+                openBot(botId);
+              }}
               computer={computerPanel}
               routines={routineList}
               focusModel={modelFocusRequest}

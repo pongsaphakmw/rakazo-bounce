@@ -1,0 +1,195 @@
+import { randomUUID } from "node:crypto";
+import { goalAdvanceJob, goalAdvanceJobKey } from "@rakazo/adapter-kit";
+import { GoalProgressSchema } from "@rakazo/contracts";
+import type { PrismaClient, ProvisionedMessagingIdentity } from "@rakazo/db";
+import {
+  asSystem,
+  createDb,
+  createRepos,
+  pauseGoal,
+  provisionMessagingIdentity,
+  runAsSystem,
+  runAsTenant,
+  setGoal,
+} from "@rakazo/db";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { RunContext } from "../runs/assembly/run-context.js";
+import type { ToolCall } from "../runs/tools/run-tool-gate.js";
+import { planTools } from "../runs/tools/run-tools-plan.js";
+import { GraphileJobPublisher } from "../runs/wakeups/wakeup.js";
+import { listGoalProgress } from "./goal-progress.js";
+
+const url = process.env.DATABASE_URL;
+const describePostgres = process.env.VERIFY_DATABASE === "1" && url ? describe : describe.skip;
+
+describePostgres("the goals a bot's panel lists (PostgreSQL)", () => {
+  let db: ReturnType<typeof createDb>;
+  let system: PrismaClient;
+  let owner: ProvisionedMessagingIdentity;
+  let stranger: ProvisionedMessagingIdentity;
+  let child: { id: string; threadId: string };
+  const addresses = [`panel-${randomUUID()}@rakazo.test`, `panel-${randomUUID()}@rakazo.test`];
+  /** Past the ten minutes after which an active goal nothing advances counts as stalled. */
+  const later = () => new Date(Date.now() + 11 * 60_000);
+
+  beforeAll(async () => {
+    db = createDb(url!);
+    system = asSystem(db.prisma);
+    const provision = (address: string) =>
+      runAsSystem("goal panel fixture", () =>
+        provisionMessagingIdentity(db.prisma, { provider: "email", address }),
+      );
+    // One at a time: the first account also sets up the deployment.
+    owner = await provision(addresses[0]!);
+    stranger = await provision(addresses[1]!);
+    const actor = { ...owner, email: addresses[0]!, isDeploymentOwner: false };
+    const created = await runAsTenant(owner, () =>
+      createRepos(db.prisma).createBot(actor, {
+        name: "Researcher",
+        description: "",
+        instructions: "",
+        notifyOnFinish: true,
+        parentBotId: owner.botId,
+      }),
+    );
+    child = { id: created.id, threadId: created.threadId! };
+  });
+  beforeEach(async () => {
+    const threads = [owner.threadId, child.threadId, stranger.threadId];
+    await system.goal.deleteMany({ where: { threadId: { in: threads } } });
+    await system.run.deleteMany({ where: { threadId: { in: threads } } });
+  });
+  afterAll(async () => {
+    if (owner && stranger) {
+      await system.messagingIdentity.deleteMany({ where: { address: { in: addresses } } });
+      await system.organization.deleteMany({
+        where: { id: { in: [owner.spaceId, stranger.spaceId] } },
+      });
+      await system.user.deleteMany({ where: { id: { in: [owner.userId, stranger.userId] } } });
+    }
+    if (db) {
+      await db.prisma.$disconnect();
+      await db.pool.end();
+    }
+  });
+
+  type Chat = { spaceId: string; userId: string; botId: string; threadId: string };
+  const chatOf = ({ spaceId, userId, botId, threadId }: Chat): Chat => ({
+    spaceId,
+    userId,
+    botId,
+    threadId,
+  });
+
+  async function goal(chat: Chat) {
+    const { goal: set } = await system.$transaction((tx) =>
+      setGoal(tx, {
+        ...chatOf(chat),
+        sourceMessageId: null,
+        condition: "every page loads",
+        setBy: "user",
+        maxTurns: 50,
+      }),
+    );
+    return set;
+  }
+
+  // Parsed as the RPC's output is, so a row the contract refuses fails here.
+  const list = async (botId: string, now?: Date) =>
+    GoalProgressSchema.array().parse(
+      await runAsTenant(owner, () => listGoalProgress(db.prisma, owner, botId, now)),
+    );
+
+  it("tells a goal nothing will advance from one waiting on its check", async () => {
+    const lead = await goal(owner);
+    const queue = new GraphileJobPublisher(db.pool);
+    try {
+      expect((await list(owner.botId))[0]).toMatchObject({ id: lead.id, state: "waiting" });
+      expect((await list(owner.botId, later()))[0]).toMatchObject({ state: "stalled" });
+
+      await queue.enqueue(goalAdvanceJob(lead.id, "run-checked", later()));
+      expect((await list(owner.botId, later()))[0]).toMatchObject({ state: "waiting" });
+    } finally {
+      await queue.cancel(goalAdvanceJobKey(lead.id));
+      await queue.close();
+    }
+  });
+
+  it("lists the goals of the bots it created, working or paused", async () => {
+    const childChat = { ...chatOf(owner), botId: child.id, threadId: child.threadId };
+    const working = await goal(childChat);
+    const task = await system.task.create({
+      data: { ...childChat, prompt: "work", status: "running" },
+    });
+    await system.run.create({
+      data: {
+        ...childChat,
+        taskId: task.id,
+        trigger: "follow_up",
+        status: "running",
+      },
+    });
+    const paused = await goal(owner);
+    await system.$transaction((tx) => pauseGoal(tx, paused, "turn_limit"));
+
+    expect(await list(owner.botId, later())).toMatchObject([
+      { id: paused.id, botId: owner.botId, state: "paused", pauseReason: "turn_limit" },
+      {
+        id: working.id,
+        botId: child.id,
+        botName: "Researcher",
+        state: "working",
+        pauseReason: null,
+      },
+    ]);
+  });
+
+  it("lists no goal in a chat the reader cannot open", async () => {
+    // Another person's own Space, its bot linked to the reader's as if it had made it.
+    await system.bot.update({ where: { id: stranger.botId }, data: { parentBotId: owner.botId } });
+    await goal(stranger);
+
+    expect(await list(owner.botId, later())).toEqual([]);
+    expect(await list(stranger.botId, later())).toEqual([]);
+  });
+
+  it("keeps a work plan's progress on the chat's active goal", async () => {
+    const set = await goal(owner);
+    const publishSpaceChange = vi.fn(async () => undefined);
+    const ctx = {
+      deps: { prisma: db.prisma, events: { publishSpaceChange } },
+      run: { spaceId: owner.spaceId, userId: owner.userId },
+      thread: { id: owner.threadId },
+    } as unknown as RunContext;
+    const call = {
+      args: {
+        steps: [
+          { text: "Check the home page", done: true },
+          { text: "Check the pricing page", done: false },
+          { text: "Check the docs", done: false },
+        ],
+      },
+      finish: async (result: unknown) => result,
+    } as unknown as ToolCall;
+
+    await runAsTenant(owner, () => planTools.work_plan!(ctx, call));
+
+    expect((await list(owner.botId))[0]).toMatchObject({
+      id: set.id,
+      plan: { done: 1, total: 3, step: "Check the pricing page" },
+    });
+    expect(publishSpaceChange).toHaveBeenCalledWith(owner.spaceId, "goals");
+  });
+
+  it("starts a goal that replaces another with no plan", async () => {
+    const first = await goal(owner);
+    await system.goal.update({
+      where: { id: first.id },
+      data: { planDone: 1, planTotal: 3, planStep: "Check the pricing page" },
+    });
+
+    await goal(owner);
+
+    expect((await list(owner.botId))[0]).toMatchObject({ plan: null });
+  });
+});

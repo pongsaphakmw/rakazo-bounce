@@ -32,6 +32,7 @@ import { useSpaceQueries } from "../../../lib/query/query";
 import { errorText } from "../../../lib/query/user-error";
 import { ROUTINE_PREVIEW_COUNT, RoutineList } from "../../routines/RoutineList";
 import { AvatarStudioPopover } from "./avatar-studio-popover";
+import { BotGoals } from "./bot-goals";
 import {
   DescriptionGroup,
   ModelRow,
@@ -66,14 +67,15 @@ function advancedValues(bot: Bot) {
 export type BotPanelView = "settings" | "routines" | "pages";
 
 /**
- * A bot's panel: its profile, then its computer, routines and pages, then its settings, with the
- * rarely changed ones folded away.
+ * A bot's panel: its profile, then its computer, goals, routines and pages, then its settings,
+ * with the rarely changed ones folded away.
  */
 export function BotSettings({
   bot,
   view = "settings",
   onViewChange,
   onClose,
+  onOpenChat,
   computer,
   routines,
   onSave,
@@ -85,6 +87,8 @@ export function BotSettings({
   view?: BotPanelView;
   onViewChange?: (view: BotPanelView) => void;
   onClose?: () => void;
+  /** Opens a bot's chat, from one of the goals listed here. */
+  onOpenChat?: (botId: string) => void;
   computer?: ReactNode;
   routines?: Omit<ComponentProps<typeof RoutineList>, "preview">;
   focusModel?: number;
@@ -597,6 +601,7 @@ export function BotSettings({
           {computer ? (
             <PanelSection label={<Trans>Computer</Trans>}>{computer}</PanelSection>
           ) : null}
+          <BotGoals botId={bot.id} onOpenChat={onOpenChat} />
           {routines ? (
             <PanelSection
               label={

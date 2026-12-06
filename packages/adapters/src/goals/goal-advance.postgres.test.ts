@@ -447,9 +447,8 @@ describePostgres("a chat's goal is checked after each of its turns (PostgreSQL)"
   it("finds an active goal that nothing will advance, and not one whose check is pending", async () => {
     const set = await goal();
     const run = await endedRun();
-    const sweep = { prisma: system, pool: db.pool };
     const stalledIds = async () =>
-      (await findStalledGoals(sweep, new Date(Date.now() + 60_000))).map((found) => found.id);
+      (await findStalledGoals(system, new Date(Date.now() + 60_000))).map((found) => found.id);
     const queue = new GraphileJobPublisher(db.pool);
     try {
       await queue.enqueue(goalAdvanceJob(set.id, run.id, new Date(Date.now() + 60_000)));

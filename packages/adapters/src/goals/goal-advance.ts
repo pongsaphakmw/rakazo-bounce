@@ -117,6 +117,7 @@ async function advance(
     const next = await settleGoal(deps, goal, runId, outcome);
     await deps.jobs.cancel(goalAdvanceJobKey(goalId));
     for (const seq of next.seqs) await deps.events.notify(goal.threadId, seq);
+    if (next.changed) await deps.events.publishSpaceChange?.(goal.spaceId, "goals");
     if (next.runId) await wakeRun(deps.jobs, next.runId);
     if (next.notice) await notifyGoal(deps, goal, runId, next.notice);
   });
@@ -200,6 +201,8 @@ async function checkGoal(
 
 interface GoalSettlement {
   seqs: number[];
+  /** The goal was written: its turn moved on, or it paused or ended. */
+  changed?: true;
   /** The next goal turn to start. */
   runId?: string;
   /** How the goal ended or paused, for one notification in place of each turn's. */
@@ -228,6 +231,7 @@ async function settleGoal(
       const seq = await pauseGoal(tx, goal, reason, note);
       return {
         seqs: seq === null ? [] : [seq],
+        changed: true,
         ...(reason === "stopped" ? {} : { notice: "paused" as const }),
       };
     };
@@ -235,7 +239,7 @@ async function settleGoal(
     const { verdict, check } = outcome;
     if (verdict.verdict === "met") {
       const seq = await endGoal(tx, goal, "met");
-      return { seqs: seq === null ? [] : [seq], notice: "met" };
+      return { seqs: seq === null ? [] : [seq], changed: true, notice: "met" };
     }
     // The judge can be wrong, so the goal stays for its owner to resume or clear.
     if (verdict.verdict === "impossible")
@@ -274,7 +278,7 @@ async function settleGoal(
       },
       select: { id: true },
     });
-    if (busy) return { seqs: [] };
+    if (busy) return { seqs: [], changed: true };
     const bot = await tx.bot.findUnique({
       where: { id: goal.botId },
       select: { archivedAt: true },
@@ -287,7 +291,7 @@ async function settleGoal(
     });
     // The message that set the goal is what its turns answer to; without it they have no owner.
     if (!nextRunId) return paused("stopped");
-    return { seqs: [], runId: nextRunId };
+    return { seqs: [], changed: true, runId: nextRunId };
   }, THREAD_LOCK_TRANSACTION_OPTIONS);
 }
 

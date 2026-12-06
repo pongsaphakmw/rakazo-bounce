@@ -26,6 +26,7 @@ vi.mock("../../../lib/query/rpc", () => {
       emailAddress: vi.fn(async () => null),
     },
     voice: { voices: vi.fn().mockResolvedValue([]) },
+    goals: { list: vi.fn(async () => []) },
     models: {
       credentials: vi.fn().mockResolvedValue([]),
       list: vi.fn().mockResolvedValue([]),
@@ -201,6 +202,7 @@ const onSave = vi.fn(
   async (_patch: Parameters<ComponentProps<typeof BotSettings>["onSave"]>[0]) => undefined,
 );
 const onExport = vi.fn(async () => undefined);
+const onOpenChat = vi.fn();
 
 async function render(description = "Billing", overrides: Partial<Bot> = {}, focusModel = 0) {
   await act(async () => {
@@ -211,6 +213,7 @@ async function render(description = "Billing", overrides: Partial<Bot> = {}, foc
           bot={bot(description, overrides)}
           onSave={onSave}
           onExport={onExport}
+          onOpenChat={onOpenChat}
           onClear={() => undefined}
         />
       </QueryClientProvider>,
@@ -280,6 +283,7 @@ beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   onSave.mockReset().mockResolvedValue(undefined);
   onExport.mockReset().mockResolvedValue(undefined);
+  onOpenChat.mockReset();
   vi.mocked(rpc.bots.update).mockReset();
   vi.mocked(rpc.bots.get).mockReset().mockResolvedValue(bot());
   container = document.createElement("div");
@@ -319,6 +323,53 @@ it("shows the profile and folds the settings away", async () => {
       (node) => node.firstChild?.textContent,
     ),
   ).toEqual(["Model", "Notifications", "Own computer"]);
+});
+
+describe("BotSettings goals", () => {
+  const goal = {
+    id: "goal-1",
+    botId: "bot-1",
+    botName: "Ada",
+    condition: "Every page loads",
+    state: "stalled",
+    pauseReason: null,
+    turns: 3,
+    maxTurns: 50,
+    plan: { done: 2, total: 5, step: "Check the pricing page" },
+    lastActivityAt: new Date(Date.now() - 25 * 60_000).toISOString(),
+  } as const;
+  const rows = () => [...container.querySelectorAll("li button")].map((row) => row.textContent);
+
+  it("shows no Goals section while there are none", async () => {
+    await render();
+    expect(container.textContent).not.toContain("Goals");
+  });
+
+  it("lists each goal with where it stands, names a created bot's, and opens its chat", async () => {
+    vi.mocked(rpc.goals.list).mockResolvedValueOnce([
+      goal,
+      {
+        ...goal,
+        id: "goal-2",
+        botId: "bot-2",
+        botName: "Researcher",
+        condition: "The tests pass",
+        state: "paused",
+        pauseReason: "turn_limit",
+        turns: 50,
+        plan: null,
+      },
+    ]);
+    await render();
+
+    expect(rpc.goals.list).toHaveBeenCalledWith({ botId: "bot-1" }, expect.anything());
+    expect(rows()).toEqual([
+      "Every page loadsStuckStep 3 of 5: Check the pricing page25m ago",
+      "The tests passResearcherPaused: turn limitTurn 50 of 5025m ago",
+    ]);
+    await act(async () => (container.querySelectorAll("li button")[1] as HTMLElement).click());
+    expect(onOpenChat).toHaveBeenCalledWith("bot-2");
+  });
 });
 
 describe("BotSettings model choices", () => {

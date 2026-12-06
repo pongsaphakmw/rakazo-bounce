@@ -1,4 +1,4 @@
-import { startGoalTurn, wakeRun } from "@rakazo/adapters";
+import { listGoalProgress, startGoalTurn, wakeRun } from "@rakazo/adapters";
 import type { Actor } from "@rakazo/contracts";
 import { GOAL_MAX_TURNS } from "@rakazo/contracts";
 import { ACTIVE_RUN_STATUSES, ClientError } from "@rakazo/core";
@@ -51,6 +51,11 @@ export function goalsRoutes(ctx: RouterContext) {
 
   return {
     goals: {
+      list: authed.goals.list.handler(async ({ context, input }) => {
+        // The same refusal as opening the bot's chat.
+        await resolveThreadTarget(deps.prisma, context.actor, input);
+        return listGoalProgress(deps.prisma, context.actor, input.botId);
+      }),
       resume: authed.goals.resume.handler(({ context, input }) =>
         changeOwnGoal(context.actor, input.botId, async (tx, goal) => {
           const seq = await resumeGoal(tx, goal);

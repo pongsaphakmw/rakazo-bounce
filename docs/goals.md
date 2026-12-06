@@ -45,6 +45,11 @@ A bar above the message box shows the goal and the turn it is on.
 You can keep chatting while a goal is set. Your message is answered first, and the goal is checked
 again when that turn ends. Setting a new goal replaces the one already set.
 
+The bot's panel, its profile on mobile, lists its goal and the goals of the bots it created: the
+plan step each is on, and whether it is working, waiting for its check, stuck or paused. Stuck means
+nothing has moved the goal for ten minutes and nothing will. Stop and resume it, or clear it. Select
+a goal to open its chat.
+
 ## When it pauses
 
 A goal pauses, and the chat says why, when:

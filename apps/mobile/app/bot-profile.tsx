@@ -1,7 +1,8 @@
-import { ph } from "@lingui/core/macro";
+import { ph, t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
+import type { GoalProgress } from "@rakazo/contracts";
 import { displayName } from "@rakazo/core";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { Stack, useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { BotAvatar } from "../components/bots/bot-avatar";
@@ -16,9 +17,11 @@ import {
   SettingsSwitch,
   useStackedSettings,
 } from "../components/settings/settings-group";
+import { useSpaceChanges } from "../lib/api/roster-signals";
 import { errorText } from "../lib/api/user-error";
 import { useNotifyOnFinish } from "../lib/bots/bot-setting";
 import { useSideInsets } from "../lib/layout/side-insets";
+import { goalPauseReasonLabel } from "../lib/messages/goal-event-label";
 import { native, useMobileTokens, useThemedStyles } from "../lib/native/native";
 import { rpcQuery } from "../lib/query/query";
 import { useScreenQuery } from "../lib/query/screen-query";
@@ -165,6 +168,7 @@ function BotProfileScreen() {
           />
         ) : null}
       </SettingsGroup>
+      <BotGoalsGroup botId={botId} />
       <BotEmailGroup botId={botId} botName={name} />
       {bot ? (
         <SettingsGroup footer={t`Get notified when this Bot finishes or needs input`}>
@@ -190,6 +194,61 @@ function createStyles() {
     avatarSpace: { width: 96, height: 96 },
     name: { color: native.label, fontSize: 22, fontWeight: "600", textAlign: "center" },
   });
+}
+
+/**
+ * The goals of this bot's chat and of the chats of the bots it created, with where each stands.
+ * Nothing shows while there are none. A row opens its bot's chat.
+ */
+function BotGoalsGroup({ botId }: { botId: string }) {
+  const { t } = useLingui();
+  const router = useRouter();
+  const goals = useScreenQuery(rpcQuery("goals/list", { botId }), { enabled: Boolean(botId) });
+  const reread = () => goals.refetch({ cancelRefetch: false });
+  const live = useIsFocused() && Boolean(botId);
+  useSpaceChanges("goals", reread, live);
+  // Whether a goal is working or waiting follows the runs in its chat.
+  useSpaceChanges("runs", reread, live);
+  return (
+    <SettingsGroup label={t`Goals`}>
+      {(goals.data ?? []).map((goal) => (
+        <SettingsRow
+          key={goal.id}
+          accessibilityRole="button"
+          chevron="right"
+          title={goal.condition}
+          titleLines={2}
+          value={goalState(goal)}
+          detail={goalDetail(goal, botId)}
+          onPress={() =>
+            router.push({
+              pathname: "/thread",
+              params: { botId: goal.botId, name: displayName(goal.botName, t`Bot`) },
+            })
+          }
+        />
+      ))}
+    </SettingsGroup>
+  );
+}
+
+/** Where a goal stands, beside its condition. */
+function goalState(goal: GoalProgress): string {
+  if (goal.state === "working") return t`Working`;
+  if (goal.state === "waiting") return t`Waiting`;
+  if (goal.state === "stalled") return t`Stuck`;
+  return goal.pauseReason
+    ? t`Paused: ${ph({ reason: goalPauseReasonLabel(goal.pauseReason) })}`
+    : t`Paused`;
+}
+
+/** The step a goal is on, under the bot's name when it is another bot's goal. */
+function goalDetail(goal: GoalProgress, botId: string): string {
+  const plan = goal.plan;
+  const progress = plan?.step
+    ? t`Step ${ph({ step: plan.done + 1 })} of ${ph({ total: plan.total })}: ${ph({ name: plan.step })}`
+    : t`Turn ${ph({ turns: goal.turns })} of ${ph({ maxTurns: goal.maxTurns })}`;
+  return goal.botId === botId ? progress : `${displayName(goal.botName, t`Bot`)}\n${progress}`;
 }
 
 /** The bot's address; on a server that receives email, offered until claimed. */

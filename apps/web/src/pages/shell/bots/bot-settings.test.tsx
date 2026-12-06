@@ -16,6 +16,7 @@ vi.mock("../../../lib/query/rpc", () => {
     // No earlier versions of the computer's files to restore.
     computer: { homeVersions: vi.fn(async () => []) },
     voice: { voices: vi.fn(async () => []) },
+    goals: { list: vi.fn(async () => []) },
     models: {
       credentials: vi.fn(async () => []),
       list: vi.fn(async () => []),

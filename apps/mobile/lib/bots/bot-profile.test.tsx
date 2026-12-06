@@ -355,6 +355,7 @@ function profileRpc(
     },
     history = async () => ({ runs: [], nextCursor: null }),
     computer = async () => ({ state: "stopped" }),
+    goals = async () => [],
   }: {
     bot?: () => Promise<unknown>;
     update?: (input: { notifyOnFinish?: boolean }) => Promise<unknown>;
@@ -362,6 +363,7 @@ function profileRpc(
     removeRoutine?: (input: { routineId: string }) => Promise<unknown>;
     history?: (input: { routineId: string; before?: unknown }) => Promise<unknown>;
     computer?: () => Promise<unknown>;
+    goals?: () => Promise<unknown>;
   } = {},
 ) {
   rpc.mockImplementation((procedure: string, input: never) => {
@@ -372,6 +374,7 @@ function profileRpc(
     if (procedure === "routines/remove") return removeRoutine(input);
     if (procedure === "routines/history") return history(input);
     if (procedure === "computer/status") return computer();
+    if (procedure === "goals/list") return goals();
     return Promise.reject(new Error(`unexpected ${procedure}`));
   });
 }
@@ -562,6 +565,72 @@ describe("bot profile", () => {
     profileRpc(() => new Promise(() => undefined));
     await render(createElement(BotProfile));
     expect(routinesRow().textContent).toBe("Routines");
+  });
+});
+
+describe("bot profile goals", () => {
+  const goal = {
+    id: "goal-1",
+    botId: "bot-fixture",
+    botName: "Fixture",
+    condition: "Every page loads",
+    state: "stalled",
+    pauseReason: null,
+    turns: 3,
+    maxTurns: 50,
+    plan: { done: 2, total: 5, step: "Check the pricing page" },
+    lastActivityAt: new Date(Date.now() - 25 * 60_000).toISOString(),
+  };
+  const goalCalls = () => rpc.mock.calls.filter(([procedure]) => procedure === "goals/list");
+
+  it("shows no Goals group while there are none", async () => {
+    profileRpc(async () => []);
+    await render(createElement(BotProfile));
+    expect(goalCalls()).toHaveLength(1);
+    expect(container.textContent).not.toContain("Goals");
+  });
+
+  it("lists each goal with where it stands, names a created bot's, and opens its chat", async () => {
+    profileRpc(async () => [], {
+      goals: async () => [
+        goal,
+        {
+          ...goal,
+          id: "goal-2",
+          botId: "bot-child",
+          botName: "Researcher",
+          condition: "The tests pass",
+          state: "paused",
+          pauseReason: "turn_limit",
+          turns: 50,
+          plan: null,
+        },
+      ],
+    });
+    await render(createElement(BotProfile));
+
+    expect(container.textContent).toContain("Goals");
+    expect(button("Every page loads").textContent).toBe(
+      "Every page loadsStep 3 of 5: Check the pricing pageStuck",
+    );
+    expect(button("The tests pass").textContent).toBe(
+      "The tests passResearcher\nTurn 50 of 50Paused: turn limit",
+    );
+    button("The tests pass").click();
+    expect(push).toHaveBeenCalledWith({
+      pathname: "/thread",
+      params: { botId: "bot-child", name: "Researcher" },
+    });
+  });
+
+  it.each(["goals", "runs"])("reads the goals again when %s change", async (kind) => {
+    profileRpc(async () => []);
+    await render(createElement(BotProfile));
+    expect(goalCalls()).toHaveLength(1);
+    await act(async () => {
+      await Promise.all([...(spaceChangeListeners.get(kind) ?? [])].map((listener) => listener()));
+    });
+    expect(goalCalls()).toHaveLength(2);
   });
 });
 

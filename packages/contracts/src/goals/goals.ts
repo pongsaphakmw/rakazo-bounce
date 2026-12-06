@@ -41,11 +41,42 @@ export const ThreadGoalSchema = z.object({
 });
 export type ThreadGoal = z.infer<typeof ThreadGoalSchema>;
 
+/**
+ * Where an active goal stands: a turn or helper is working in its chat, it waits between turns
+ * for its check or next turn, or nothing will advance it (stalled). A paused goal says why.
+ */
+export const GoalState = z.enum(["working", "waiting", "stalled", "paused"]);
+export type GoalState = z.infer<typeof GoalState>;
+
+/** A goal as a bot's panel lists it: the bot's own, or one in the chat of a bot it created. */
+export const GoalProgressSchema = z.object({
+  id: Id,
+  botId: Id,
+  botName: z.string(),
+  condition: z.string(),
+  state: GoalState,
+  pauseReason: GoalPauseReason.nullable(),
+  turns: z.number().int().nonnegative(),
+  maxTurns: z.number().int().positive(),
+  /** The latest work plan in its chat: steps done, steps in all, and the first step still open. */
+  plan: z
+    .object({
+      done: z.number().int().nonnegative(),
+      total: z.number().int().positive(),
+      step: z.string().nullable(),
+    })
+    .nullable(),
+  /** The last change to the goal or run in its chat. */
+  lastActivityAt: z.string(),
+});
+export type GoalProgress = z.infer<typeof GoalProgressSchema>;
+
 const done = z.object({ ok: z.literal(true) });
 
 /** Stopping a goal is the chat's own Stop (`threads.stop`), which pauses it with the work. */
 export const goalsRpc = {
   goals: {
+    list: oc.input(botId).output(z.array(GoalProgressSchema)),
     resume: oc.input(botId).output(done),
     clear: oc.input(botId).output(done),
   },

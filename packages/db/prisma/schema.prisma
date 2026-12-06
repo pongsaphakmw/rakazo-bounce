@@ -1771,6 +1771,11 @@ model Goal {
   lastReason      String?  @db.Text
   /// The run the last check judged, so one run is never judged twice.
   evaluatedRunId  String?
+  /// The latest work plan in the chat while the goal is active: steps done, steps in all, and
+  /// the first step still open. Empty until a turn keeps a plan.
+  planDone        Int?
+  planTotal       Int?
+  planStep        String?  @db.Text
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 

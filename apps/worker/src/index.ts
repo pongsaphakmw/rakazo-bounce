@@ -295,7 +295,9 @@ async function main() {
           ),
       reconcileHomeStorage: homeStorageSweeper(home),
       reconcileDeadJobs: inMemoryJobs ? undefined : createDeadJobPruner(pool),
-      reconcileStalledGoals: inMemoryJobs ? undefined : createStalledGoalSweeper({ prisma, pool }),
+      reconcileStalledGoals: inMemoryJobs
+        ? undefined
+        : createStalledGoalSweeper({ prisma, events }),
     },
     { messagingDelivery, teamChat },
   );
