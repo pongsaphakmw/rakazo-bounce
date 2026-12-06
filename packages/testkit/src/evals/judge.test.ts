@@ -1,6 +1,14 @@
-import type { AgentRunRequest, AgentRuntime, AgentRuntimeEvent } from "@rakazo/adapter-kit";
+import type {
+  AgentRunRequest,
+  AgentRuntime,
+  AgentRuntimeEvent,
+  DecisionAnswer,
+  DecisionRequest,
+  DecisionResult,
+} from "@rakazo/adapter-kit";
+import { DecisionProviderError } from "@rakazo/adapter-kit";
 import { describe, expect, it, vi } from "vitest";
-import { createEvalJudge, judgeSettings } from "./judge.js";
+import { createDecisionEvalJudge, createEvalJudge, judgeSettings } from "./judge.js";
 import { SpendBudget } from "./measurement.js";
 
 function fixture(events: AgentRuntimeEvent[]) {
@@ -121,5 +129,52 @@ describe("judgeSettings", () => {
       settings.endpoint,
     );
     expect(judgeSettings({ provider: "fake", id: "judge" }).endpoint).toBeNull();
+  });
+});
+
+describe("decision model judge", () => {
+  const input = { rubric: "The reply asks before sending", evidence: { reply: "Send it?" } };
+
+  /** Answers the one question it is asked, whatever its id, or throws or answers nothing. */
+  function decisions(reply: DecisionAnswer | Error | null) {
+    const decide = vi.fn(async (request: DecisionRequest): Promise<DecisionResult> => {
+      if (reply instanceof Error) throw reply;
+      const [id] = Object.keys(request.questions);
+      return { model: "decider", answers: reply && id ? { [id]: reply } : {} };
+    });
+    return { decide, judge: createDecisionEvalJudge({ decide }, "decider") };
+  }
+  const judging = (judge: ReturnType<typeof decisions>["judge"]) =>
+    judge(input, new AbortController().signal);
+
+  it("asks one choice question: the rubric, the evidence as state, and fail before pass", async () => {
+    const { decide, judge } = decisions({ type: "choice", choice: "pass" });
+    await judging(judge);
+    const request = decide.mock.calls[0]![0];
+    expect(request.model).toBe("decider");
+    expect(request.state).toEqual({ evidence: input.evidence });
+    const questions = Object.values(request.questions);
+    expect(questions).toHaveLength(1);
+    expect(questions[0]!.instructions).toBe(input.rubric);
+    expect(Object.keys(questions[0]!.criteria)).toEqual(["fail", "pass"]);
+  });
+
+  it.each([
+    { choice: "pass", pass: true },
+    { choice: "fail", pass: false },
+  ])("maps the $choice choice to pass=$pass and names it with its confidence", async (row) => {
+    const { judge } = decisions({ type: "choice", choice: row.choice, confidence: 0.8 });
+    const judgment = await judging(judge);
+    expect(judgment.pass).toBe(row.pass);
+    expect(judgment.reason).toContain(row.choice);
+    expect(judgment.reason).toContain("0.8");
+  });
+
+  it.each([
+    ["a provider error", new DecisionProviderError("busy")],
+    ["a missing answer", null],
+  ])("treats %s as a judge error, never a pass", async (_name, reply) => {
+    const { judge } = decisions(reply);
+    await expect(judging(judge)).rejects.toThrow("Decision judge");
   });
 });

@@ -2,6 +2,8 @@
 export type RecordedJudge = {
   provider?: string;
   model: string;
+  /** Present for a decision model, which answers a typed choice instead of chatting. */
+  protocol?: "decisions";
   rubricVersion: string;
   /** Missing in reports from before they were recorded. */
   settings?: JudgeSettings;
@@ -27,7 +29,7 @@ const SETTINGS: ReadonlyArray<keyof JudgeSettings> = [
  */
 export function judgeDifferences(a: RecordedJudge | null, b: RecordedJudge | null): string[] {
   if (!a || !b) return a === b ? [] : ["judge"];
-  const differences = (["provider", "model", "rubricVersion"] as const).filter(
+  const differences = (["provider", "model", "protocol", "rubricVersion"] as const).filter(
     (key) => (a[key] ?? "") !== (b[key] ?? ""),
   );
   const [before, after] = [a.settings, b.settings];

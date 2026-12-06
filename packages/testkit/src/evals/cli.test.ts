@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 it("lists eval cases without importing a generated database client or runtime adapters", () => {
   const guard = `
@@ -335,4 +335,98 @@ it.each([
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+describe("a decision model as the judge", () => {
+  const evalsCli = path.resolve(import.meta.dirname, "../cli/evals.ts");
+  const zeroPrice = {
+    source: "synthetic",
+    version: "1",
+    input: 0,
+    output: 0,
+    cacheRead: 0,
+    cacheWrite: 0,
+  };
+
+  function plan(live: boolean, judgeConnection: object) {
+    const dir = mkdtempSync(path.join(tmpdir(), "eval-decision-judge-"));
+    try {
+      const file = (name: string, content: object) => {
+        const target = path.join(dir, name);
+        writeFileSync(target, JSON.stringify(content));
+        return target;
+      };
+      const connection = file("connection.json", {
+        provider: "openai-compatible",
+        modelId: "fixture",
+        apiKey: "fake-key",
+        baseUrl: "http://127.0.0.1:1/v1",
+      });
+      const pricing = file("pricing.json", { ...zeroPrice, input: 1, output: 1 });
+      const output = path.join(dir, "report.json");
+      expect(() =>
+        execFileSync(
+          process.execPath,
+          [
+            "--import",
+            "tsx",
+            evalsCli,
+            ...(live ? ["--live"] : []),
+            "--suite",
+            "silence",
+            "--case",
+            "silence-failed-check",
+            "--trials",
+            "1",
+            "--connection",
+            connection,
+            "--pricing",
+            pricing,
+            "--judge-connection",
+            file("judge-connection.json", judgeConnection),
+            "--judge-pricing",
+            file("judge-pricing.json", zeroPrice),
+            "--judge-protocol",
+            "decisions",
+            "--output",
+            output,
+          ],
+          { encoding: "utf8", stdio: "pipe", timeout: 20_000 },
+        ),
+      ).toThrow();
+      return JSON.parse(readFileSync(output, "utf8"));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  it("accepts the connection without --live and plans every trial not-run", () => {
+    const report = plan(false, {
+      provider: "openrouter",
+      modelId: "decider",
+      apiKey: "fake-key",
+    });
+    expect(report.trials[0].status).toBe("not-run");
+    expect(report.trials[0].reason).toContain("--live");
+    expect(report.judge).toBeNull();
+  });
+
+  it("records a free decision judge, then stops before any call when its host cannot serve the connection", () => {
+    // Zero data retention is only enforceable on some hosts, so the provider refuses to be built.
+    const report = plan(true, {
+      provider: "typesafe",
+      modelId: "decider",
+      apiKey: "synthetic-key",
+      zeroDataRetention: true,
+    });
+    expect(report.judge).toMatchObject({
+      provider: "typesafe",
+      model: "decider",
+      protocol: "decisions",
+      pricing: { input: 0, output: 0 },
+    });
+    expect(report.trials[0].status).toBe("not-run");
+    expect(report.trials[0].reason).toContain("cannot call a decision model");
+    expect(report.workflowTotals.modelCalls).toBe(0);
+  });
 });

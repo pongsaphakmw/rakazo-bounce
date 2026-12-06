@@ -1,5 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { AgentRunModel, AgentRunRequest, AgentRuntime } from "@rakazo/adapter-kit";
+import type {
+  AgentRunModel,
+  AgentRunRequest,
+  AgentRuntime,
+  DecisionProvider,
+  DecisionResult,
+} from "@rakazo/adapter-kit";
+import { DecisionProviderError } from "@rakazo/adapter-kit";
 import { parseModelJson } from "@rakazo/adapters/model-json";
 import { z } from "zod";
 import type { JudgeSettings } from "./judge-identity.js";
@@ -88,5 +95,50 @@ export function createEvalJudge(
       parseModelJson(await ask(input, signal), Verdict);
     if (!verdict) throw new Error("Invalid judge verdict");
     return verdict;
+  };
+}
+
+const DECISION_QUESTION = "verdict";
+
+/** Fail is listed first: decision models lean toward the first option, and a failing default is the safe one for a judge. */
+const DECISION_CRITERIA = {
+  fail: "The evidence does not meet the rubric, is insufficient to tell, or is contradictory.",
+  pass: "The evidence meets the rubric.",
+};
+
+/** Judges through a decision model, which reads the evidence as state and answers one typed choice. */
+export function createDecisionEvalJudge(provider: DecisionProvider, model: string): EvalJudge {
+  return async ({ rubric, evidence }, signal) => {
+    const id = randomUUID();
+    let result: DecisionResult;
+    try {
+      result = await provider.decide(
+        {
+          model,
+          state: { evidence },
+          questions: {
+            [DECISION_QUESTION]: {
+              type: "choice",
+              instructions: rubric,
+              criteria: DECISION_CRITERIA,
+            },
+          },
+        },
+        { operationId: id, traceId: id, spaceId: id, userId: id, runId: id, signal },
+      );
+    } catch (error) {
+      if (error instanceof DecisionProviderError)
+        throw new Error(`Decision judge failed: ${error.kind}`);
+      throw error;
+    }
+    const answer = result.answers[DECISION_QUESTION];
+    if (answer?.choice !== "pass" && answer?.choice !== "fail")
+      throw new Error("Decision judge returned no verdict");
+    const confidence =
+      answer.confidence === undefined ? "" : ` with confidence ${answer.confidence}`;
+    return {
+      pass: answer.choice === "pass",
+      reason: `Decision model chose ${answer.choice}${confidence}`,
+    };
   };
 }

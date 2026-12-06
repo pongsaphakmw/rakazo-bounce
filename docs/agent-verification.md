@@ -262,6 +262,15 @@ Cases that grade what the bot wrote need the judge: without `--judge-connection`
 and `--judge-pricing` a run that selects one schedules no inference and reports
 every trial not run. Select only effect cases with `--case` to run without one.
 
+A judge can be a decision model, which reads the evidence as state and answers one typed
+choice (fail or pass) instead of chatting. Put its host in the judge connection, such as
+`{"provider":"openrouter","modelId":"<decision-model-id>","apiKey":"<key>"}`, and add
+`--judge-protocol decisions`; a model in the decision catalog needs no flag. It still needs a
+judge pricing file: a free model prices at zero, and every decision judge needs an output rate
+of 0 because a decision call has no output bound. It runs the suite's calibration anchors
+before any trial like any other judge, and a provider error, such as a rate limit, leaves the
+trial unjudged, never passed. The report records `judge.protocol` as `decisions`.
+
 `--connection <private-json-file>` also accepts the shared `models/connect`
 shape, including a generic compatible endpoint. Never commit that file. Use
 `--case <case-id>` to select a regression. Each run provisions isolated Postgres

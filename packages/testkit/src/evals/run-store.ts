@@ -146,6 +146,7 @@ export class RunStore {
         ? {
             model: report.judge.model,
             ...(report.judge.provider ? { provider: report.judge.provider } : {}),
+            ...(report.judge.protocol ? { protocol: report.judge.protocol } : {}),
             rubricVersion: report.judge.rubricVersion,
           }
         : null,

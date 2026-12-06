@@ -3,7 +3,8 @@ import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import type { AgentContextStrategy, AgentRunRequest } from "@rakazo/adapter-kit";
+import type { AgentContextStrategy, AgentRunRequest, ModelCallObserver } from "@rakazo/adapter-kit";
+import { DecisionProviderError } from "@rakazo/adapter-kit";
 import { ModelConnectInputSchema, ReplyModeSchema } from "@rakazo/contracts";
 import { loadRootEnv } from "@rakazo/core/node/load-root-env";
 import { z } from "zod";
@@ -32,7 +33,7 @@ import { HISTORY_FIXTURE_VERSION, HISTORY_JUDGE_VERSION } from "../evals/history
 import type { DiagnosticToolObservation, HistoryDiagnostic } from "../evals/history-observer.js";
 import { observeSyntheticHistory } from "../evals/history-observer.js";
 import type { EvalJudge, JudgeInput } from "../evals/judge.js";
-import { createEvalJudge, judgeSettings } from "../evals/judge.js";
+import { createDecisionEvalJudge, createEvalJudge, judgeSettings } from "../evals/judge.js";
 import type { CacheDecisionMeasurement, EvalPricing, MeasuredCall } from "../evals/measurement.js";
 import { measureCalls, SpendBudget, validatePricing } from "../evals/measurement.js";
 import type { TrialResult } from "../evals/report.js";
@@ -134,6 +135,8 @@ async function main() {
       connection: { type: "string" },
       "judge-connection": { type: "string" },
       "judge-pricing": { type: "string" },
+      /** `decisions` for a judge that answers typed choices instead of chatting. */
+      "judge-protocol": { type: "string" },
       provider: { type: "string" },
       model: { type: "string" },
       "api-key-env": { type: "string" },
@@ -178,6 +181,8 @@ async function main() {
     });
   if (values["cases-file"] && values.suite !== "tool-choice" && values.suite !== "recall")
     throw new Error("--cases-file adds tool-choice, recall or approval cases only");
+  if (values["judge-protocol"] && !["chat", "decisions"].includes(values["judge-protocol"]))
+    throw new Error("Judge protocol must be chat or decisions");
   const replyMode = ReplyModeSchema.safeParse(values["reply-mode"] ?? "chat");
   if (!replyMode.success) throw new Error("Unknown reply mode; use chat or messages");
   const suites: Record<
@@ -358,6 +363,7 @@ async function main() {
     judge: null as null | {
       model: string;
       provider: string;
+      protocol?: "decisions";
       rubricVersion: string;
       pricing: EvalPricing | null;
       settings: ReturnType<typeof judgeSettings>;
@@ -542,6 +548,23 @@ async function main() {
     const judgeModelRead = readModel(rawJudgeConnection);
     if (!judgeModelRead) return notRun("A valid judge model connection is required");
     const { connection: judgeConnection, onPlan: judgeOnPlan } = judgeModelRead;
+    // A decision model not in the adapter catalog yet is named with --judge-protocol decisions.
+    const { decisionModel } = await import("@rakazo/adapters/decision-models");
+    const decisionJudge =
+      (values["judge-protocol"] ??
+        (decisionModel(judgeConnection.provider, judgeConnection.modelId!)
+          ? "decisions"
+          : "chat")) === "decisions";
+    const { HttpDecisionProvider, isDecisionHost } = await import(
+      "@rakazo/adapters/http-decisions"
+    );
+    const decisionHost = isDecisionHost(judgeConnection.provider)
+      ? judgeConnection.provider
+      : undefined;
+    if (decisionJudge && !decisionHost)
+      return notRun(
+        "A decision judge needs a provider that serves decision models; no inference was scheduled",
+      );
     let judgePricing: EvalPricing | undefined;
     try {
       if (!judgeOnPlan)
@@ -551,6 +574,9 @@ async function main() {
         "A valid judge pricing file with explicit rates is required; no inference was scheduled",
       );
     }
+    // A decision call has no output bound, so a spend guard with an output rate would refuse it.
+    if (decisionJudge && judgePricing && judgePricing.output > 0)
+      return notRun("Decision judges bill input only; give --judge-pricing an output rate of 0");
     const judgeModel = {
       ...judgeConnection,
       id: judgeConnection.modelId!,
@@ -561,41 +587,63 @@ async function main() {
     report.judge = {
       model: judgeConnection.modelId!,
       provider: judgeConnection.provider,
+      ...(decisionJudge ? { protocol: "decisions" as const } : {}),
       rubricVersion: suiteJudge.version,
       pricing: judgePricing ?? null,
-      settings: judgeSettings(judgeModel),
+      // A decision call has no output limit, and its host fixes the endpoint.
+      settings: judgeSettings(
+        decisionJudge
+          ? {
+              provider: judgeConnection.provider,
+              id: judgeConnection.modelId!,
+              zeroDataRetention: judgeConnection.zeroDataRetention,
+            }
+          : judgeModel,
+      ),
       calibration: [],
       modelCalls: 0,
       costUsd: null,
     };
-    const { PiAgentRuntime } = await import("../../../adapters/src/runtime/pi/pi-runtime.ts");
-    const runtime = new PiAgentRuntime({
-      modelCallObserver: {
-        beforeCall: (call) => {
-          if (
-            call.provider !== judgeConnection.provider ||
-            call.modelId !== judgeConnection.modelId
-          )
-            throw new Error("Judge model has no configured pricing");
-          if (!judgePricing) return liveBudget.reserveCostBound(0);
-          return liveBudget.reserve(
-            call.inputTokensEstimate,
-            call.maxOutputTokens,
-            call.cacheWriteRetention,
-            judgePricing,
-          );
-        },
-        afterCall: (id, usage) => liveBudget.settleUsage(id, usage),
+    const judgeObserver: ModelCallObserver = {
+      beforeCall: (call) => {
+        if (call.provider !== judgeConnection.provider || call.modelId !== judgeConnection.modelId)
+          throw new Error("Judge model has no configured pricing");
+        if (!judgePricing) return liveBudget.reserveCostBound(0);
+        return liveBudget.reserve(
+          call.inputTokensEstimate,
+          call.maxOutputTokens,
+          call.cacheWriteRetention,
+          judgePricing,
+        );
       },
-    });
+      afterCall: (id, usage) => liveBudget.settleUsage(id, usage),
+    };
     const collect: NonNullable<AgentRunRequest["onUsage"]> = (usage) => {
       if (usage.callId) judgeCalls.set(usage.callId, { id: usage.callId, ...usage });
     };
-    const rawJudge = createEvalJudge(
-      judgeOnPlan ? judgeOnPlan(runtime) : runtime,
-      judgeModel,
-      collect,
-    );
+    let rawJudge: EvalJudge;
+    if (decisionJudge && decisionHost) {
+      try {
+        rawJudge = createDecisionEvalJudge(
+          new HttpDecisionProvider(decisionHost, {
+            apiKey: judgeConnection.apiKey ?? "",
+            zeroDataRetention: judgeConnection.zeroDataRetention,
+            callObserver: judgeObserver,
+            onUsage: async (usage) => collect(usage),
+          }),
+          judgeConnection.modelId!,
+        );
+      } catch (error) {
+        if (!(error instanceof DecisionProviderError)) throw error;
+        return notRun(
+          `The judge connection cannot call a decision model (${error.kind}); no inference was scheduled`,
+        );
+      }
+    } else {
+      const { PiAgentRuntime } = await import("../../../adapters/src/runtime/pi/pi-runtime.ts");
+      const runtime = new PiAgentRuntime({ modelCallObserver: judgeObserver });
+      rawJudge = createEvalJudge(judgeOnPlan ? judgeOnPlan(runtime) : runtime, judgeModel, collect);
+    }
     const judgeSecrets = [judgeConnection.apiKey ?? "", judgeConnection.baseUrl ?? ""];
     judge = async (input, signal) => {
       try {
