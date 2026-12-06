@@ -1,3 +1,4 @@
+import { loadGoalActivity } from "@rakazo/adapters";
 import type { Actor, MessageBlock } from "@rakazo/contracts";
 import type { PrismaClient } from "@rakazo/db";
 import {
@@ -8,6 +9,7 @@ import {
   provisionMessagingIdentity,
   runAsSystem,
   runAsTenant,
+  setGoal,
 } from "@rakazo/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { loadMessagePage } from "./thread-message-pages.js";
@@ -59,8 +61,20 @@ describePostgres("a reply's kept tool calls (PostgreSQL)", () => {
     }
   });
 
-  it("reach the bot's later runs, never a snapshot, a message page, a live event or a plain read", async () => {
+  it("reach the bot's later runs, never a snapshot, a message page, a live event, a plain read or a goal's log", async () => {
     const { spaceId, userId } = actor;
+    const { goal } = await system.$transaction((tx) =>
+      setGoal(tx, {
+        spaceId,
+        userId,
+        botId,
+        threadId,
+        sourceMessageId: null,
+        condition: "the notes are checked",
+        setBy: "user",
+        maxTurns: 50,
+      }),
+    );
     const task = await system.task.create({
       data: { spaceId, botId, threadId, userId, prompt: "check the notes", status: "running" },
     });
@@ -92,7 +106,7 @@ describePostgres("a reply's kept tool calls (PostgreSQL)", () => {
             count: 1,
             calls: [
               {
-                arguments: '{"command":"cat notes.txt"}',
+                arguments: '{"command":"cat notes.txt","workdir":"ARGUMENT-NOT-SHOWN"}',
                 result: PRIVATE,
                 image: { artifactId: "screenshot-1" },
               },
@@ -119,9 +133,15 @@ describePostgres("a reply's kept tool calls (PostgreSQL)", () => {
     );
     const leaks = (value: unknown) => {
       const json = JSON.stringify(value);
-      return [PRIVATE, "cat notes.txt", "screenshot-1", '"calls"', '"tool"', "toolHistory"].filter(
-        (marker) => json.includes(marker),
-      );
+      return [
+        PRIVATE,
+        "cat notes.txt",
+        "ARGUMENT-NOT-SHOWN",
+        "screenshot-1",
+        '"calls"',
+        '"tool"',
+        "toolHistory",
+      ].filter((marker) => json.includes(marker));
     };
 
     await runAsTenant(actor, async () => {
@@ -144,6 +164,11 @@ describePostgres("a reply's kept tool calls (PostgreSQL)", () => {
         steps: [{ label: "Shell", count: 1, outcomes: { succeeded: 1 } }],
         durationMs: expect.any(Number),
       });
+      // A goal's log words the call as the chat showed it while it ran, and nothing more.
+      const log = JSON.stringify(await loadGoalActivity(prisma, actor, { goalId: goal.id }));
+      expect(log).toContain("Running: cat notes.txt");
+      const kept = [PRIVATE, "ARGUMENT-NOT-SHOWN", "screenshot-1", '"arguments"', '"result"'];
+      expect(kept.filter((marker) => log.includes(marker))).toEqual([]);
     });
 
     // The bot's next run reads the calls back.
@@ -167,7 +192,7 @@ describePostgres("a reply's kept tool calls (PostgreSQL)", () => {
           tool: "shell",
           calls: [
             {
-              arguments: '{"command":"cat notes.txt"}',
+              arguments: '{"command":"cat notes.txt","workdir":"ARGUMENT-NOT-SHOWN"}',
               result: PRIVATE,
               image: { artifactId: "screenshot-1" },
             },

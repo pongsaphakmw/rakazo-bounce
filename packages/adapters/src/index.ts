@@ -77,6 +77,7 @@ export * from "./email/email-emulator.js";
 export * from "./email/email-provider.js";
 export * from "./email/inbound-email.js";
 export * from "./email/lifecycle-email.js";
+export { loadGoalActivity } from "./goals/goal-activity.js";
 export { advanceGoal, isGoalRun, startGoalTurn } from "./goals/goal-advance.js";
 export * from "./goals/goal-command.js";
 export { listGoalProgress } from "./goals/goal-progress.js";

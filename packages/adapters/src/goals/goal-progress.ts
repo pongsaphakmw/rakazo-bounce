@@ -46,22 +46,8 @@ export async function listGoalProgress(
     },
   });
   if (goals.length === 0) return [];
-  const active = goals.filter((goal) => goal.status === "active");
-  const [working, stalled, latestRuns] = await Promise.all([
-    active.length
-      ? prisma.thread.findMany({
-          where: {
-            id: { in: active.map((goal) => goal.threadId) },
-            ...goalChatRunsWhere(WORKING_RUN_STATUSES),
-          },
-          select: { id: true },
-        })
-      : [],
-    active.length
-      ? findStalledGoals(prisma, new Date(now.getTime() - GOAL_STALLED_AFTER_MS), {
-          id: { in: active.map((goal) => goal.id) },
-        })
-      : [],
+  const [state, latestRuns] = await Promise.all([
+    goalStates(prisma, goals, now),
     Promise.all(
       goals.map((goal) =>
         prisma.run.findFirst({
@@ -72,17 +58,7 @@ export async function listGoalProgress(
       ),
     ),
   ]);
-  const workingChats = new Set(working.map((thread) => thread.id));
-  const stalledIds = new Set(stalled.map((goal) => goal.id));
   const names = new Map(bots.map((bot) => [bot.id, bot.name]));
-  const state = (goal: (typeof goals)[number]): GoalState =>
-    goal.status === "paused"
-      ? "paused"
-      : workingChats.has(goal.threadId)
-        ? "working"
-        : stalledIds.has(goal.id)
-          ? "stalled"
-          : "waiting";
   const rows = goals.map((goal, index) => {
     const lastRun = latestRuns[index]?.updatedAt;
     const lastActivity = lastRun && lastRun > goal.updatedAt ? lastRun : goal.updatedAt;
@@ -108,6 +84,41 @@ export async function listGoalProgress(
       STATE_ORDER[a.state] - STATE_ORDER[b.state] ||
       b.lastActivityAt.localeCompare(a.lastActivityAt),
   );
+}
+
+type GoalStanding = { id: string; threadId: string; status: string };
+
+/** Reads where each of these goals stands; the function it returns answers for each. */
+export async function goalStates(
+  prisma: PrismaClient,
+  goals: readonly GoalStanding[],
+  now: Date,
+): Promise<(goal: GoalStanding) => GoalState> {
+  const active = goals.filter((goal) => goal.status === "active");
+  const [working, stalled] = active.length
+    ? await Promise.all([
+        prisma.thread.findMany({
+          where: {
+            id: { in: active.map((goal) => goal.threadId) },
+            ...goalChatRunsWhere(WORKING_RUN_STATUSES),
+          },
+          select: { id: true },
+        }),
+        findStalledGoals(prisma, new Date(now.getTime() - GOAL_STALLED_AFTER_MS), {
+          id: { in: active.map((goal) => goal.id) },
+        }),
+      ])
+    : [[], []];
+  const workingChats = new Set(working.map((thread) => thread.id));
+  const stalledIds = new Set(stalled.map((goal) => goal.id));
+  return (goal) =>
+    goal.status === "paused"
+      ? "paused"
+      : workingChats.has(goal.threadId)
+        ? "working"
+        : stalledIds.has(goal.id)
+          ? "stalled"
+          : "waiting";
 }
 
 /**

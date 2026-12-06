@@ -55,6 +55,7 @@ import {
   withoutSavedMeetingResult,
 } from "../../runs/turn/turn-checkpoint.js";
 import { openWorkPlanSteps } from "../../tasks/work-plan.js";
+import { describeToolActivity } from "../../tools/tool-activity.js";
 import { neutralizeSpeakerLabels } from "../context/history-speakers.js";
 import type { RuntimeContextDecision } from "../context/runtime-context.js";
 import { createRuntimeContextPolicy } from "../context/runtime-context.js";
@@ -120,7 +121,6 @@ import type { ToolCallBudget, ToolHost } from "./tools/pi-runtime-tools.js";
 import {
   agentToolDefinitions,
   createQueue,
-  describeToolActivity,
   maxToolCallsPerTurn,
   redactAskUserDetailInMessage,
   releaseToolCallBudget,

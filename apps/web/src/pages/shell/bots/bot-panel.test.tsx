@@ -117,6 +117,20 @@ vi.mock("@rakazo/ui-web", async (importOriginal) => {
   };
 });
 vi.mock("../../../components/pages/PagesList", () => ({ PagesList: () => null }));
+vi.mock("./goal-activity-dialog", () => ({
+  GoalActivityDialog: ({
+    goal,
+    onOpenChat,
+  }: {
+    goal: { id: string; botId: string } | null;
+    onOpenChat: (botId: string) => void;
+  }) =>
+    goal ? (
+      <button type="button" data-testid="goal-open-chat" onClick={() => onOpenChat(goal.botId)}>
+        {goal.id}
+      </button>
+    ) : null,
+}));
 vi.mock("./avatar-studio-popover", () => ({
   AvatarStudioPopover: ({
     value,
@@ -345,7 +359,7 @@ describe("BotSettings goals", () => {
     expect(container.textContent).not.toContain("Goals");
   });
 
-  it("lists each goal with where it stands, names a created bot's, and opens its chat", async () => {
+  it("lists each goal with where it stands, names a created bot's, and opens its log", async () => {
     vi.mocked(rpc.goals.list).mockResolvedValueOnce([
       goal,
       {
@@ -368,7 +382,11 @@ describe("BotSettings goals", () => {
       "The tests passResearcherPaused: turn limitTurn 50 of 5025m ago",
     ]);
     await act(async () => (container.querySelectorAll("li button")[1] as HTMLElement).click());
+    const log = container.querySelector<HTMLElement>('[data-testid="goal-open-chat"]');
+    expect(log?.textContent).toBe("goal-2");
+    await act(async () => log?.click());
     expect(onOpenChat).toHaveBeenCalledWith("bot-2");
+    expect(container.querySelector('[data-testid="goal-open-chat"]')).toBeNull();
   });
 });
 

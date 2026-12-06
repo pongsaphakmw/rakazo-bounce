@@ -63,7 +63,17 @@ export type GoalDeps = ExecutorDeps & {
 };
 
 export function goalRunNonce(goalId: string, turn: number): string {
-  return `goal:${goalId}:${turn}`;
+  return `${goalRunNoncePrefix(goalId)}${turn}`;
+}
+
+const goalRunNoncePrefix = (goalId: string) => `goal:${goalId}:`;
+
+/** Which of this goal's turns a run was, or null for a run the goal did not start. */
+export function goalRunTurn(goalId: string, clientNonce: string | null): number | null {
+  const prefix = goalRunNoncePrefix(goalId);
+  if (!clientNonce?.startsWith(prefix)) return null;
+  const turn = Number(clientNonce.slice(prefix.length));
+  return Number.isSafeInteger(turn) && turn > 0 ? turn : null;
 }
 
 /** A turn the harness started for a goal, rather than one a person sent. */

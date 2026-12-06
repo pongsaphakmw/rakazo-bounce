@@ -19,6 +19,7 @@ it("marks only the reads a change kind covers as stale", async () => {
     usage: key("usage", "breakdown"),
     routines: key("routines", "list"),
     goals: key("goals", "list"),
+    goalActivity: key("goals", "activity"),
     bots: key("bots", "list"),
   };
   for (const queryKey of Object.values(keys)) client.setQueryData(queryKey, []);
@@ -28,9 +29,9 @@ it("marks only the reads a change kind covers as stale", async () => {
       .map(([name]) => name);
 
   await spaceChanged("runs", client);
-  expect(invalidated()).toEqual(["runs", "history", "usage", "goals"]);
+  expect(invalidated()).toEqual(["runs", "history", "usage", "goals", "goalActivity"]);
   await spaceChanged("routines", client);
-  expect(invalidated()).toEqual(["runs", "history", "usage", "routines", "goals"]);
+  expect(invalidated()).toEqual(["runs", "history", "usage", "routines", "goals", "goalActivity"]);
 });
 
 it("knows which frames are read changes", () => {

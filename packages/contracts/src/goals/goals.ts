@@ -1,6 +1,6 @@
 import { oc } from "@orpc/contract";
 import * as z from "zod";
-import { Id } from "../ids.js";
+import { Id, IsoDate, RunStatus } from "../ids.js";
 import { botId } from "../rpc/inputs.js";
 
 export const GOAL_CONDITION_MAX_LENGTH = 4_000;
@@ -71,12 +71,82 @@ export const GoalProgressSchema = z.object({
 });
 export type GoalProgress = z.infer<typeof GoalProgressSchema>;
 
+/** Runs a goal's activity log reads at a time. */
+export const GOAL_ACTIVITY_PAGE_SIZE = 30;
+
+/** The oldest run of the page read last; the next page starts just before it. */
+export const GoalActivityCursorSchema = z.object({ id: Id, createdAt: IsoDate });
+export type GoalActivityCursor = z.infer<typeof GoalActivityCursorSchema>;
+
+export const ToolCallOutcome = z.enum(["succeeded", "failed", "stopped"]);
+export type ToolCallOutcome = z.infer<typeof ToolCallOutcome>;
+
+/**
+ * A tool call in a goal's activity log, with the line the chat showed while it ran. Calls with no
+ * such line (their reply kept no record of them, or their run showed no activity) appear by
+ * their tool's name alone, one entry for each way they ended, `count` calls each.
+ */
+export const GoalActivityCallSchema = z.object({
+  name: z.string(),
+  activity: z.string().nullable(),
+  /** The command `activity` ends with, for a call that runs one. */
+  command: z.string().nullable(),
+  outcome: ToolCallOutcome.nullable(),
+  count: z.number().int().positive(),
+});
+export type GoalActivityCall = z.infer<typeof GoalActivityCallSchema>;
+
+export const GoalActivityEntrySchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("event"),
+    id: Id,
+    at: IsoDate,
+    change: GoalEventChange,
+    pauseReason: GoalPauseReason.nullable(),
+    turns: z.number().int().nonnegative().nullable(),
+  }),
+  z.object({
+    kind: z.literal("run"),
+    id: Id,
+    at: IsoDate,
+    /** The goal's turn it was; null for a run the goal did not start. */
+    turn: z.number().int().positive().nullable(),
+    status: RunStatus,
+    calls: z.array(GoalActivityCallSchema),
+  }),
+]);
+export type GoalActivityEntry = z.infer<typeof GoalActivityEntrySchema>;
+
+/** A goal with what happened in its chat since it was set, newest first, a page at a time. */
+export const GoalActivitySchema = z.object({
+  goal: GoalProgressSchema.pick({
+    id: true,
+    botId: true,
+    botName: true,
+    condition: true,
+    state: true,
+    pauseReason: true,
+    turns: true,
+    maxTurns: true,
+  }).extend({
+    verifyCommand: z.string().nullable(),
+    /** What the last check said is missing. */
+    lastReason: z.string().nullable(),
+  }),
+  entries: z.array(GoalActivityEntrySchema),
+  nextCursor: GoalActivityCursorSchema.nullable(),
+});
+export type GoalActivity = z.infer<typeof GoalActivitySchema>;
+
 const done = z.object({ ok: z.literal(true) });
 
 /** Stopping a goal is the chat's own Stop (`threads.stop`), which pauses it with the work. */
 export const goalsRpc = {
   goals: {
     list: oc.input(botId).output(z.array(GoalProgressSchema)),
+    activity: oc
+      .input(z.object({ goalId: Id, before: GoalActivityCursorSchema.optional() }))
+      .output(GoalActivitySchema),
     resume: oc.input(botId).output(done),
     clear: oc.input(botId).output(done),
   },

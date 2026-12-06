@@ -24,9 +24,13 @@ const READS: Record<ReadChangeKind, readonly Procedure[]> = {
     ["usage", "breakdown"],
     // Whether a goal is working or waiting follows the runs in its chat.
     ["goals", "list"],
+    ["goals", "activity"],
   ],
   routines: [["routines", "list"]],
-  goals: [["goals", "list"]],
+  goals: [
+    ["goals", "list"],
+    ["goals", "activity"],
+  ],
   nativeCalendar: [],
   meetingCalendar: [["meetingCalendar", "upcoming"]],
   meetings: [

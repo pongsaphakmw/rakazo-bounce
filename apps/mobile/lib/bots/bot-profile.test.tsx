@@ -11,6 +11,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ArtifactsScreen from "../../app/artifacts";
 import BotProfile from "../../app/bot-profile";
+import GoalActivityScreen from "../../app/goal-activity";
 import RoutineDetail from "../../app/routine";
 import RoutineRuns from "../../app/routine-runs";
 import RoutinesScreen from "../../app/routines";
@@ -29,6 +30,7 @@ vi.mock("../native/haptics", () => ({
 const {
   rpc,
   push,
+  back,
   alert,
   afterChatNotifyChange,
   listSpaceArtifacts,
@@ -42,6 +44,7 @@ const {
 } = vi.hoisted(() => ({
   rpc: vi.fn(),
   push: vi.fn(),
+  back: vi.fn(),
   alert: vi.fn(),
   afterChatNotifyChange: vi.fn(async () => undefined),
   listSpaceArtifacts: vi.fn(),
@@ -53,6 +56,8 @@ const {
   requestContext: vi.fn(),
   screen: {
     options: {} as Record<string, unknown>,
+    /** What the screen last set on its header itself. */
+    header: {} as Record<string, unknown>,
     search: null as null | { onChangeText: (event: { nativeEvent: { text: string } }) => void },
     // A short list makes FlatList ask for more as soon as it lays out, before effects run.
     endOnLayout: false,
@@ -106,13 +111,14 @@ vi.mock("expo-router", () => ({
       return null;
     },
   },
-  useRouter: () => ({ push }),
+  useRouter: () => ({ push, back }),
   useNavigationContainerRef: () => ({
     getCurrentRoute: () => ({ name: "bot-profile", params: params.current }),
   }),
   useNavigation: () => ({
     setOptions: (options: { headerSearchBarOptions?: typeof screen.search }) => {
       screen.search = options.headerSearchBarOptions ?? null;
+      screen.header = options;
     },
   }),
   useLocalSearchParams: () => params.current,
@@ -590,7 +596,7 @@ describe("bot profile goals", () => {
     expect(container.textContent).not.toContain("Goals");
   });
 
-  it("lists each goal with where it stands, names a created bot's, and opens its chat", async () => {
+  it("lists each goal with where it stands, names a created bot's, and opens its log", async () => {
     profileRpc(async () => [], {
       goals: async () => [
         goal,
@@ -618,8 +624,8 @@ describe("bot profile goals", () => {
     );
     button("The tests pass").click();
     expect(push).toHaveBeenCalledWith({
-      pathname: "/thread",
-      params: { botId: "bot-child", name: "Researcher" },
+      pathname: "/goal-activity",
+      params: { goalId: "goal-2", botId: "bot-child", name: "Researcher" },
     });
   });
 
@@ -631,6 +637,131 @@ describe("bot profile goals", () => {
       await Promise.all([...(spaceChangeListeners.get(kind) ?? [])].map((listener) => listener()));
     });
     expect(goalCalls()).toHaveLength(2);
+  });
+});
+
+describe("goal activity", () => {
+  const goal = {
+    id: "goal-2",
+    botId: "bot-child",
+    botName: "Researcher",
+    condition: "The tests pass",
+    verifyCommand: "pnpm test checkout",
+    state: "stalled",
+    pauseReason: null,
+    turns: 2,
+    maxTurns: 50,
+    lastReason: "Two tests still fail.",
+  };
+  const run = (id: string, calls: unknown[] = []) => ({
+    kind: "run",
+    id,
+    at: new Date(Date.now() - 5 * 60_000).toISOString(),
+    turn: 2,
+    status: "failed",
+    calls,
+  });
+  const page = (entries: unknown[], nextCursor: unknown = null) => ({ goal, entries, nextCursor });
+  const activityCalls = () =>
+    rpc.mock.calls.filter(([procedure]) => procedure === "goals/activity");
+  const answer = (read: (input: { before?: unknown }) => Promise<unknown>) =>
+    rpc.mockImplementation((procedure: string, input: never) =>
+      procedure === "goals/activity"
+        ? read(input)
+        : Promise.reject(new Error(`unexpected ${procedure}`)),
+    );
+  beforeEach(() => {
+    params.current = { goalId: "goal-2", botId: "bot-child", name: "Researcher" };
+  });
+
+  it("lists the runs and changes since the goal was set, each call as the chat showed it", async () => {
+    answer(async () =>
+      page([
+        run("run-1", [
+          {
+            name: "Shell",
+            activity: "Running: pnpm test",
+            command: "pnpm test",
+            outcome: "failed",
+            count: 1,
+          },
+          { name: "Web search", activity: null, command: null, outcome: "succeeded", count: 3 },
+        ]),
+        {
+          kind: "event",
+          id: "event-1",
+          at: new Date(Date.now() - 60 * 60_000).toISOString(),
+          change: "set",
+          pauseReason: null,
+          turns: null,
+        },
+      ]),
+    );
+    await render(createElement(GoalActivityScreen));
+
+    expect(activityCalls()).toEqual([["goals/activity", { goalId: "goal-2" }, expect.anything()]]);
+    const text = container.textContent ?? "";
+    for (const shown of [
+      "The tests pass",
+      "Stuck",
+      "Turn 2 of 50",
+      "pnpm test checkout",
+      "Two tests still fail.",
+      "Turn 2",
+      "Failed",
+      "Running: pnpm test",
+      "Web search",
+      "×3",
+      "Goal set",
+    ])
+      expect(text).toContain(shown);
+  });
+
+  it("opens the goal's chat from its header", async () => {
+    answer(async () => page([]));
+    await render(createElement(GoalActivityScreen));
+
+    const [action] = (
+      screen.header.unstable_headerRightItems as () => { label: string; onPress: () => void }[]
+    )();
+    expect(action?.label).toBe("Open chat");
+    action?.onPress();
+    expect(push).toHaveBeenCalledWith({
+      pathname: "/thread",
+      params: { botId: "bot-child", name: "Researcher" },
+    });
+  });
+
+  it("reads older runs from where the last page ended once scrolled to the end", async () => {
+    const cursor = { id: "run-1", createdAt: "2026-12-06T09:00:00.000Z" };
+    answer(async (input) => (input.before ? page([run("run-0")]) : page([run("run-1")], cursor)));
+    await render(createElement(GoalActivityScreen));
+
+    await act(async () => button("End of list").click());
+
+    expect(activityCalls().at(-1)?.[1]).toEqual({ goalId: "goal-2", before: cursor });
+    expect(container.textContent?.match(/Turn 2(?! of)/g)).toHaveLength(2);
+  });
+
+  it.each(["goals", "runs"])("reads the log again when %s change", async (kind) => {
+    answer(async () => page([]));
+    await render(createElement(GoalActivityScreen));
+    expect(activityCalls()).toHaveLength(1);
+    await act(async () => {
+      await Promise.all([...(spaceChangeListeners.get(kind) ?? [])].map((listener) => listener()));
+    });
+    expect(activityCalls()).toHaveLength(2);
+  });
+
+  it("goes back once the goal is no longer set", async () => {
+    answer(async () => {
+      throw Object.assign(new Error("This goal is no longer set."), { code: "NOT_FOUND" });
+    });
+    await render(createElement(GoalActivityScreen));
+    await act(flush);
+
+    expect(back).toHaveBeenCalledTimes(1);
+    expect(container.textContent).not.toContain("This goal is no longer set.");
   });
 });
 

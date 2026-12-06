@@ -3,14 +3,16 @@ import type { GoalProgress } from "@rakazo/contracts";
 import { displayName } from "@rakazo/core";
 import { useQuery } from "@tanstack/react-query";
 import { Target } from "lucide-react";
+import { useState } from "react";
 import { formatRelativeTime } from "../../../lib/locale/relative-time";
 import { useSpaceQueries } from "../../../lib/query/query";
-import { pausedLabel } from "../chat/goal-pause-label";
 import { PanelSection } from "./bot-settings-sections";
+import { GoalActivityDialog } from "./goal-activity-dialog";
+import { goalStateLabel } from "./goal-state-label";
 
 /**
  * The goals of this bot's chat and of the chats of the bots it created, with where each stands.
- * Nothing shows while there are none. A row opens its bot's chat.
+ * Nothing shows while there are none. A row opens the goal's activity log.
  */
 export function BotGoals({
   botId,
@@ -21,20 +23,25 @@ export function BotGoals({
 }) {
   const queries = useSpaceQueries();
   const goals = useQuery(queries.goals.list.queryOptions({ input: { botId } })).data;
+  const [openId, setOpenId] = useState<string | null>(null);
   if (!goals?.length) return null;
   return (
     <PanelSection label={<Trans>Goals</Trans>}>
       <ul>
         {goals.map((goal) => (
           <li key={goal.id}>
-            <GoalRow
-              goal={goal}
-              other={goal.botId !== botId}
-              onOpen={() => onOpenChat?.(goal.botId)}
-            />
+            <GoalRow goal={goal} other={goal.botId !== botId} onOpen={() => setOpenId(goal.id)} />
           </li>
         ))}
       </ul>
+      <GoalActivityDialog
+        goal={goals.find((goal) => goal.id === openId) ?? null}
+        onClose={() => setOpenId(null)}
+        onOpenChat={(chatBotId) => {
+          setOpenId(null);
+          onOpenChat?.(chatBotId);
+        }}
+      />
     </PanelSection>
   );
 }
@@ -50,14 +57,7 @@ function GoalRow({
   onOpen: () => void;
 }) {
   const { t } = useLingui();
-  const state =
-    goal.state === "working"
-      ? t`Working`
-      : goal.state === "waiting"
-        ? t`Waiting`
-        : goal.state === "stalled"
-          ? t`Stuck`
-          : pausedLabel(goal.pauseReason);
+  const state = goalStateLabel(goal);
   const plan = goal.plan;
   const progress = plan?.step
     ? t`Step ${plan.done + 1} of ${plan.total}: ${plan.step}`

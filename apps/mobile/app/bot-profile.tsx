@@ -20,8 +20,8 @@ import {
 import { useSpaceChanges } from "../lib/api/roster-signals";
 import { errorText } from "../lib/api/user-error";
 import { useNotifyOnFinish } from "../lib/bots/bot-setting";
+import { goalStateLabel } from "../lib/goals/goal-state-label";
 import { useSideInsets } from "../lib/layout/side-insets";
-import { goalPauseReasonLabel } from "../lib/messages/goal-event-label";
 import { native, useMobileTokens, useThemedStyles } from "../lib/native/native";
 import { rpcQuery } from "../lib/query/query";
 import { useScreenQuery } from "../lib/query/screen-query";
@@ -198,7 +198,7 @@ function createStyles() {
 
 /**
  * The goals of this bot's chat and of the chats of the bots it created, with where each stands.
- * Nothing shows while there are none. A row opens its bot's chat.
+ * Nothing shows while there are none. A row opens the goal's activity log.
  */
 function BotGoalsGroup({ botId }: { botId: string }) {
   const { t } = useLingui();
@@ -218,28 +218,22 @@ function BotGoalsGroup({ botId }: { botId: string }) {
           chevron="right"
           title={goal.condition}
           titleLines={2}
-          value={goalState(goal)}
+          value={goalStateLabel(goal)}
           detail={goalDetail(goal, botId)}
           onPress={() =>
             router.push({
-              pathname: "/thread",
-              params: { botId: goal.botId, name: displayName(goal.botName, t`Bot`) },
+              pathname: "/goal-activity",
+              params: {
+                goalId: goal.id,
+                botId: goal.botId,
+                name: displayName(goal.botName, t`Bot`),
+              },
             })
           }
         />
       ))}
     </SettingsGroup>
   );
-}
-
-/** Where a goal stands, beside its condition. */
-function goalState(goal: GoalProgress): string {
-  if (goal.state === "working") return t`Working`;
-  if (goal.state === "waiting") return t`Waiting`;
-  if (goal.state === "stalled") return t`Stuck`;
-  return goal.pauseReason
-    ? t`Paused: ${ph({ reason: goalPauseReasonLabel(goal.pauseReason) })}`
-    : t`Paused`;
 }
 
 /** The step a goal is on, under the bot's name when it is another bot's goal. */

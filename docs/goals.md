@@ -47,8 +47,10 @@ again when that turn ends. Setting a new goal replaces the one already set.
 
 The bot's panel, its profile on mobile, lists its goal and the goals of the bots it created: the
 plan step each is on, and whether it is working, waiting for its check, stuck or paused. Stuck means
-nothing has moved the goal for ten minutes and nothing will. Stop and resume it, or clear it. Select
-a goal to open its chat.
+nothing has moved the goal for ten minutes and nothing will. Stop and resume it, or clear it.
+
+Select a goal to see its log: each turn since it was set, with the commands and tools it used as the
+chat showed them while it worked, but never what they returned. **Open chat** there goes to its chat.
 
 ## When it pauses
 

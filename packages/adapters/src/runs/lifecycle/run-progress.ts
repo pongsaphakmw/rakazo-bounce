@@ -237,11 +237,14 @@ export function mayBeSilentEnding(
 /** Keep transient activity private for runs whose final reply may be silent. */
 export function holdsTransientProgress(ctx: Pick<RunContext, "run" | "allowSilentEmptyRun">) {
   return (
-    ctx.run.trigger === "routine" ||
-    ctx.run.trigger === "webhook" ||
-    isBackgroundRunTrigger(ctx.run.trigger) ||
+    triggerHoldsTransientProgress(ctx.run.trigger) ||
     (ctx.allowSilentEmptyRun && ctx.run.trigger === "follow_up")
   );
+}
+
+/** Runs that keep their activity private by their trigger. Beyond these, only group follow-ups do. */
+export function triggerHoldsTransientProgress(trigger: string) {
+  return trigger === "routine" || trigger === "webhook" || isBackgroundRunTrigger(trigger);
 }
 
 /**

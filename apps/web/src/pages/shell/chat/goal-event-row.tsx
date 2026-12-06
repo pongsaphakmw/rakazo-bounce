@@ -1,25 +1,37 @@
-import { plural } from "@lingui/core/macro";
-import { useLingui } from "@lingui/react/macro";
-import type { MessageBlock } from "@rakazo/contracts";
+import { plural, t } from "@lingui/core/macro";
+import type { GoalEventChange, GoalPauseReason, MessageBlock } from "@rakazo/contracts";
 import { goalPausedLabel } from "./goal-pause-label";
 
 type GoalEventBlock = Extract<MessageBlock, { kind: "goal_event" }>;
 
+/** What a goal's change says: in its chat's row, and in the goal's activity log. */
+export function goalEventLabel(event: {
+  change: GoalEventChange;
+  turns?: number | null;
+  pauseReason?: GoalPauseReason | null;
+}) {
+  const turns = event.turns ?? 0;
+  switch (event.change) {
+    case "set":
+      return t`Goal set`;
+    case "met":
+      return turns > 0
+        ? t`${plural(turns, { one: "Goal met after # turn", other: "Goal met after # turns" })}`
+        : t`Goal met`;
+    case "failed":
+      return t`Goal not possible`;
+    case "paused":
+      return goalPausedLabel(event.pauseReason);
+    case "resumed":
+      return t`Goal resumed`;
+    case "cleared":
+      return t`Goal cleared`;
+  }
+}
+
 /** The one-line chat row for a goal that was set, met, found impossible, paused, resumed or cleared. */
 export function GoalEventRow({ block }: { block: GoalEventBlock }) {
-  const { t } = useLingui();
-  const turns = block.turns ?? 0;
-  const label = {
-    set: t`Goal set`,
-    met:
-      turns > 0
-        ? t`${plural(turns, { one: "Goal met after # turn", other: "Goal met after # turns" })}`
-        : t`Goal met`,
-    failed: t`Goal not possible`,
-    paused: goalPausedLabel(block.pauseReason),
-    resumed: t`Goal resumed`,
-    cleared: t`Goal cleared`,
-  }[block.change];
+  const label = goalEventLabel(block);
   return (
     <div
       data-testid="goal-event-row"

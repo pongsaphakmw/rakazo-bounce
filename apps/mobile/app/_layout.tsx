@@ -613,6 +613,7 @@ function LayoutContent() {
                         options={glassHeaderOptions(t`Group settings`)}
                       />
                       <Stack.Screen name="bot-profile" options={glassHeaderOptions(t`Profile`)} />
+                      <Stack.Screen name="goal-activity" options={glassHeaderOptions(t`Goals`)} />
                       <Stack.Screen name="meetings" options={glassHeaderOptions(t`Meetings`)} />
                       <Stack.Screen
                         name="meeting-calendar"
