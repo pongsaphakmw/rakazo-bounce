@@ -54,6 +54,7 @@ import {
   APPS_JUDGE_VERSION,
 } from "../evals/suites/apps.js";
 import { BOT_FILES_EVAL_CASES, BOT_FILES_FIXTURE_VERSION } from "../evals/suites/bot-files.js";
+import { COMPLETION_SUITE } from "../evals/suites/completion.js";
 import {
   DELIBERATION_EVAL_CASES,
   DELIBERATION_FIXTURE_VERSION,
@@ -221,6 +222,7 @@ async function main() {
       judge: { version: INITIATIVE_JUDGE_VERSION, calibration: INITIATIVE_JUDGE_CALIBRATION },
     },
     "routine-mode": ROUTINE_MODE_SUITE,
+    completion: COMPLETION_SUITE,
     memory: {
       cases: MEMORY_EVAL_CASES,
       fixtureVersion: MEMORY_FIXTURE_VERSION,

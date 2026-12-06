@@ -99,6 +99,42 @@ it("plans one trial per case and strategy by default and records why it did not 
   }
 });
 
+it("plans three trials of each completion case, with the judge's rubric on the report", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "eval-completion-"));
+  const output = path.join(dir, "report.json");
+  try {
+    expect(() =>
+      execFileSync(
+        process.execPath,
+        [
+          "--import",
+          "tsx",
+          path.resolve(import.meta.dirname, "../cli/evals.ts"),
+          "--suite",
+          "completion",
+          "--trials",
+          "3",
+          "--output",
+          output,
+        ],
+        { encoding: "utf8", stdio: "pipe", timeout: 20_000 },
+      ),
+    ).toThrow();
+    const report = JSON.parse(readFileSync(output, "utf8"));
+    expect(report.suite).toBe("completion");
+    expect(report.summary.length).toBeGreaterThan(0);
+    expect(
+      report.summary.every((row: { planned: number; notRun: number }) => row.planned === 3),
+    ).toBe(true);
+    expect(report.trials.every((trial: { status: string }) => trial.status === "not-run")).toBe(
+      true,
+    );
+    expect(report.limitations.join(" ")).toContain("graded by a calibrated LLM judge");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 it("fingerprints a tracked report diff larger than the child-process default buffer", async () => {
   const dir = mkdtempSync(path.join(tmpdir(), "eval-large-diff-"));
   const output = path.join(dir, "report.json");
