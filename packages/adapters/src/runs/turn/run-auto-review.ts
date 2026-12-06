@@ -1,5 +1,6 @@
 import type { AgentRuntimeEvent, AutoReviewProvider } from "@rakazo/adapter-kit";
 import { recordUsage } from "@rakazo/db";
+import { bestEffort } from "@rakazo/logging";
 import type { AutoReviewChecker } from "../../approvals/auto-review.js";
 import {
   autoReviewTimeoutMs,
@@ -10,7 +11,11 @@ import {
 import { createAutoReviewProvider } from "../../approvals/auto-review-factory.js";
 import { CheckerConnectionUnavailableError } from "../../approvals/auto-review-failures.js";
 import { DecisionAutoReviewProvider } from "../../approvals/decision-auto-review.js";
-import { decisionModel } from "../../approvals/decision-models.js";
+import { checkerDecisionModel, decisionModel } from "../../approvals/decision-models.js";
+import {
+  listedDecisionModel,
+  listedDecisionPricing,
+} from "../../approvals/live-decision-models.js";
 import { operatorReviewObserver } from "../../approvals/operator-review-usage.js";
 import { DataRetentionRefusedError } from "../../models/endpoints/data-retention.js";
 import {
@@ -105,6 +110,9 @@ export async function autoReviewCheckerProvider(
       onUsage: operatorFunded ? undefined : onUsage,
     });
   }
+  const decision = checkerDecisionModel(checker);
+  // A model only the member's own connection lists runs on that key, never the deployment's or credits.
+  if (decision?.live && !reviewCredential) throw new CheckerConnectionUnavailableError();
   if (
     (memberChecker || checker.credentialId) &&
     !reviewCredential &&
@@ -113,7 +121,6 @@ export async function autoReviewCheckerProvider(
   ) {
     throw new CheckerConnectionUnavailableError();
   }
-  const decision = decisionModel(checker.provider, checker.model);
   const deploymentKey =
     deploymentChoice && !reviewCredential ? decision?.deploymentApiKey(process.env) : undefined;
   if (deploymentKey) registerSecrets([deploymentKey]);
@@ -129,7 +136,8 @@ export async function autoReviewCheckerProvider(
         registerSecrets,
         {
           creditOfferingId: checker.creditOfferingId,
-          requireStoredSecret: Boolean(checker.credentialId),
+          // A connection whose key is gone must not fall back to the deployment's for a listed model.
+          requireStoredSecret: Boolean(checker.credentialId || decision?.live),
           operatorFunded,
         },
       );
@@ -137,18 +145,37 @@ export async function autoReviewCheckerProvider(
   if (decision && judgeKey?.zeroDataRetention && !decision.dataRetentionControl) {
     throw new DataRetentionRefusedError("Selected checker cannot restrict data retention");
   }
-  if (decision)
+  if (decision) {
+    // An unreachable list leaves the price unknown, never the protocol.
+    const listed =
+      decision.live && reviewCredential
+        ? await bestEffort(
+            "auto_review.listed_decision_price",
+            listedDecisionModel(
+              deps.prisma,
+              deps.secretStore,
+              userId,
+              reviewCredential.secretId,
+              checker.provider,
+              checker.model,
+            ),
+          )
+        : undefined;
     return new DecisionAutoReviewProvider({
-      provider: decision.create({
-        apiKey: deploymentKey ?? judgeKey?.apiKey ?? "",
-        ...(judgeKey?.zeroDataRetention ? { zeroDataRetention: true } : {}),
-        callObserver,
-        onUsage: operatorFunded ? undefined : onUsage,
-      }),
+      provider: decision.create(
+        {
+          apiKey: deploymentKey ?? judgeKey?.apiKey ?? "",
+          ...(judgeKey?.zeroDataRetention ? { zeroDataRetention: true } : {}),
+          callObserver,
+          onUsage: operatorFunded ? undefined : onUsage,
+        },
+        listed && listedDecisionPricing(checker.provider, listed),
+      ),
       providerId: checker.provider,
       model: checker.model,
       calibration: decision.calibration,
     });
+  }
   if (!judgeKey) throw new CheckerConnectionUnavailableError();
   return createAutoReviewProvider("llm", {
     llm: {

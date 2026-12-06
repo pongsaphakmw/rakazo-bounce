@@ -1,10 +1,4 @@
-import type {
-  MediaModelRole,
-  ModelRole,
-  ModelRoleChoice,
-  ModelRoleSettings,
-  SettingsScope,
-} from "@rakazo/contracts";
+import type { MediaModelRole, ModelRole, ModelRoleChoice, SettingsScope } from "@rakazo/contracts";
 import {
   backupChoiceKey,
   canonicalPiProviderId,
@@ -17,6 +11,15 @@ import { withTransactionRetry } from "../database/transaction-retry.js";
 import { lockSpaceSettings, settingsTarget } from "../spaces/space-settings.js";
 
 type Scope = { userId: string; spaceId: string };
+/**
+ * A saved choice. `protocol` is the server's own record that the connection serving it listed it as
+ * a decision model when it was saved; clients never send it. Curated decision models need no record.
+ */
+export type SavedModelRoleChoice = ModelRoleChoice & { protocol?: "decisions" };
+export type SavedModelRoleSettings = {
+  primary: SavedModelRoleChoice | null;
+  backups: SavedModelRoleChoice[];
+};
 /** A model role, or a media one, which keeps only a primary. */
 type StoredRole = ModelRole | MediaModelRole;
 /** Which copy of a member's model roles a call acts on: the account's or the Space's override. */
@@ -30,6 +33,7 @@ type StoredChoice = {
   thinkingLevel: string | null;
   credentialId: string | null;
   creditOfferingId?: string | null;
+  protocol?: string | null;
 };
 type RoleOwner = { userId: string; spaceId?: string };
 /** The columns both copies share; the Space's rows are also keyed by its id. */
@@ -50,9 +54,10 @@ const storedChoice = {
   thinkingLevel: true,
   credentialId: true,
   creditOfferingId: true,
+  protocol: true,
 } as const;
 
-function roleChoice(row: StoredChoice): ModelRoleChoice {
+function roleChoice(row: StoredChoice): SavedModelRoleChoice {
   const thinkingLevel = ThinkingLevelSchema.safeParse(row.thinkingLevel);
   return {
     provider: row.provider,
@@ -60,6 +65,7 @@ function roleChoice(row: StoredChoice): ModelRoleChoice {
     ...(thinkingLevel.success ? { thinkingLevel: thinkingLevel.data } : {}),
     ...(row.creditOfferingId ? { creditOfferingId: row.creditOfferingId } : {}),
     ...(row.credentialId ? { credentialId: row.credentialId } : {}),
+    ...(row.protocol === "decisions" ? { protocol: "decisions" as const } : {}),
   };
 }
 
@@ -97,7 +103,7 @@ export async function appliedModelRole(
   scope: Scope,
   role: StoredRole,
   requested?: SettingsScope,
-): Promise<ModelRoleSettings> {
+): Promise<SavedModelRoleSettings> {
   return getModelRole(prisma, await modelRoleTarget(prisma, scope, requested), role);
 }
 
@@ -106,7 +112,7 @@ export async function getModelRole(
   prisma: RoleClient,
   target: ModelRoleTarget,
   role: StoredRole,
-): Promise<ModelRoleSettings> {
+): Promise<SavedModelRoleSettings> {
   const { table, owner } = roleRows(prisma, target);
   const rows = await table.findMany({
     where: { ...owner, role },
@@ -124,7 +130,7 @@ export async function getModelRole(
 export async function listModelRoleChoices(
   prisma: RoleClient,
   target: ModelRoleTarget,
-): Promise<Array<ModelRoleChoice & { role: string; position: number }>> {
+): Promise<Array<SavedModelRoleChoice & { role: string; position: number }>> {
   const { table, owner } = roleRows(prisma, target);
   const rows = await table.findMany({
     where: owner,
@@ -142,8 +148,8 @@ export async function updateModelRole(
   prisma: PrismaClient,
   target: Scope & { scope?: SettingsScope },
   role: StoredRole,
-  patch: Partial<ModelRoleSettings>,
-): Promise<ModelRoleSettings> {
+  patch: Partial<SavedModelRoleSettings>,
+): Promise<SavedModelRoleSettings> {
   return withTransactionRetry(() =>
     prisma.$transaction(
       async (tx) => {
@@ -176,8 +182,8 @@ export async function writeModelRole(
   tx: RoleClient,
   target: ModelRoleTarget,
   role: StoredRole,
-  patch: Partial<ModelRoleSettings>,
-): Promise<ModelRoleSettings> {
+  patch: Partial<SavedModelRoleSettings>,
+): Promise<SavedModelRoleSettings> {
   const { table, owner } = roleRows(tx, target);
   const current = await getModelRole(tx, target, role);
   const saved = [...(current.primary ? [current.primary] : []), ...current.backups];
@@ -193,7 +199,7 @@ export async function writeModelRole(
     const owners = saved.filter((item) => backupChoiceKey(item) === backupChoiceKey(choice));
     return owners.length === 1 ? owners[0]!.credentialId : undefined;
   };
-  const withThinking = (choice: ModelRoleChoice): ModelRoleChoice => {
+  const withThinking = (choice: SavedModelRoleChoice): SavedModelRoleChoice => {
     const credentialId = choice.creditOfferingId
       ? undefined
       : choice.credentialId !== undefined
@@ -233,6 +239,7 @@ export async function writeModelRole(
       thinkingLevel: row.thinkingLevel ?? null,
       credentialId: row.credentialId ?? null,
       creditOfferingId: row.creditOfferingId ?? null,
+      protocol: row.protocol ?? null,
     })),
   });
   return getModelRole(tx, target, role);

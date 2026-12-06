@@ -69,6 +69,14 @@ connections use their own credentials; hosted calls follow the same Rakazo credi
 Backups are tried only when a checker fails. An explicit ask, including an uncertain decision,
 still requires a person.
 
+The picker also lists every decision model a connected provider serves to that connection's key,
+read live from its model list (OpenRouter today; floating aliases such as `~…-latest` are left
+out). Such a model runs only on the member's own connection, never on the deployment's key or
+credits, and is priced from that list. One without a calibrated floor of its own passes an action
+only at a pass probability of `0.9` or more; anything less, or an answer without a usable
+probability, asks the person. `RAKAZO_AUTO_REVIEW_MIN_CONFIDENCE` still replaces that floor.
+Turning `RAKAZO_LIVE_MODEL_CATALOG` off stops these lists like the chat ones.
+
 The deployment checker remains the default when no approval model is selected. For OpenRouter
 Jev, set `RAKAZO_AUTO_REVIEW_PROVIDER=openrouter` and
 `RAKAZO_AUTO_REVIEW_MODEL=typesafe/jev-1.14`; it uses `OPENROUTER_API_KEY` and the Decisions API.

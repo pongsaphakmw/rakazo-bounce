@@ -13,6 +13,7 @@ import { z } from "zod";
 import { estimateTextTokens, lowTextTokens } from "../runtime/context/context-selection.js";
 import { readBodyCapped } from "../web/web-ssrf.js";
 import { decisionInputCost, decisionModel } from "./decision-models.js";
+import type { DecisionPricing } from "./model-descriptor.js";
 
 const answerSchema = z.object({
   type: z.literal("choice"),
@@ -44,6 +45,8 @@ export class HttpDecisionProvider implements DecisionProvider {
   constructor(
     private readonly provider: DecisionHost,
     private readonly options: DecisionProviderOptions,
+    /** A live-listed model's price; a curated model's comes from its descriptor. */
+    private readonly pricing?: DecisionPricing,
   ) {
     if (!options.apiKey.trim()) throw new DecisionProviderError("authentication");
     // Only OpenRouter can restrict routing; a host that cannot is never sent the request.
@@ -58,7 +61,7 @@ export class HttpDecisionProvider implements DecisionProvider {
       this.options.zeroDataRetention ? { ...request, provider: { zdr: true } } : request,
     );
     const callId = randomUUID();
-    const pricing = decisionModel(this.provider, request.model);
+    const pricing = this.pricing ?? decisionModel(this.provider, request.model);
     // Byte count plus a generous protocol allowance bounds tokenizer expansion.
     const inputTokensEstimate = Buffer.byteLength(body, "utf8") + 4096;
     const reservation = await this.options.callObserver?.beforeCall({

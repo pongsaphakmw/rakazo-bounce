@@ -72,6 +72,28 @@ describe("live catalog merge and execution", () => {
     });
   });
 
+  it("keeps a decision model saved for approvals out of the saved chat models", async () => {
+    const roles = [
+      { provider: "openrouter", modelId: "example/decider:free", protocol: "decisions" },
+      { provider: "openrouter", modelId: "example/chat", protocol: null },
+    ];
+    const prisma = {
+      userModelCredential: { findMany: vi.fn().mockResolvedValue([]) },
+      bot: { findMany: vi.fn().mockResolvedValue([]) },
+      routine: { findMany: vi.fn().mockResolvedValue([]) },
+      userModelRoleChoice: { findMany: vi.fn().mockResolvedValue(roles) },
+      spaceModelRoleChoice: { findMany: vi.fn().mockResolvedValue([]) },
+      deploymentSettings: { findFirst: vi.fn().mockResolvedValue(null) },
+    };
+
+    await expect(
+      savedCatalogSelections(
+        prisma as unknown as Parameters<typeof savedCatalogSelections>[0],
+        "user-test",
+      ),
+    ).resolves.toEqual(new Set(["openrouter:example/chat"]));
+  });
+
   it("recomputes recommendations for live IDs instead of inheriting a sibling's flag", () => {
     expect(liveCatalogEntry("openai-codex", "gpt-6.1-sol")?.recommended).toBe(true);
     expect(liveCatalogEntry("openai-codex", "gpt-future-chat")?.recommended).toBe(false);

@@ -6,12 +6,12 @@ import type {
   ConnectorTool,
 } from "@rakazo/adapter-kit";
 import { MemoryRevisionConflictError } from "@rakazo/adapter-kit";
-import type { ModelRoleSettings, ReplyMode, SpendingLimit } from "@rakazo/contracts";
+import type { ReplyMode, SpendingLimit } from "@rakazo/contracts";
 import { BOT_INSTRUCTIONS_MAX_LENGTH } from "@rakazo/contracts";
 import type { ActionApprovalRule } from "@rakazo/core";
 import { inboundRoutineBlock } from "@rakazo/core";
 import { approvalEffectKey, toolEffectIdempotencyKey } from "@rakazo/core/node/approval-effect-key";
-import type { PrismaClient } from "@rakazo/db";
+import type { PrismaClient, SavedModelRoleSettings } from "@rakazo/db";
 import { createPendingSteeringRun, sendUserMessage } from "@rakazo/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DENIED_ACTION_ERROR, isApprovalPausedResult } from "../../approvals/approval-effect.js";
@@ -178,7 +178,7 @@ function fixture({
   confirmationsOverride?: boolean;
   autoReview?: boolean;
   savedPreference?: boolean;
-  approvalRole?: ModelRoleSettings;
+  approvalRole?: SavedModelRoleSettings;
   nativeReview?: boolean;
   checkerConnected?: boolean;
   skipApprovals?: boolean;
@@ -4429,6 +4429,57 @@ describe("selected approval decision model execution", () => {
     },
   );
 });
+
+it.each(["primary", "backup"] as const)(
+  "runs a saved %s decision model its connection listed on the decision protocol",
+  async (slot) => {
+    // The deployment's own checker cannot run, so only the saved choice can judge the call.
+    vi.stubEnv("RAKAZO_AUTO_REVIEW_PROVIDER", "missing-provider");
+    vi.stubEnv("RAKAZO_AUTO_REVIEW_MODEL", "missing-model");
+    const listed = {
+      provider: "openrouter",
+      modelId: "example/decider:free",
+      protocol: "decisions" as const,
+    };
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json({
+        answers: {
+          decision: { type: "choice", choice: "pass", probabilities: { pass: 0.95, ask: 0.05 } },
+        },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const f = fixture({
+        name: "demo_send_message",
+        readOnly: false,
+        autoReview: true,
+        nativeReview: true,
+        approvalRole:
+          slot === "primary"
+            ? { primary: listed, backups: [] }
+            : { primary: null, backups: [listed] },
+      });
+      await f.run();
+      expect(fetchMock).toHaveBeenCalledWith(
+        "https://openrouter.ai/api/alpha/decisions",
+        expect.objectContaining({
+          headers: expect.objectContaining({ Authorization: "Bearer fake-review-api-key" }),
+        }),
+      );
+      expect(f.effects).toContainEqual(
+        expect.objectContaining({
+          reviewDecision: "pass",
+          reviewModel: "openrouter/example/decider:free",
+        }),
+      );
+      expect(f.execute).toHaveBeenCalledOnce();
+    } finally {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+    }
+  },
+);
 
 it("tries a connected approval backup when the deployment checker is unavailable", async () => {
   vi.stubEnv("RAKAZO_AUTO_REVIEW_PROVIDER", "missing-provider");

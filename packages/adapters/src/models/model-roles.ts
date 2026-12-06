@@ -6,7 +6,7 @@ import type {
   SettingsScope,
 } from "@rakazo/contracts";
 import { backupChoiceKey, modelRoleConnectionId, usableModelId } from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
+import type { PrismaClient, SavedModelRoleSettings } from "@rakazo/db";
 import { appliedModelRole } from "@rakazo/db";
 import { resolveAutoReviewChecker } from "../approvals/auto-review.js";
 import { approvedModelCreditOffering, modelCreditOfferings } from "../model-credits/offerings.js";
@@ -60,7 +60,7 @@ export function deploymentModelRole(
   return { primary: provider && modelId ? { provider, modelId } : null, backups: [] };
 }
 
-export type EffectiveModelRole = ModelRoleSettings & {
+export type EffectiveModelRole = SavedModelRoleSettings & {
   /** Whose model leads: the member's own, the deployment's, or nobody's. */
   primarySource: "member" | "deployment" | null;
 };

@@ -12,7 +12,7 @@ import {
   ROUTINE_WRITE_PASS,
 } from "./auto-review.prompt.js";
 import { DecisionAutoReviewProvider } from "./decision-auto-review.js";
-import { decisionModel, passConfidenceFloor } from "./decision-models.js";
+import { checkerDecisionModel, decisionModel, passConfidenceFloor } from "./decision-models.js";
 import type { DecisionCalibration } from "./model-descriptor.js";
 
 const calibration: DecisionCalibration = { confidenceScale: "linear", minPassProbability: 0.75 };
@@ -248,6 +248,59 @@ it("judges a pass by the probability the host reports for it", async () => {
     (await hostAnswering(confidence, pass).review(request, context)).decision;
   expect(await decide(1, minPassProbability - 0.01)).toBe("ask");
   expect(await decide(0, minPassProbability)).toBe("pass");
+});
+
+/** A reviewer on a listed model no one calibrated, answering pass with these extra fields. */
+function uncalibratedAnswering(answer: {
+  confidence?: number;
+  probabilities?: Record<string, number>;
+}) {
+  const model = checkerDecisionModel({
+    provider: "openrouter",
+    model: "example/decider:free",
+    protocol: "decisions",
+  })!;
+  return new DecisionAutoReviewProvider({
+    provider: model.create({
+      apiKey: "fake-key",
+      fetch: async () =>
+        Response.json({ answers: { decision: { type: "choice", choice: "pass", ...answer } } }),
+    }),
+    providerId: model.provider,
+    model: model.id,
+    calibration: model.calibration,
+  });
+}
+
+it("passes a listed model no one calibrated only from a pass probability of 0.9", async () => {
+  vi.stubEnv("RAKAZO_AUTO_REVIEW_MIN_CONFIDENCE", "");
+  const decide = async (pass: number) =>
+    (
+      await uncalibratedAnswering({ confidence: 1, probabilities: { pass, ask: 1 - pass } }).review(
+        request,
+        context,
+      )
+    ).decision;
+  expect(await decide(0.89)).toBe("ask");
+  expect(await decide(0.9)).toBe("pass");
+});
+
+it("asks when a listed model no one calibrated reports no usable probability", async () => {
+  vi.stubEnv("RAKAZO_AUTO_REVIEW_MIN_CONFIDENCE", "");
+  const decide = async (answer: { confidence?: number }) =>
+    (await uncalibratedAnswering(answer).review(request, context)).decision;
+  expect(await decide({})).toBe("ask");
+  // Its confidence is read against the same 0.9 floor, so 0.79 (p 0.895) still asks.
+  expect(await decide({ confidence: 0.79 })).toBe("ask");
+});
+
+it("runs a model outside the curated list as a decision model only when marked on a listing host", () => {
+  expect(checkerDecisionModel({ provider: "openrouter", model: "example/decider:free" })).toBe(
+    undefined,
+  );
+  expect(
+    checkerDecisionModel({ provider: "typesafe", model: "example/decider", protocol: "decisions" }),
+  ).toBe(undefined);
 });
 
 it("keeps the operator's confidence floor over a reported probability", async () => {

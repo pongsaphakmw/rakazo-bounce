@@ -339,7 +339,7 @@ export async function savedCatalogSelections(
     // Image and video choices are not chat models.
     prisma.userModelRoleChoice.findMany({
       where: { userId, role: { notIn: MediaModelRoleSchema.options } },
-      select: { provider: true, modelId: true },
+      select: { provider: true, modelId: true, protocol: true },
     }),
     // A Space's own models count only while it overrides the account's.
     prisma.spaceModelRoleChoice.findMany({
@@ -348,7 +348,7 @@ export async function savedCatalogSelections(
         role: { notIn: MediaModelRoleSchema.options },
         spaceMember: { settingOverrides: { some: { setting: "models" } } },
       },
-      select: { provider: true, modelId: true },
+      select: { provider: true, modelId: true, protocol: true },
     }),
     prisma.deploymentSettings.findFirst({
       select: { defaultModelProvider: true, defaultModelId: true },
@@ -366,8 +366,9 @@ export async function savedCatalogSelections(
     ...routines.map(
       (p) => `${p.modelProvider ? canonicalPiProviderId(p.modelProvider) : ""}:${p.modelId}`,
     ),
-    ...[...accountRoles, ...spaceRoles].map(
-      (p) => `${canonicalPiProviderId(p.provider)}:${p.modelId}`,
+    // A decision model a connection listed is no chat model, so it never joins the chat catalog.
+    ...[...accountRoles, ...spaceRoles].flatMap((p) =>
+      p.protocol === "decisions" ? [] : [`${canonicalPiProviderId(p.provider)}:${p.modelId}`],
     ),
     ...(settings ? [`${settings.defaultModelProvider}:${settings.defaultModelId}`] : []),
   ]);

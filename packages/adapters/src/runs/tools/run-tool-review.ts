@@ -184,6 +184,7 @@ export async function reviewToolCall(
           thinkingLevel: choice.thinkingLevel,
           credentialId: choice.credentialId,
           creditOfferingId: choice.creditOfferingId,
+          protocol: choice.protocol,
           role: "backup" as const,
         })) ?? []),
         // A member's unusable choice falls back to the deployment's included reviewer.

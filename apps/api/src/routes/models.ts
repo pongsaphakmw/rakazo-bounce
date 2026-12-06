@@ -199,7 +199,7 @@ export function modelsRoutes(ctx: RouterContext) {
           throw new ORPCError("FORBIDDEN");
         const { role, primary, backups, scope } = input;
         const reads: CatalogReads = new Map();
-        await validateRoleChoices(
+        const checked = await validateRoleChoices(
           context.actor,
           role,
           [...(primary ? [primary] : []), ...(backups ?? [])],
@@ -210,7 +210,10 @@ export function modelsRoutes(ctx: RouterContext) {
           deps.prisma,
           { userId: context.actor.userId, spaceId: context.actor.spaceId, scope },
           role,
-          { primary, backups },
+          {
+            primary: primary ? checked[0] : primary,
+            backups: backups && checked.slice(primary ? 1 : 0),
+          },
         );
         return withImageInput(context.actor, role, { ...settings, ...deployment }, reads);
       }),

@@ -157,6 +157,23 @@ describePostgres("model roles (PostgreSQL)", () => {
     expect(await mainRows(otherSpaceId)).toEqual([]);
   });
 
+  it("keeps the server's decisions mark until the choice is saved again without it", async () => {
+    const decider = { provider: "openrouter", modelId: "example/decider" };
+    await updateModelRole(prisma, scope, "approval", {
+      primary: { ...decider, protocol: "decisions" },
+    });
+    await updateModelRole(prisma, scope, "approval", {
+      backups: [{ provider: "azure", modelId: "gpt-5" }],
+    });
+    expect((await getModelRole(prisma, scope, "approval")).primary).toEqual({
+      ...decider,
+      protocol: "decisions",
+    });
+    // Unlike effort, the mark is never carried over: each save is checked again.
+    await updateModelRole(prisma, scope, "approval", { primary: decider });
+    expect((await getModelRole(prisma, scope, "approval")).primary).toEqual(decider);
+  });
+
   it("keeps a model's effort when the list is reordered", async () => {
     await updateModelRole(prisma, scope, "main", {
       primary: { provider: "azure", modelId: "gpt-5", thinkingLevel: "high" },

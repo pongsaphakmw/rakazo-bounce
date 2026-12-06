@@ -9,14 +9,18 @@ export interface DecisionCalibration {
   minPassProbability: number;
 }
 
-/** Provider-owned decision protocol identifiers, pricing provenance and calibration. */
-export interface DecisionModelDescriptor {
-  provider: string;
-  id: string;
-  aliases?: readonly string[];
+/** What one call to a decision model costs, and where that price came from. */
+export interface DecisionPricing {
   inputUsdPerMillion: number;
   pricingVersion: string;
   pricingUrl: string;
+}
+
+/** Provider-owned decision protocol identifiers, pricing provenance and calibration. */
+export interface DecisionModelDescriptor extends DecisionPricing {
+  provider: string;
+  id: string;
+  aliases?: readonly string[];
   calibration: DecisionCalibration;
   catalog?: ModelCatalogEntry;
   create: (options: DecisionProviderOptions) => DecisionProvider;
@@ -24,4 +28,24 @@ export interface DecisionModelDescriptor {
   /** Whether its host can keep requests to endpoints that retain no prompts. */
   dataRetentionControl?: true;
   includedByDefault?: boolean;
+}
+
+/** A decision model a host's live list offers to the account whose key read it. */
+export interface ListedDecisionModel {
+  id: string;
+  label: string;
+  inputUsdPerMillion: number;
+}
+
+/** A host that serves the decision protocol for any model its live list names. */
+export interface DecisionHostDescriptor {
+  provider: string;
+  /** What the picker shows for its models, as a curated entry of the host would. */
+  catalog: Pick<ModelCatalogEntry, "provider" | "providerName" | "billing" | "auth">;
+  create: (options: DecisionProviderOptions, pricing?: DecisionPricing) => DecisionProvider;
+  dataRetentionControl?: true;
+  /** Names the listed price on usage records. */
+  pricing: (id: string) => Pick<DecisionPricing, "pricingVersion" | "pricingUrl">;
+  /** The priced, pinned decision models the key can call; floating aliases are left out. */
+  listModels: (apiKey: string, signal: AbortSignal) => Promise<ListedDecisionModel[]>;
 }

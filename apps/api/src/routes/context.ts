@@ -15,6 +15,7 @@ import {
   connectedModelSeesImages,
   connectionServesModel,
   createFaviconResolver,
+  decisionModel,
   decisionModelCatalog,
   deploymentModelRole,
   deploymentPaysForReview,
@@ -25,6 +26,8 @@ import {
   isAutoReviewCheckerConfigured,
   kickModelCredentialRefresh,
   listAvailablePiCatalog,
+  listedDecisionModel,
+  liveDecisionCatalog,
   McpOAuthBroker,
   modelCredentialAuthKindsForSpace,
   modelCreditOfferings,
@@ -55,6 +58,7 @@ import {
   modelSupportsRole,
   OPENAI_COMPATIBLE_PROVIDER_ID,
 } from "@rakazo/contracts";
+import type { SavedModelRoleChoice } from "@rakazo/db";
 import { createGroupRepos, createRepos, recordSecurityEvent, runAsTenant } from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
 import { procedureSecurityEvent } from "../auth/security-audit.js";
@@ -207,7 +211,7 @@ export function createRouterContext(deps: RouterDeps) {
         })
       : [];
     const available = listAvailablePiCatalog(auth.byProvider, auth.byModel);
-    const [live, providerLive] = await Promise.all([
+    const [live, providerLive, liveDecisions] = await Promise.all([
       codexLiveCatalogsForSpace(deps.prisma, deps.secrets, actor, auth, codexCatalog, {
         // An expired bearer yields no catalog this round; kick the runtime's
         // locked refresh so the next read can see the account's real list.
@@ -221,6 +225,7 @@ export function createRouterContext(deps: RouterDeps) {
         auth,
         deps.providerCatalog ?? providerCatalogCache,
       ),
+      role === "approval" ? liveDecisionCatalog(deps.prisma, deps.secrets, actor.userId, auth) : [],
     ]);
     const codexMerged = live.size > 0 ? applyCodexLiveCatalog(available, auth, live) : available;
     let selected = providerLive.size
@@ -236,6 +241,7 @@ export function createRouterContext(deps: RouterDeps) {
             modelProviderAllowed(modelProviderAllowlist(), entry.provider),
           )
         : []),
+      ...liveDecisions,
     ];
     for (const offering of approved) {
       if (
@@ -479,24 +485,37 @@ export function createRouterContext(deps: RouterDeps) {
       catalog.map(async (entry) => {
         const owners = byProvider.get(canonicalPiProviderId(entry.provider)) ?? [];
         // Explicit credit routes keep their personal alternatives independently scoped.
-        // Legacy managed models and decision protocols still share provider-level access.
+        // Legacy managed models and curated decision models still share provider-level access;
+        // a listed decision model runs only on the connections whose own list names it.
+        const listedDecision =
+          entry.protocol === "decisions" && !decisionModel(entry.provider, entry.id);
         if (
           (owners.length < 2 && !entry.creditOfferingId) ||
           entry.placeholder ||
-          entry.protocol === "decisions" ||
+          (entry.protocol === "decisions" && !listedDecision) ||
           (entry.managed && !entry.creditOfferingId)
         )
           return entry;
         const serving: string[] = [];
         for (const owner of owners)
           if (
-            await connectionServesModel(
-              requestServingDeps,
-              actor.userId,
-              owner,
-              entry.provider,
-              entry.id,
-            )
+            listedDecision
+              ? await listedDecisionModel(
+                  deps.prisma,
+                  deps.secrets,
+                  actor.userId,
+                  owner.secretId,
+                  entry.provider,
+                  entry.id,
+                  requestServingDeps.reads,
+                )
+              : await connectionServesModel(
+                  requestServingDeps,
+                  actor.userId,
+                  owner,
+                  entry.provider,
+                  entry.id,
+                )
           )
             serving.push(owner.id);
         return serving.length === owners.length ? entry : { ...entry, credentialIds: serving };
@@ -504,15 +523,20 @@ export function createRouterContext(deps: RouterDeps) {
     );
   };
   const servingDeps = { prisma: deps.prisma, secretStore: deps.secrets, codexCatalog };
-  /** The connection serving each choice (null when deployment-managed), the one runs use. */
+  /**
+   * The connection serving each choice (null when deployment-managed), the one runs use. Returns
+   * the choices to save, each marked as a decision model only when the connection serving it lists
+   * it as one, so no client can make an arbitrary id run on the decision protocol.
+   */
   const validateRoleChoices = async (
     actor: Actor,
     role: ModelRole,
     choices: ModelRoleChoice[],
     reads: CatalogReads = new Map(),
-  ): Promise<void> => {
-    if (choices.length === 0) return;
+  ): Promise<SavedModelRoleChoice[]> => {
+    if (choices.length === 0) return [];
     const catalog = await modelRoleCatalog(actor, role, reads);
+    const listedDecisions = new Set<ModelRoleChoice>();
     for (const choice of choices) {
       assertModelProviderAllowed(choice.provider);
       const entry = catalog.find(
@@ -585,6 +609,25 @@ export function createRouterContext(deps: RouterDeps) {
         ))
       )
         throw new ORPCError("BAD_REQUEST", { message: "Choose a model that can see images" });
+      // A listed decision model must be on the list of the very connection that runs it.
+      if (entry?.protocol === "decisions" && !decisionModel(entry.provider, entry.id)) {
+        if (
+          !credential ||
+          !(await listedDecisionModel(
+            deps.prisma,
+            deps.secrets,
+            actor.userId,
+            credential.secretId,
+            choice.provider,
+            choice.modelId,
+            reads,
+          ))
+        )
+          throw new ORPCError("BAD_REQUEST", {
+            message: "That model is not available for this connection",
+          });
+        listedDecisions.add(choice);
+      }
       if (choice.thinkingLevel) {
         const { allowed } = await prepareAllowedThinkingLevels(
           deps,
@@ -613,6 +656,9 @@ export function createRouterContext(deps: RouterDeps) {
           message: error ?? "That model is not available for this connection",
         });
     }
+    return choices.map((choice) =>
+      listedDecisions.has(choice) ? { ...choice, protocol: "decisions" as const } : choice,
+    );
   };
   const groupRepos = createGroupRepos(deps.prisma);
   const taughtSkills = createTaughtSkillsService({

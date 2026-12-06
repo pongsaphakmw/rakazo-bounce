@@ -2919,6 +2919,8 @@ model SpaceModelRoleChoice {
   thinkingLevel String?
   creditOfferingId String?
   credentialId  String?
+  /// "decisions" when the member's connection listed it as a decision model at save; null otherwise.
+  protocol      String?
   credential    UserModelCredential? @relation(fields: [credentialId, userId], references: [id, userId], onDelete: Cascade)
 
   @@id([spaceId, userId, role, position])
@@ -2951,6 +2953,8 @@ model UserModelRoleChoice {
   thinkingLevel String?
   creditOfferingId String?
   credentialId  String?
+  /// "decisions" when the member's connection listed it as a decision model at save; null otherwise.
+  protocol      String?
   credential    UserModelCredential? @relation(fields: [credentialId, userId], references: [id, userId], onDelete: Cascade)
 
   @@id([userId, role, position])

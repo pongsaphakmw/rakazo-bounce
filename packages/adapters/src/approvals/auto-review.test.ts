@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   autoReviewMinConfidence,
   autoReviewTimeoutMs,
+  includedReviewChecker,
   isAutoReviewCheckerConfigured,
   LlmAutoReviewProvider,
   MAX_REVIEW_COMMAND_CHARS,
@@ -82,6 +83,20 @@ describe("resolveAutoReviewChecker", () => {
         PI_DEFAULT_MODEL: "cheap/fast",
       }),
     ).toEqual({ provider: "openrouter", model: "cheap/fast" });
+  });
+});
+
+describe("includedReviewChecker", () => {
+  it("never pays for a decision model outside the curated list, even one a provider lists", () => {
+    const env = {
+      OPENROUTER_API_KEY: "fake-operator-key",
+      RAKAZO_AUTO_REVIEW_PROVIDER: "openrouter",
+      RAKAZO_AUTO_REVIEW_MODEL: "example/decider:free",
+    };
+    expect(includedReviewChecker(true, env)).toBeNull();
+    expect(
+      includedReviewChecker(true, { ...env, RAKAZO_AUTO_REVIEW_MODEL: "typesafe/jev-1.14" }),
+    ).toMatchObject({ model: "typesafe/jev-1.14", included: true });
   });
 });
 

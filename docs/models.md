@@ -40,7 +40,8 @@ costs more, and helps on hard, multi-step work.
 ## Approval model
 
 **Approval model** is the model that checks bot actions when approvals are set to **Auto**. A fast,
-inexpensive model works well here. See [Approvals](./approvals.md).
+inexpensive model works well here. Besides chat models, it lists the decision models your connected
+provider serves. See [Approvals](./approvals.md).
 
 ## Per bot and per routine
 

@@ -669,6 +669,114 @@ describe("role-based model settings API", () => {
     });
     expect(invalid.response.status).toBe(400);
   });
+  describe("decision models a connection lists", () => {
+    const decider = { provider: "openrouter", modelId: "example/decider:free" };
+    const connection = (id: string, updatedAt: number) => ({
+      id,
+      userId: owner.userId,
+      provider: "openrouter",
+      label: id,
+      secretId: `${id}-secret`,
+      createdAt: new Date(0),
+      updatedAt: new Date(updatedAt),
+      userPreferences: [],
+    });
+
+    /** Two connections; only the newer, which the catalog reads, lists the decision model. */
+    function setupListed() {
+      const fixture = setup();
+      const connections = [connection("credential-personal", 1), connection("credential-work", 0)];
+      Object.assign(fixture.prisma.userModelCredential, {
+        findMany: vi.fn(async () => connections),
+        findFirst: vi.fn(
+          async ({ where }: { where: { id: string } }) =>
+            connections.find((row) => row.id === where.id) ?? null,
+        ),
+      });
+      Object.assign(fixture.prisma.secret, {
+        findFirst: vi.fn(async ({ where }: { where: { id: string } }) => ({
+          id: where.id,
+          ciphertext: `ciphertext-${where.id}`,
+        })),
+        findMany: vi.fn(async ({ where }: { where: { id: { in: string[] } } }) =>
+          where.id.in.map((id) => ({ id, ciphertext: `ciphertext-${id}` })),
+        ),
+      });
+      vi.stubEnv("RAKAZO_LIVE_MODEL_CATALOG", "on");
+      vi.spyOn(adapters.ProviderCatalogCache.prototype, "read").mockResolvedValue(undefined);
+      vi.spyOn(adapters.DecisionCatalogCache.prototype, "read").mockImplementation(
+        async (_provider, row) =>
+          row.id === "credential-personal-secret"
+            ? [
+                { id: decider.modelId, label: "Example: Decider (free)", inputUsdPerMillion: 0 },
+                { id: "typesafe/jev-1.14", label: "Typesafe: Jev 1.14", inputUsdPerMillion: 0.042 },
+              ]
+            : [],
+      );
+      return fixture;
+    }
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      vi.restoreAllMocks();
+    });
+
+    it("offers them for approvals only, each once, with a curated entry kept as it is", async () => {
+      const { call } = setupListed();
+      const approval = (await (await call("models/forRole", { role: "approval" })).response.json())
+        .json as Array<{ id: string; label: string; protocol?: string }>;
+      expect(approval.filter((entry) => entry.id === decider.modelId)).toEqual([
+        expect.objectContaining({
+          label: "Example: Decider (free)",
+          providerName: "OpenRouter",
+          protocol: "decisions",
+        }),
+      ]);
+      expect(approval.filter((entry) => entry.id === "typesafe/jev-1.14")).toEqual([
+        expect.objectContaining({ label: "Jev 1.14" }),
+      ]);
+      const main = (await (await call("models/forRole", { role: "main" })).response.json())
+        .json as Array<{ id: string }>;
+      expect(main.some((entry) => entry.id === decider.modelId)).toBe(false);
+    });
+
+    it("names only the connections whose own list has one", async () => {
+      const { call } = setupListed();
+      const approval = (await (await call("models/forRole", { role: "approval" })).response.json())
+        .json as Array<{ id: string; credentialIds?: string[] }>;
+      expect(approval.find((entry) => entry.id === decider.modelId)?.credentialIds).toEqual([
+        "credential-personal",
+      ]);
+    });
+
+    it("saves one with the decisions mark only on a connection that lists it", async () => {
+      const { call, roles } = setupListed();
+      const refused = await call("models/setRole", {
+        role: "approval",
+        primary: { ...decider, credentialId: "credential-work" },
+      });
+      expect(refused.response.status).toBe(400);
+      const saved = await call("models/setRole", {
+        role: "approval",
+        primary: { ...decider, credentialId: "credential-personal" },
+      });
+      expect(saved.response.status).toBe(200);
+      expect(roles()).toEqual([
+        expect.objectContaining({ ...decider, role: "approval", protocol: "decisions" }),
+      ]);
+    });
+
+    it("ignores a decisions mark a client sends", async () => {
+      const { call, roles } = setupListed();
+      const primary = { provider: availableModel.provider, modelId: availableModel.id };
+      const { response } = await call("models/setRole", {
+        role: "approval",
+        primary: { ...primary, protocol: "decisions" },
+      });
+      expect(response.status).toBe(200);
+      expect(roles()).toEqual([expect.objectContaining({ ...primary, protocol: null })]);
+    });
+  });
   it("rejects stale sessions and unavailable connections without replacing settings", async () => {
     const { call } = setup();
     const stale = await call("models/setRole", {

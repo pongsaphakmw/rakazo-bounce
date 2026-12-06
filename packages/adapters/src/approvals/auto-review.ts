@@ -40,6 +40,8 @@ export type AutoReviewChecker = {
   /** The connection the approval choice is pinned to. */
   credentialId?: string;
   creditOfferingId?: string;
+  /** Saved by the server for a model a member's connection lists as answering decisions. */
+  protocol?: "decisions";
   /** The deployment's operator-funded reviewer, added last so a member's unusable choice still gets a decision. */
   included?: true;
 };

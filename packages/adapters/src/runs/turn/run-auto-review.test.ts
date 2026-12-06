@@ -3,8 +3,13 @@ import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { afterEach, expect, it, vi } from "vitest";
 import type { AutoReviewCandidate } from "../../approvals/auto-review-backups.js";
 import { reviewWithBackups } from "../../approvals/auto-review-backups.js";
+import { CheckerConnectionUnavailableError } from "../../approvals/auto-review-failures.js";
+import { DecisionCatalogCache } from "../../approvals/live-decision-models.js";
 import type * as ModelSelection from "../../models/model-selection.js";
-import { findConnectedModelCredential } from "../../models/model-selection.js";
+import {
+  findConnectedModelCredential,
+  hasHostedModelCredits,
+} from "../../models/model-selection.js";
 import { resolveRuntimeModel } from "../../runtime/pi/pi-runtime-models.js";
 import type { ExecutorDeps } from "../executor/executor-deps.js";
 import { autoReviewCheckerProvider, includedAutoReviewChecker } from "./run-auto-review.js";
@@ -564,5 +569,147 @@ it("passes the data retention choice and who pays to a language-model checker", 
   expect(run.mock.calls[0]?.[0].model).toMatchObject({
     zeroDataRetention: true,
     billing: "api_key",
+  });
+});
+
+/** A decision model the member's connection lists, saved with the server's decisions mark. */
+const listedDecider = {
+  provider: "openrouter",
+  model: "example/decider:free",
+  protocol: "decisions" as const,
+};
+const ownConnection = { id: "fixture-credential", secretId: "fixture-secret" };
+
+function usageDeps(createUsage = vi.fn()) {
+  return {
+    ...checkerDeps,
+    prisma: {
+      secret: {
+        findFirst: async () => ({ id: "fixture-secret", ciphertext: "fixture-ciphertext" }),
+      },
+      $transaction: async (work: (tx: unknown) => unknown) =>
+        work({
+          usageRecord: { createMany: createUsage },
+          modelCreditEntry: { findUnique: async () => null },
+        }),
+    },
+  } as unknown as ExecutorDeps;
+}
+
+it("runs a marked listed decision model on the member's key at the uncalibrated floor, priced from its list", async () => {
+  vi.stubEnv("RAKAZO_LIVE_MODEL_CATALOG", "on");
+  vi.stubEnv("RAKAZO_AUTO_REVIEW_MIN_CONFIDENCE", "");
+  vi.mocked(findConnectedModelCredential).mockResolvedValueOnce(ownConnection as never);
+  const lists = vi
+    .spyOn(DecisionCatalogCache.prototype, "read")
+    .mockResolvedValue([
+      { id: listedDecider.model, label: "Example decider", inputUsdPerMillion: 0.5 },
+    ]);
+  // A pass probability a curated model's 0.75 floor would accept.
+  const fetchMock = vi.fn<typeof fetch>(async () =>
+    Response.json({
+      answers: {
+        decision: { type: "choice", choice: "pass", probabilities: { pass: 0.89, ask: 0.11 } },
+      },
+    }),
+  );
+  vi.stubGlobal("fetch", fetchMock);
+  const createUsage = vi.fn();
+  try {
+    const provider = await autoReviewCheckerProvider(
+      usageDeps(createUsage),
+      reviewScope,
+      { memberChecker: true, registerSecrets: vi.fn() },
+      listedDecider,
+    );
+    expect(await provider.review(reviewRequest, reviewContext)).toMatchObject({ decision: "ask" });
+  } finally {
+    lists.mockRestore();
+  }
+  expect(fetchMock).toHaveBeenCalledWith(
+    "https://openrouter.ai/api/alpha/decisions",
+    expect.objectContaining({
+      headers: expect.objectContaining({ Authorization: "Bearer fixture-model-key" }),
+    }),
+  );
+  expect(createUsage).toHaveBeenCalledWith({
+    data: [
+      expect.objectContaining({
+        fundingSource: "customer",
+        pricingSnapshot: expect.objectContaining({ input: 0.5, output: 0 }),
+      }),
+    ],
+    skipDuplicates: true,
+  });
+});
+
+it("never runs a listed decision model without the member's own connection, even with credits", async () => {
+  vi.mocked(findConnectedModelCredential).mockResolvedValueOnce(null);
+  vi.mocked(hasHostedModelCredits).mockResolvedValue(true);
+  vi.mocked(resolveModelKey).mockClear();
+  try {
+    await expect(
+      autoReviewCheckerProvider(
+        checkerDeps,
+        reviewScope,
+        { memberChecker: true, registerSecrets: vi.fn() },
+        listedDecider,
+      ),
+    ).rejects.toBeInstanceOf(CheckerConnectionUnavailableError);
+  } finally {
+    vi.mocked(hasHostedModelCredits).mockResolvedValue(false);
+  }
+  expect(resolveModelKey).not.toHaveBeenCalled();
+});
+
+it("runs a listed decision model only on its connection's stored key", async () => {
+  vi.mocked(findConnectedModelCredential).mockResolvedValueOnce(ownConnection as never);
+  vi.mocked(resolveModelKey).mockClear();
+  await autoReviewCheckerProvider(
+    usageDeps(),
+    reviewScope,
+    { memberChecker: true, registerSecrets: vi.fn() },
+    listedDecider,
+  );
+  expect(resolveModelKey).toHaveBeenCalledWith(
+    expect.anything(),
+    "user",
+    "space",
+    ownConnection,
+    listedDecider.provider,
+    listedDecider.model,
+    expect.any(Function),
+    expect.objectContaining({ requireStoredSecret: true, operatorFunded: false }),
+  );
+});
+
+it("ends a listed decision model's review as an error when no endpoint retains nothing", async () => {
+  vi.mocked(findConnectedModelCredential).mockResolvedValueOnce(ownConnection as never);
+  vi.mocked(resolveModelKey).mockResolvedValueOnce({
+    apiKey: "fixture-model-key",
+    zeroDataRetention: true,
+  } as Awaited<ReturnType<typeof resolveModelKey>>);
+  // The host refuses a call no endpoint of the model can serve under the data policy.
+  const fetchMock = vi.fn<typeof fetch>(async () =>
+    Response.json(
+      { error: { message: "No endpoints found matching your data policy" } },
+      { status: 404 },
+    ),
+  );
+  vi.stubGlobal("fetch", fetchMock);
+  const provider = await autoReviewCheckerProvider(
+    usageDeps(),
+    reviewScope,
+    { memberChecker: true, registerSecrets: vi.fn() },
+    listedDecider,
+  );
+  expect(await provider.review(reviewRequest, reviewContext)).toMatchObject({
+    decision: "error",
+    reason: "Checker timed out or failed.",
+  });
+  expect(fetchMock).toHaveBeenCalledOnce();
+  expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({
+    model: listedDecider.model,
+    provider: { zdr: true },
   });
 });

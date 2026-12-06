@@ -1,10 +1,17 @@
+import type { DecisionProvider, DecisionProviderOptions } from "@rakazo/adapter-kit";
 import type { ModelCatalogEntry } from "@rakazo/contracts";
 import {
+  openRouterDecisionHost,
   openRouterDecisionModel,
   openRouterMicrosoftDecisionModel,
 } from "../providers/decision/openrouter/decision-model.js";
 import { typesafeDecisionModel } from "../providers/decision/typesafe/decision-model.js";
-import type { DecisionCalibration, DecisionModelDescriptor } from "./model-descriptor.js";
+import type {
+  DecisionCalibration,
+  DecisionHostDescriptor,
+  DecisionModelDescriptor,
+  DecisionPricing,
+} from "./model-descriptor.js";
 
 const models: readonly DecisionModelDescriptor[] = [
   openRouterDecisionModel,
@@ -12,10 +19,63 @@ const models: readonly DecisionModelDescriptor[] = [
   typesafeDecisionModel,
 ];
 
+const hosts: readonly DecisionHostDescriptor[] = [openRouterDecisionHost];
+
+/** A curated decision model: the only kind the deployment itself configures or pays for. */
 export function decisionModel(provider: string, id: string) {
   return models.find(
     (model) => model.provider === provider && (model.id === id || model.aliases?.includes(id)),
   );
+}
+
+/** The host that lists decision models live for this provider's connections, if any. */
+export function decisionHost(provider: string) {
+  return hosts.find((host) => host.provider === provider);
+}
+
+/**
+ * The floor for a listed model nobody calibrated: it passes only when very sure. Guidance on
+ * letting a classifier approve permission prompts by itself puts that at 0.9 or above.
+ */
+export const UNCALIBRATED_DECISION_CALIBRATION: DecisionCalibration = {
+  confidenceScale: "linear",
+  minPassProbability: 0.9,
+};
+
+/** How a saved checker runs as a decision model. */
+export type CheckerDecisionModel = Pick<
+  DecisionModelDescriptor,
+  "provider" | "id" | "calibration" | "dataRetentionControl" | "deploymentApiKey"
+> & {
+  /** Listed by a member's own connection rather than curated. */
+  live?: true;
+  create: (options: DecisionProviderOptions, pricing?: DecisionPricing) => DecisionProvider;
+};
+
+/**
+ * A saved checker as a decision model, or undefined when it is a chat model. A curated model keeps
+ * its own descriptor, so rows saved before the protocol was recorded still run. Any other model runs
+ * as one only when the server recorded it as a decision model, on a host that lists them.
+ */
+export function checkerDecisionModel(checker: {
+  provider: string;
+  model: string;
+  protocol?: "decisions";
+}): CheckerDecisionModel | undefined {
+  const curated = decisionModel(checker.provider, checker.model);
+  if (curated) return curated;
+  const host = checker.protocol === "decisions" ? decisionHost(checker.provider) : undefined;
+  if (!host) return undefined;
+  return {
+    provider: host.provider,
+    id: checker.model,
+    live: true,
+    calibration: UNCALIBRATED_DECISION_CALIBRATION,
+    ...(host.dataRetentionControl ? { dataRetentionControl: true as const } : {}),
+    // The deployment never pays for a model only a member's key lists.
+    deploymentApiKey: () => undefined,
+    create: host.create,
+  };
 }
 export function decisionModelCatalog(): ModelCatalogEntry[] {
   return models.flatMap((model) =>
@@ -37,7 +97,7 @@ export function includedDecisionModel(env: NodeJS.ProcessEnv = process.env) {
 }
 
 export function decisionInputCost(
-  pricing: Pick<DecisionModelDescriptor, "inputUsdPerMillion">,
+  pricing: Pick<DecisionPricing, "inputUsdPerMillion">,
   tokens: number,
 ) {
   return (tokens * pricing.inputUsdPerMillion) / 1_000_000;
