@@ -9,7 +9,11 @@ import {
 } from "@rakazo/core";
 import { bestEffort } from "@rakazo/logging";
 import type { AutoReviewChecker } from "../../approvals/auto-review.js";
-import { ownComputerReviewArgs, redactToolArgsForReview } from "../../approvals/auto-review.js";
+import {
+  ownComputerReviewArgs,
+  redactToolArgsForReview,
+  TOO_LONG_TO_REVIEW,
+} from "../../approvals/auto-review.js";
 import type { AutoReviewCandidate } from "../../approvals/auto-review-backups.js";
 import { reviewWithBackups } from "../../approvals/auto-review-backups.js";
 import { changedTextReviewArgs } from "../../approvals/changed-text-review-args.js";
@@ -43,6 +47,16 @@ export type ToolReview = {
 /** Runs whose task is the product's own prompt: a new bot's intro, and the wrap-up after a call. */
 const PRODUCT_PROMPT_TRIGGERS = new Set(["created", "call_end"]);
 
+export type ToolReviewVerdict = {
+  reason: string | undefined;
+  decision: "ask" | "allow";
+  /**
+   * The checker itself judged the call and said ask. A checker that could not run, could not read
+   * the call, or never ran on it also decides "ask", but says nothing about the action.
+   */
+  checkerAsked?: boolean;
+};
+
 /**
  * Run the configured reviewer (and its backups) on a call and store its verdict on the
  * effect. Returns nothing when there is no reviewer or the run was cancelled.
@@ -50,7 +64,7 @@ const PRODUCT_PROMPT_TRIGGERS = new Set(["created", "call_end"]);
 export async function reviewToolCall(
   ctx: RunContext,
   review: ToolReview,
-): Promise<{ reason: string | undefined; decision: "ask" | "allow" } | undefined> {
+): Promise<ToolReviewVerdict | undefined> {
   const { deps, run, runId, bot, thread, context } = ctx;
   const { name, args, connectorKind, newSiteUrl, gated, applied } = review;
   const { injectedReview, checker, reviewSettings, memberChecker } = review;
@@ -185,6 +199,7 @@ export async function reviewToolCall(
     const verdict = {
       reason: judge.reason,
       decision: applyJudgeDecision({ decision: judge.decision, consequential: gated }),
+      checkerAsked: judge.decision === "ask" && judge.reason !== TOO_LONG_TO_REVIEW,
     };
     if (applied) {
       await deps.prisma.externalEffect.update({

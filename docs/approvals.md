@@ -10,7 +10,10 @@ Open **Settings → Approvals** and pick a **Mode**:
   out, such as sending an email or editing a document, and before reading a site you didn't name.
   Other reading doesn't ask.
 - **Auto**: an approval model checks those actions against what you asked for. Actions that fit go
-  ahead; the bot asks when one is off-task, or can't be undone and you didn't ask for it. Once the
+  ahead. When one is off-task, or can't be undone and you didn't ask for it, the bot is told why and
+  can try a safer way or tell you what it needs. It asks you with a card only when the model
+  refuses another action with the same tool in that run, or the action is one that
+  [always asks](#what-always-asks). Once the
   bot has read a page, an email, a file or another bot's message, the model also checks memory and
   skill saves, routines, setting changes, and anything on the bot's own computer that could send
   data out: commands, typing into a page or app, and opening a site you didn't name. It never

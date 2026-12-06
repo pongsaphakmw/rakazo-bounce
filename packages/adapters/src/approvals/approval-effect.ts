@@ -415,6 +415,23 @@ export function isApprovalPausedResult(result: unknown): result is ApprovalPause
 export const DENIED_ACTION_ERROR =
   "The user denied this action. Do not retry or rephrase it; tell the user and ask what they want instead.";
 
+/**
+ * What a call Auto Review refused stores as its result: the refusal the bot read, so a replay
+ * answers the same. A person's deny stores no result, so the two never read alike.
+ */
+export type ReviewRefusalResult = { refused: "review"; error: string };
+
+export function isReviewRefusalResult(result: unknown): result is ReviewRefusalResult {
+  return (
+    typeof result === "object" &&
+    result !== null &&
+    "refused" in result &&
+    result.refused === "review" &&
+    "error" in result &&
+    typeof result.error === "string"
+  );
+}
+
 export type DuplicateEffectGate =
   | { action: "execute" }
   | { action: "return"; result: unknown }
@@ -446,10 +463,13 @@ export function resolveDuplicateEffectGate(
   if (effect.status === "denied") {
     return {
       action: "return",
-      // An expired card says nobody answered rather than that someone said no.
+      // An expired card says nobody answered rather than that someone said no, and a review
+      // refusal says nobody was asked.
       result: isExpiredResult(effect.result)
         ? APPROVAL_EXPIRED_RESULT
-        : { error: DENIED_ACTION_ERROR },
+        : isReviewRefusalResult(effect.result)
+          ? { error: effect.result.error }
+          : { error: DENIED_ACTION_ERROR },
     };
   }
   if (effect.status === "executing") {

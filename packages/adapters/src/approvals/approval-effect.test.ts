@@ -364,6 +364,14 @@ describe("resolveDuplicateEffectGate", () => {
     });
   });
 
+  it("replays a call Auto Review refused as that refusal, not as a person's denial", () => {
+    const stored = { refused: "review", error: "The approval check did not allow this action." };
+    expect(resolveDuplicateEffectGate({ status: "denied", result: stored }, "send_email")).toEqual({
+      action: "return",
+      result: { error: stored.error },
+    });
+  });
+
   it("returns paused for intended effects instead of executing", () => {
     expect(resolveDuplicateEffectGate({ status: "intended" }, "archive_bot")).toEqual({
       action: "paused",

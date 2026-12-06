@@ -1,6 +1,8 @@
 import type * as Core from "@rakazo/core";
 import type * as Db from "@rakazo/db";
+import { recordAuditEvent } from "@rakazo/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { DENIED_ACTION_ERROR } from "../../approvals/approval-effect.js";
 import { recordEffect } from "../lifecycle/run-effects.js";
 import { gateToolCall } from "./run-tool-gate.js";
 import type { ToolRequest } from "./run-tool-request.js";
@@ -262,5 +264,146 @@ describe("gateToolCall: Auto Review when only backup approval models are set", (
         reviewSettings: expect.objectContaining({ backups: [backup] }),
       }),
     );
+  });
+});
+
+describe("gateToolCall: Auto Review refuses before it asks the owner", () => {
+  const args = { prompt: "A lighthouse at dawn" };
+  const checkerAsks = {
+    decision: "ask",
+    reason: "Not what the owner asked for.",
+    checkerAsked: true,
+  };
+  // Refused earlier in the run for other arguments: each tool gets one refusal, whatever it was given.
+  const refusedBefore = {
+    request: { prompt: "A cat" },
+    result: { refused: "review", error: "Refused earlier." },
+  };
+
+  beforeEach(() => {
+    vi.mocked(reviewToolCall).mockClear();
+    vi.mocked(recordAuditEvent).mockClear();
+  });
+
+  async function autoGate(options: {
+    name?: string;
+    args?: Record<string, unknown>;
+    effect?: Record<string, unknown>;
+    duplicate?: boolean;
+    earlier?: unknown[];
+    verdict?: Record<string, unknown>;
+  }) {
+    const callArgs = options.args ?? args;
+    const name = options.name ?? "generate_image";
+    vi.mocked(recordEffect).mockResolvedValueOnce({
+      duplicate: options.duplicate ?? false,
+      effect: { id: "effect-1", status: "intended", ...options.effect },
+    } as never);
+    if (options.verdict) vi.mocked(reviewToolCall).mockResolvedValueOnce(options.verdict as never);
+    const executionId = JSON.stringify(["pi-tool", "main", "call-1"]);
+    const request = {
+      name,
+      args: callArgs,
+      executionId,
+      connectorCall: { tool: name, args: callArgs, executionId, route: undefined },
+      effectRequest: callArgs,
+      replayEffectToolName: name,
+      heldForApproval: false,
+      settingsChange: false,
+      ignoresAllowRules: false,
+    } as unknown as ToolRequest;
+    const externalEffect = {
+      findMany: vi.fn(async () => options.earlier ?? []),
+      updateMany: vi.fn(async () => ({ count: 1 })),
+    };
+    const ctx = {
+      deps: { prisma: { externalEffect }, autoReview: {} },
+      run: { id: "run-1", userId: "user-1", spaceId: "space-1", trigger: "user" },
+      runId: "run-1",
+      bot: { id: "bot-1", name: "Helper" },
+      thread: { id: "thread-1" },
+      context: { signal: new AbortController().signal },
+      source: { ownerStartedRun: true },
+      tools: { connector: new Map(), connectedPlugins: [] },
+      state: {
+        tainted: false,
+        approval: {},
+        effects: { consumedIds: new Set(), counts: new Map(), occurrences: [] },
+      },
+      trust: {
+        searchResultUrls: new Set<string>(),
+        loadTrustedSites: async () => new Set<string>(),
+        loadApprovalRules: async () => [],
+        loadAutoReviewPreference: async () => ({ enabled: true, skipApprovals: false }),
+      },
+    };
+    const outcome = await gateToolCall(ctx as never, request, undefined).catch(
+      (error: Error) => error.message,
+    );
+    return { outcome, externalEffect };
+  }
+
+  it("refuses the first ask with the checker's reason, stores it, and asks nobody", async () => {
+    const { outcome, externalEffect } = await autoGate({ verdict: checkerAsks });
+    expect(outcome).toEqual({
+      result: { error: expect.stringContaining("Reason: Not what the owner asked for.") },
+    });
+    expect(externalEffect.updateMany).toHaveBeenCalledWith({
+      where: { id: "effect-1", status: "intended" },
+      data: {
+        status: "denied",
+        result: { refused: "review", error: expect.stringContaining("Not what the owner asked") },
+      },
+    });
+    expect(recordAuditEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        outcome: "denied",
+        metadata: expect.objectContaining({ reason: "review_refused" }),
+      }),
+    );
+  });
+
+  it("asks the owner when the tool was refused by review earlier, and does not call that a denial", async () => {
+    const { outcome, externalEffect } = await autoGate({
+      verdict: checkerAsks,
+      earlier: [refusedBefore],
+    });
+    expect(outcome).toBe("asks the user");
+    expect(externalEffect.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("asks the owner when the checker could not run, since that says nothing about the action", async () => {
+    const { outcome, externalEffect } = await autoGate({
+      verdict: { decision: "ask", reason: "Checker could not complete the review." },
+    });
+    expect(outcome).toBe("asks the user");
+    expect(externalEffect.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("asks the owner for an action that always needs approval, without reviewing it", async () => {
+    const { outcome } = await autoGate({
+      name: "claim_email_address",
+      args: { address: "bot@example.test" },
+    });
+    expect(outcome).toBe("asks the user");
+    expect(reviewToolCall).not.toHaveBeenCalled();
+  });
+
+  it("still refuses a repeat of an action the user denied, without reviewing it", async () => {
+    const { outcome } = await autoGate({
+      earlier: [{ request: args, result: null }],
+    });
+    expect(outcome).toEqual({ result: { error: DENIED_ACTION_ERROR } });
+    expect(reviewToolCall).not.toHaveBeenCalled();
+  });
+
+  it("replays a call refused by review as that refusal, not as a card", async () => {
+    const stored = { refused: "review", error: "Refused as first stored." };
+    const { outcome } = await autoGate({
+      duplicate: true,
+      effect: { status: "denied", result: stored, reviewDecision: "ask" },
+    });
+    expect(outcome).toEqual({ result: { error: stored.error }, replayed: true });
+    expect(reviewToolCall).not.toHaveBeenCalled();
   });
 });

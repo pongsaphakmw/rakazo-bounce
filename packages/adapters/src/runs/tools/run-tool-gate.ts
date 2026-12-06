@@ -30,9 +30,11 @@ import {
   buildApprovalAskBlock,
   MAX_FETCH_URL_LENGTH,
 } from "../../approvals/approval-ask.js";
+import type { ReviewRefusalResult } from "../../approvals/approval-effect.js";
 import {
   boundDirectApprovalDetails,
   DENIED_ACTION_ERROR,
+  isReviewRefusalResult,
   resolveDuplicateEffectGate,
   settleUncertainEffect,
   uncertainEffectResult,
@@ -42,6 +44,7 @@ import {
   isAutoReviewCheckerConfigured,
   resolveAutoReviewChecker,
 } from "../../approvals/auto-review.js";
+import { reviewRefusalError } from "../../approvals/review-refusal.prompt.js";
 import { pagePaymentPrecheck, paysWithWallet } from "../../billing/spending-gate.js";
 import { reportBotMessageWait } from "../../messaging/bot-messages.js";
 import { findConnectedModelCredential } from "../../models/model-selection.js";
@@ -432,6 +435,7 @@ export async function gateToolCall(
   }
   let reviewReason: string | undefined;
   let gateDecision: "ask" | "allow" = plan === "ask" ? "ask" : "allow";
+  let refusedByReview = false;
   // Auto Review passing one URL clears that call only; it does not give the run the whole site.
   let passedByReview = false;
   const needsApprovalEarly = plan === "ask" || plan === "judge";
@@ -528,6 +532,16 @@ export async function gateToolCall(
     return { result: refusal("action_denied_repeat", DENIED_ACTION_ERROR) };
   }
 
+  // Each tool gets one refusal with the checker's reason per run, whatever the arguments, so a bot
+  // cannot probe the checker with variants. The next ask for that tool goes to the owner.
+  const refusedByReviewEarlier = async () => {
+    const earlier = await deps.prisma.externalEffect.findMany({
+      where: { runId, status: "denied", kind: replayEffectToolName },
+      select: { result: true },
+    });
+    return earlier.some((effect) => isReviewRefusalResult(effect.result));
+  };
+
   const runAutoReview = async () => {
     const judged = await reviewToolCall(ctx, {
       name,
@@ -550,6 +564,9 @@ export async function gateToolCall(
     reviewReason = judged.reason;
     gateDecision = judged.decision;
     passedByReview = judged.decision === "allow";
+    // In Auto the owner chose to be asked as little as possible, so a checker's ask is first
+    // answered with a refusal the bot reads. The next ask for that tool asks the owner.
+    refusedByReview = Boolean(judged.checkerAsked) && !(await refusedByReviewEarlier());
   };
 
   if (
@@ -578,6 +595,22 @@ export async function gateToolCall(
     gateDecision = "ask";
   }
   if (context.signal.aborted) return { result: pauseForApproval(ctx) };
+  if (applied && refusedByReview) {
+    const error = reviewRefusalError(reviewReason);
+    const result: ReviewRefusalResult = { refused: "review", error };
+    // Only a call still waiting for an answer is refused; one a person answered keeps that answer.
+    const refused = await deps.prisma.externalEffect.updateMany({
+      where: { id: applied.effect.id, status: "intended" },
+      data: { status: "denied", result },
+    });
+    if (refused.count === 1) {
+      await auditToolCall(ctx, name, "denied", {
+        reason: "review_refused",
+        effectId: applied.effect.id,
+      });
+      return { result: refusal("action_review_refused", error) };
+    }
+  }
 
   const needsApproval = gateDecision === "ask";
   const call = createToolCall(ctx, {
