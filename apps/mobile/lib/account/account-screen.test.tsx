@@ -1035,6 +1035,19 @@ it("shows the Board shortcut only to accounts that turned it on in Labs", async 
   expect(titles(await renderAccount())).toContain("Board");
 });
 
+it("shows the Calendar shortcut only to accounts that turned it on in Labs", async () => {
+  const titles = (view: Awaited<ReturnType<typeof renderAccount>>) =>
+    Array.from(view.screen.querySelectorAll("[data-row]"), (row) => row.textContent);
+  account.me = { ...account.me, labs: ["board"] };
+  const off = await renderAccount();
+  expect(titles(off)).toContain("Board");
+  expect(titles(off)).not.toContain("Calendar");
+  act(() => root?.unmount());
+
+  account.me = { ...account.me, labs: ["calendar"] };
+  expect(titles(await renderAccount())).toContain("Calendar");
+});
+
 it("hides Labs when the server turns every feature on for everyone", async () => {
   account.me = { ...account.me, labs: ["board"], labsAvailable: [] };
   const view = await renderAccount();
