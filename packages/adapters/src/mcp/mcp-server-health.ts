@@ -37,6 +37,9 @@ export type McpServerHealthUpdate = {
   status: McpServerHealth["status"];
   message?: string | null;
   toolCount?: number | null;
+  /** The calendar tool profile the server's tool list matched, `null` when none did. Left out
+   * when the update says nothing about it, which keeps the stored answer. */
+  calendarProfile?: string | null;
 };
 
 /**
@@ -65,6 +68,10 @@ export async function recordMcpServerHealth(
             : update.message.slice(0, HEALTH_MESSAGE_MAX),
         healthToolCount: update.toolCount ?? null,
         healthCheckedAt: new Date(),
+        // Valid only while the server's revision is the one it was matched for.
+        ...(update.calendarProfile !== undefined && revision !== undefined
+          ? { calendarProfile: update.calendarProfile, calendarProfileRevision: revision }
+          : {}),
       },
     });
   } catch (error) {

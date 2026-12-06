@@ -2404,6 +2404,10 @@ model McpServer {
   healthMessage   String?
   healthToolCount Int?
   healthCheckedAt DateTime?
+  /// Which known calendar tool profile the server's tool list matched; null when none did.
+  /// Only valid while `calendarProfileRevision` equals `revision`, otherwise it is unknown.
+  calendarProfile         String?
+  calendarProfileRevision Int?
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
   assignments   BotMcpServer[]
