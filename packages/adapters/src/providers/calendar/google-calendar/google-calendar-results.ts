@@ -30,6 +30,8 @@ export const WireEvent = z.object({
   end: WireTime.optional().catch(undefined),
   recurringEventId: optionalText,
   originalStartTime: WireTime.optional().catch(undefined),
+  /** The rules of a series, present on the series itself when the list does not expand it. */
+  recurrence: z.array(z.unknown()).optional().catch(undefined),
 });
 export type WireEvent = z.infer<typeof WireEvent>;
 

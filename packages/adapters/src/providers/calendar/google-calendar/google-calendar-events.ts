@@ -53,15 +53,22 @@ function timingOf(wire: WireEvent, zones: EventZones): ProfileEvent["timing"] | 
   return { allDay: true, start: start.date, end: end?.date ?? addDays(start.date, 1) };
 }
 
-function occurrenceOf(wire: WireEvent, zone: string): ProfileEvent["occurrence"] {
+/**
+ * Set for anything that belongs to a series, so the page never treats it as a single event it can
+ * change: an instance, and also the series itself when the list returns it unexpanded. An
+ * instance that names no original start is placed at its own start.
+ */
+function occurrenceOf(wire: WireEvent, timing: ProfileEvent["timing"]): ProfileEvent["occurrence"] {
   const { recurringEventId, originalStartTime } = wire;
-  if (!recurringEventId || !originalStartTime) return undefined;
-  const start = originalStartTime.dateTime
-    ? instantIn(originalStartTime.dateTime, firstZone([originalStartTime.timeZone, zone]) ?? zone)
-    : originalStartTime.date;
+  const seriesId = recurringEventId ?? (wire.recurrence?.length ? wire.id : undefined);
+  if (!seriesId) return undefined;
+  const zone = timing.allDay ? undefined : timing.timeZone;
+  const original = originalStartTime?.dateTime
+    ? zone && instantIn(originalStartTime.dateTime, firstZone([originalStartTime.timeZone]) ?? zone)
+    : originalStartTime?.date;
   const occurrence = AppCalendarEvent.shape.occurrence.safeParse({
-    seriesId: recurringEventId,
-    start,
+    seriesId,
+    start: (recurringEventId && original) || timing.start,
   });
   return occurrence.success ? occurrence.data : undefined;
 }
@@ -78,7 +85,7 @@ export function toProfileEvent(wire: WireEvent, zones: EventZones): ProfileEvent
   if (wire.location) event.location = wire.location;
   const notes = wire.description ? plainTextFromHtml(wire.description) : "";
   if (notes) event.notes = notes;
-  const occurrence = occurrenceOf(wire, timing.allDay ? zones.fallback : timing.timeZone);
+  const occurrence = occurrenceOf(wire, timing);
   if (occurrence) event.occurrence = occurrence;
   return event;
 }

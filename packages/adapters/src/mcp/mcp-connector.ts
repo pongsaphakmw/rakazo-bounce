@@ -868,7 +868,9 @@ export class McpConnector implements ConnectorProvider {
         expected: expectedFailure(error),
         secrets,
       });
-      if (outcome.status === "needs_sign_in")
+      // A 403 can refuse one write (a read-only grant) while reads still work, so it is not
+      // recorded as the server being down.
+      if (outcome.status === "needs_sign_in" && outcome.httpStatus !== 403)
         void this.recordHealth(
           server.id,
           { status: "error", message: outcome.message },

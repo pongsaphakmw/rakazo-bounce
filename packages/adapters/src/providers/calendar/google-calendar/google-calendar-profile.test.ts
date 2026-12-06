@@ -162,6 +162,32 @@ describe("listEvents", () => {
     ]);
   });
 
+  it("marks a series the list did not expand, and an instance with no original start, as part of a series", async () => {
+    const page = {
+      events: [
+        {
+          id: "evt-series",
+          summary: "Standup",
+          recurrence: ["RRULE:FREQ=DAILY"],
+          start: { dateTime: "2026-12-02T09:00:00+07:00" },
+          end: { dateTime: "2026-12-02T09:15:00+07:00" },
+        },
+        {
+          id: "evt-weekly_instance",
+          summary: "Weekly review",
+          recurringEventId: "evt-weekly",
+          start: { dateTime: "2026-12-03T10:00:00+07:00" },
+          end: { dateTime: "2026-12-03T10:30:00+07:00" },
+        },
+      ],
+    };
+    const result = await profile.listEvents(always(structured(page)).call, WINDOW);
+    expect(result.ok && result.data.events.map((event) => event.occurrence)).toEqual([
+      { seriesId: "evt-series", start: "2026-12-02T09:00:00+07:00" },
+      { seriesId: "evt-weekly", start: "2026-12-03T10:00:00+07:00" },
+    ]);
+  });
+
   it("maps timed, all-day, repeating, html and unplaced events", async () => {
     const result = await profile.listEvents(always(structured(eventsPage)).call, WINDOW);
     expect(result).toEqual({

@@ -315,6 +315,17 @@ describe("McpConnector.callForOwner", () => {
     );
   });
 
+  it("does not record a 403 as the server's health, since reads may still work", async () => {
+    const state = newServer();
+    state.call = () => new Response("", { status: 403 });
+    stubServer(state);
+    const { prisma, updateMany } = fakePrisma(ROW);
+    const outcome = await connector(prisma).callForOwner(OWNER, echo, callOptions());
+    expect(outcome).toMatchObject({ status: "needs_sign_in", httpStatus: 403 });
+    await flush();
+    expect(updateMany).not.toHaveBeenCalled();
+  });
+
   it("ends a call the server never answers at its deadline", async () => {
     const state = newServer();
     stubServer(state);
