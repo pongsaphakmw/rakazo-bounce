@@ -19,7 +19,7 @@ function clipped(text: string, max: number): string {
 
 /**
  * The task the turn that sets or resumes a goal starts with, in place of the `/goal` text the
- * user typed.
+ * user typed. A new goal is confirmed once with the user first; a resumed one is not.
  */
 export function goalKickoffPrompt(
   goal: { condition: string; verifyCommand?: string | null },
@@ -28,8 +28,14 @@ export function goalKickoffPrompt(
   const check = goal.verifyCommand
     ? ` and runs ${fenced("check_command", goal.verifyCommand)}`
     : "";
-  const opening = options.resumed ? "The user resumed the goal" : "The user set a goal";
-  return `${opening}: ${fenced("goal", goal.condition)} Work toward it now. After each of your turns a separate check decides whether it is met${check}. Do real work each turn, check your results, and end with what changed and what is left.`;
+  const turns = `After each of your turns a separate check decides whether it is met${check}. Do real work each turn, check your results, and end with what changed and what is left.`;
+  if (options.resumed)
+    return `The user resumed the goal: ${fenced("goal", goal.condition)} Work toward it now. ${turns}`;
+  // Setting the goal again would drop its check command, which decides the goal anyway.
+  const agreed = goal.verifyCommand
+    ? ""
+    : " Once it is agreed, save the agreed end state with goal_set so the check judges that.";
+  return `The user set a goal: ${fenced("goal", goal.condition)} Before any work, confirm it once: call ask_user with your understanding in detail (the end state, what must be true when it is done, and what you assume) and options to start or to change it. If they change it, apply the change without asking again. If they no longer want it, clear it with goal_clear.${agreed} If ask_user is unavailable, start working. ${turns}`;
 }
 
 /**

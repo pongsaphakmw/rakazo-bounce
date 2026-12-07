@@ -10,9 +10,14 @@ In the bot's chat, type `/goal` and the condition:
 /goal Every page linked from the home page loads without an error.
 ```
 
-The bot starts on it at once. After each of its turns a separate check reads the chat since the goal
-was set, with the results of the bot's tools, and decides whether the condition holds. If it does
-not, the bot gets what is still missing and takes another turn.
+Before it starts, the bot asks you once to confirm what it understood: the end state, what must be
+true when it is done, and what it assumes. Choose to start, or say what to change and it starts with
+your change. If you no longer want the goal, say so and the bot clears it. Without a check command,
+the bot then sets the goal to the version you agreed, so the check judges that version.
+
+After each of its turns a separate check reads the chat since the goal was set, with the results of
+the bot's tools, and decides whether the condition holds. If it does not, the bot gets what is still
+missing and takes another turn.
 
 You can also ask in your own words, such as "keep going until all the tests pass", and the bot sets
 the goal itself.
